@@ -145,7 +145,7 @@ describe('RunEvalConfigDialogComponent', () => {
       expect(arg.useLive).toBeTrue();
       expect(arg.userSimulatorConfig).toEqual({
         type: 'llm_audio',
-        audio_model: 'gemini-3.1-flash-tts-preview',
+        audio_model: 'gemini-3.8-flash-tts',
         audio_model_configuration: {
           response_modalities: ['AUDIO'],
           speech_config: {
