@@ -37,7 +37,7 @@
             (click)="openArtifact(selectedArtifacts[i].data, selectedArtifacts[i].mimeType)"
             [matTooltip]="'Open in new tab'"
           >
-            <span class="title-text">{{ getArtifactName(artifactId) }}</span>
+            <span class="title-text">{{ getArtifactName(artifactId, selectedArtifacts[i].displayName) }}</span>
             <mat-icon class="open-icon">open_in_new</mat-icon>
           </button>
         </div>

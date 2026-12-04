@@ -2080,6 +2080,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         next: (res: any) => {
           let mimeType = res.mimeType;
           let data = res.data;
+          let displayName = res.displayName ?? res.inlineData?.displayName;
 
           if (!mimeType || !data) {
             if (res.inlineData) {
@@ -2127,6 +2128,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
                 data: base64Data,
                 mimeType,
                 mediaType,
+                displayName,
               };
             }
             return artifact;
