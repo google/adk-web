@@ -75,6 +75,7 @@ import { ResizableDrawerDirective } from '../../directives/resizable-drawer.dire
 import { AgentStructureGraphDialogComponent } from '../agent-structure-graph-dialog/agent-structure-graph-dialog';
 import { getMediaTypeFromMimetype, MediaType } from '../artifact-tab/artifact-tab.component';
 import { pcmChunksToWavBase64 } from '../../core/utils/audio';
+import { isImeComposing } from '../../utils/keyboard-event.utils';
 import { ChatPanelComponent } from '../chat-panel/chat-panel.component';
 import { DeployDialogComponent } from '../deploy-dialog/deploy-dialog.component';
 import { EditJsonDialogComponent } from '../edit-json-dialog/edit-json-dialog.component';
@@ -3498,6 +3499,9 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   protected handleKeydown(event: KeyboardEvent, message: any) {
+    if (isImeComposing(event)) {
+      return;
+    }
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       this.saveEditMessage(message);
