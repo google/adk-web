@@ -21,6 +21,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { isImeComposing } from '../../utils/keyboard-event.utils';
 
 @Component({
   selector: 'app-inline-edit',
@@ -62,6 +63,9 @@ export class InlineEditComponent {
   }
 
   handleKeydown(event: KeyboardEvent) {
+    if (isImeComposing(event)) {
+      return;
+    }
     if (event.key === 'Enter') {
       this.saveEdit();
     } else if (event.key === 'Escape') {
