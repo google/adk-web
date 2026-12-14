@@ -58,6 +58,7 @@
           <button
             mat-icon-button
             class="compact-action-button"
+            [disabled]="!selectedArtifacts[i].data"
             (click)="downloadArtifact(selectedArtifacts[i])"
             [matTooltip]="'Download artifact'"
           >
