@@ -14,7 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {ChangeDetectionStrategy, Component, inject, Input, OnChanges, OnInit, SimpleChanges} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, Input, OnChanges, OnInit, SimpleChanges} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatTooltipModule} from '@angular/material/tooltip';
@@ -71,6 +72,7 @@ export class TraceTreeComponent implements OnInit, OnChanges {
     ['call_llm', 'chat'],
   ]);
   selectedRow: Span|undefined = undefined;
+  private readonly destroyRef = inject(DestroyRef);
   private readonly traceService = inject(TRACE_SERVICE);
 
   constructor() {}
@@ -93,7 +95,7 @@ export class TraceTreeComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.rebuildTree();
-    this.traceService.selectedTraceRow$.subscribe(span => {
+    this.traceService.selectedTraceRow$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(span => {
       this.selectedRow = span;
       if (span) {
         setTimeout(() => {

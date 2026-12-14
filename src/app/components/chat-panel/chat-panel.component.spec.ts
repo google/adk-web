@@ -34,6 +34,8 @@ import {FEEDBACK_SERVICE} from '../../core/services/interfaces/feedback';
 import {SAFE_VALUES_SERVICE, SafeValuesService} from '../../core/services/interfaces/safevalues';
 import {SESSION_SERVICE} from '../../core/services/interfaces/session';
 import {STRING_TO_COLOR_SERVICE} from '../../core/services/interfaces/string-to-color';
+import {TRACE_SERVICE} from '../../core/services/interfaces/trace';
+import {MockTraceService} from '../../core/services/testing/mock-trace.service';
 import {THEME_SERVICE} from '../../core/services/interfaces/theme';
 import {UI_STATE_SERVICE} from '../../core/services/interfaces/ui-state';
 import {MockAgentService} from '../../core/services/testing/mock-agent.service';
@@ -104,6 +106,7 @@ describe('ChatPanelComponent', () => {
             {provide: SESSION_SERVICE, useValue: mockSessionService},
             {provide: FEEDBACK_SERVICE, useValue: mockFeedbackService},
             {provide: SAFE_VALUES_SERVICE, useValue: mockSafeValuesService},
+            {provide: TRACE_SERVICE, useClass: MockTraceService},
             {provide: THEME_SERVICE, useClass: MockThemeService},
             {provide: ARTIFACT_SERVICE, useValue: new MockArtifactService()},
           ],
@@ -118,6 +121,54 @@ describe('ChatPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('keeps existing rows when a message is appended', () => {
+    const first = new UiEvent({role: 'bot', text: 'one', event: {} as any});
+    fixture.componentRef.setInput('uiEvents', [first]);
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector('app-event-row');
+    expect(row).toBeTruthy();
+    const second = new UiEvent({role: 'user', text: 'two', event: {} as any});
+    fixture.componentRef.setInput('uiEvents', [first, second]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-event-row')).toBe(row);
+  });
+
+  it('renders a trace only for the first bot event per invocation in traces mode', () => {
+    const events = [
+      new UiEvent({role: 'user', event: {invocationId: 'a'} as any}),
+      new UiEvent({role: 'bot', event: {invocationId: 'a'} as any}),
+      new UiEvent({role: 'bot', event: {invocationId: 'a'} as any}),
+      new UiEvent({role: 'bot', event: {id: 'b'} as any}),
+      new UiEvent({role: 'bot', event: {} as any}),
+    ];
+    fixture.componentRef.setInput('uiEvents', events);
+    fixture.detectChanges();
+    const traces = () => fixture.nativeElement.querySelectorAll('app-trace-tree');
+    expect(traces().length).toBe(0);
+
+    fixture.componentRef.setInput('viewMode', 'traces');
+    fixture.detectChanges();
+    expect(traces().length).toBe(2);
+    fixture.componentRef.setInput('uiEvents', events.slice(2));
+    fixture.detectChanges();
+    expect(traces().length).toBe(2);
+  });
+
+  it('only collects prior node states for workflow rows', () => {
+    const workflow = (nodes: object) => new UiEvent({
+      role: 'bot',
+      event: {nodeInfo: {path: 'p'}, actions: {agentState: {nodes}}} as any,
+    });
+    component.uiEvents = [
+      workflow({a: 1, b: 2}),
+      new UiEvent({role: 'bot', event: {} as any}),
+      workflow({b: 3}),
+    ];
+    expect(component.getAllWorkflowNodes(0)).toEqual({p: {a: 1, b: 2}});
+    expect(component.getAllWorkflowNodes(1)).toBeNull();
+    expect(component.getAllWorkflowNodes(2)).toEqual({p: {a: 1, b: 3}});
   });
 
   describe('Message Handling', () => {

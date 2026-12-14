@@ -89,6 +89,7 @@ export type DisplayItem = {
   type: 'event';
   event: UiEvent;
   index: number;
+  showTrace: boolean;
 } | GroupedBranches;
 
 @Component({
@@ -403,11 +404,14 @@ export class ChatPanelComponent implements OnChanges, AfterViewInit {
 
   computeDisplayItems() {
     if (!this.showBranches || this.viewMode === 'traces') {
-      this.displayItems = this.uiEvents.map((event, index) => ({
-        type: 'event' as const,
-        event,
-        index
-      }));
+      const seenInvocations = new Set<string>();
+      this.displayItems = this.uiEvents.map((event, index) => {
+        const id = event.event?.invocationId || event.event?.id;
+        const showTrace = this.viewMode === 'traces' && event.role === 'bot' &&
+            !!id && !seenInvocations.has(id);
+        if (showTrace) seenInvocations.add(id);
+        return {type: 'event' as const, event, index, showTrace};
+      });
       return;
     }
 
@@ -438,6 +442,7 @@ export class ChatPanelComponent implements OnChanges, AfterViewInit {
         }
         items.push({
           type: 'event' as const,
+          showTrace: false,
           event,
           index
         });
@@ -499,21 +504,6 @@ export class ChatPanelComponent implements OnChanges, AfterViewInit {
     }
   }
 
-  isFirstEventForInvocation(uiEvent: UiEvent, index: number): boolean {
-    const id = uiEvent.event?.invocationId || uiEvent.event?.id;
-    if (!id) return false;
-
-    // Check if any previous bot event in uiEvents has the same invocationId or event ID
-    for (let i = index - 1; i >= 0; i--) {
-      const prevEvent = this.uiEvents[i];
-      const prevId = prevEvent.event?.invocationId || prevEvent.event?.id;
-      if (prevEvent.role === 'bot' && prevId === id) {
-        return false;
-      }
-    }
-    return true;
-  }
-
   scrollToBottom() {
     if (!this.sessionId) return;
     if (!this.scrollInterrupted) {
@@ -568,6 +558,11 @@ export class ChatPanelComponent implements OnChanges, AfterViewInit {
 
 
   getAllWorkflowNodes(messageIndex: number): any {
+    // Only rows with an Agent State button consume this history.
+    if (!this.uiEvents[messageIndex].event?.actions?.agentState?.nodes) {
+      return null;
+    }
+
     // Collect node states from all events, organized by nodePath
     // Structure: { "order_processing_pipeline": { "__START__": {...}, "validation_stage": {...} }, ... }
     const nodesByPath: any = {};
