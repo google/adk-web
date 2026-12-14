@@ -17,7 +17,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { ArtifactTabComponent } from './artifact-tab.component';
+import { ArtifactTabComponent, MediaType } from './artifact-tab.component';
 import { DownloadService } from '../../core/services/download.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { SAFE_VALUES_SERVICE } from '../../core/services/interfaces/safevalues';
@@ -58,7 +58,13 @@ describe('ArtifactTabComponent', () => {
   it('waits for artifact data before downloading the selected JSON file', () => {
     const download = TestBed.inject(DOWNLOAD_SERVICE).downloadBase64Data;
     const artifact = {id: 'results.json', versionId: 1, mimeType: 'application/json'};
-    fixture.componentRef.setInput('artifacts', [{...artifact, data: ''}]);
+    const placeholder = {
+      ...artifact, data: '', mimeType: 'image/png', mediaType: MediaType.IMAGE,
+    };
+    const previous = {
+      ...artifact, versionId: 0, data: 'data:application/json;base64,e30=',
+    };
+    fixture.componentRef.setInput('artifacts', [previous, placeholder]);
     fixture.detectChanges();
     const button: HTMLButtonElement =
         fixture.nativeElement.querySelector('.artifact-actions button');
@@ -67,7 +73,7 @@ describe('ArtifactTabComponent', () => {
     expect(download).not.toHaveBeenCalled();
 
     const data = 'data:application/json;base64,' + btoa('{"ok":true}');
-    fixture.componentRef.setInput('artifacts', [{...artifact, data}]);
+    fixture.componentRef.setInput('artifacts', [previous, {...artifact, data}]);
     fixture.detectChanges();
     expect(button.disabled).toBeFalse();
     button.click();
