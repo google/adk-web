@@ -17,8 +17,12 @@
 
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+
+import {MARKDOWN_COMPONENT} from '../markdown/markdown.component.interface';
+import {MockMarkdownComponent} from '../markdown/testing/mock-markdown.component';
 import {initTestBed} from '../../testing/utils';
-import {CustomJsonViewerComponent} from './custom-json-viewer.component';
+import {CustomJsonViewerComponent, MarkdownPreviewDialogComponent} from './custom-json-viewer.component';
 
 describe('CustomJsonViewerComponent', () => {
   let fixture: ComponentFixture<CustomJsonViewerComponent>;
@@ -59,5 +63,23 @@ describe('CustomJsonViewerComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.value-number').length).toBe(100);
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+});
+
+describe('MarkdownPreviewDialogComponent', () => {
+  it('passes the selected value to the configured Markdown renderer', () => {
+    initTestBed();
+    TestBed.configureTestingModule({
+      imports: [MarkdownPreviewDialogComponent],
+      providers: [
+        {provide: MatDialogRef, useValue: {}},
+        {provide: MAT_DIALOG_DATA, useValue: {key: 'note', value: '**result**'}},
+        {provide: MARKDOWN_COMPONENT, useValue: MockMarkdownComponent},
+      ],
+    });
+    const fixture = TestBed.createComponent(MarkdownPreviewDialogComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-markdown').textContent)
+        .toContain('**result**');
   });
 });

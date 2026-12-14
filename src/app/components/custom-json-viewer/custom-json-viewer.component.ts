@@ -21,7 +21,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MarkdownComponent } from '../markdown/markdown.component';
+import {MARKDOWN_COMPONENT} from '../markdown/markdown.component.interface';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +32,6 @@ import { MarkdownComponent } from '../markdown/markdown.component';
     MatDialogModule,
     MatIcon,
     MatIconButton,
-    MarkdownComponent
   ],
   template: `
     <div class="md-dialog-header">
@@ -45,7 +44,8 @@ import { MarkdownComponent } from '../markdown/markdown.component';
       </button>
     </div>
     <mat-dialog-content class="md-dialog-content">
-      <app-markdown [text]="data.value"></app-markdown>
+      <ng-container [ngComponentOutlet]="markdownComponent"
+        [ngComponentOutletInputs]="{text: data.value}"></ng-container>
     </mat-dialog-content>
   `,
   styles: [`
@@ -83,6 +83,7 @@ import { MarkdownComponent } from '../markdown/markdown.component';
   `]
 })
 export class MarkdownPreviewDialogComponent {
+  readonly markdownComponent = inject(MARKDOWN_COMPONENT);
   dialogRef = inject(MatDialogRef<MarkdownPreviewDialogComponent>);
   data = inject(MAT_DIALOG_DATA) as { key: string; value: string };
 
