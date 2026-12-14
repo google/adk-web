@@ -49,8 +49,13 @@
   @if (isExpandable() && isExpanded) {
     <div class="segment-children" [class.root-children]="depth === 0">
       @if (isArray(json)) {
-        @for (item of json; track $index; let last = $last) {
+        @for (item of (json.length > visibleCount ? json.slice(0, visibleCount) : json); track $index; let last = $last) {
           <app-custom-json-viewer [json]="item" [key]="$index" [depth]="depth + 1" [expanded]="expanded" [showMarkdown]="showMarkdown"></app-custom-json-viewer>
+        }
+        @if (json.length > visibleCount) {
+          <button type="button" (click)="visibleCount = visibleCount + pageSize">
+            Show more ({{ json.length - visibleCount }} remaining)
+          </button>
         }
       } @else {
         @for (k of getKeys(json); track k; let last = $last) {

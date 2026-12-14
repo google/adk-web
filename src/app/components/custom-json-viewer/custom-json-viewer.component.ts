@@ -16,7 +16,7 @@
  */
 
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -103,7 +103,7 @@ export class MarkdownPreviewDialogComponent {
     MatDialogModule,
   ],
 })
-export class CustomJsonViewerComponent implements OnInit {
+export class CustomJsonViewerComponent implements OnChanges, OnInit {
   @Input() json: any;
   @Input() key: string | number | undefined;
   @Input() expanded = true;
@@ -113,6 +113,14 @@ export class CustomJsonViewerComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
 
   isExpanded = true;
+  protected readonly pageSize = 100;
+  protected visibleCount = this.pageSize;
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['json']) {
+      this.visibleCount = this.pageSize;
+    }
+  }
 
   ngOnInit() {
     this.isExpanded = this.expanded;
