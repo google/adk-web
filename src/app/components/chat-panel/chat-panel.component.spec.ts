@@ -154,6 +154,13 @@ describe('ChatPanelComponent', () => {
     fixture.componentRef.setInput('uiEvents', events.slice(2));
     fixture.detectChanges();
     expect(traces().length).toBe(2);
+
+    const traceService = TestBed.inject(TRACE_SERVICE) as unknown as MockTraceService;
+    expect(traceService.selectedTraceRow$.observed).toBeTrue();
+    fixture.componentRef.setInput('viewMode', 'events');
+    fixture.detectChanges();
+    expect(traces().length).toBe(0);
+    expect(traceService.selectedTraceRow$.observed).toBeFalse();
   });
 
   it('only collects prior node states for workflow rows', () => {
