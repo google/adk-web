@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/extension-panels-v1.schema.json",
+  "title": "Extension Panels (extension-panels/v1)",
+  "description": "Output of `agents-cli hub panels --extension EXT [--panel ID] --json`, served by `GET /api/v1/extensions/{extension}/panels` (the list, `panel` null) and `GET /api/v1/extensions/{extension}/panels/{panel_id}` (one body, `panels` empty): an extension's own pages, with no agent or fleet behind them, for its page in ACC (tabs before its Agents tab) and its Home module (an `overview: true` page). Core asks the user-scope extension's `hub.<name>.panels` hook with `--scope extension` and checks the answer exactly as for an agent's panels (panels-hook.schema.json): a list keeps only `builder` and `manager` pages, and a body only the fixed blocks. A hook that does not know `--scope extension` answers nothing, so its extension has no pages of its own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "extension", "panels", "panel", "notes"],
+  "properties": {
+    "schema": { "const": "extension-panels/v1" },
+    "extension": { "type": "string", "minLength": 1 },
+    "panels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["extension", "id", "title", "placement"],
+        "properties": {
+          "extension": { "type": "string", "minLength": 1 },
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "placement": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mode"],
+            "properties": { "mode": { "enum": ["builder", "manager"] } }
+          },
+          "overview": { "const": true },
+          "icon": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$", "maxLength": 40 }
+        }
+      }
+    },
+    "panel": {
+      "description": "One page's body, as agent-panels-v1.schema.json's `panel` (title, blocks, optional updated), or null.",
+      "type": ["object", "null"]
+    },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "unread": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "reason"],
+        "properties": {
+          "source": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "fleet": { "type": ["string", "null"] },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

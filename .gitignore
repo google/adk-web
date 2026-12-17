@@ -1,0 +1,29 @@
+# OS & editor
+.DS_Store
+*.swp
+*~
+
+# Node / UI build outputs
+node_modules/
+dist/
+.vite/
+*.log
+*.tar.gz
+*.sha256
+
+# Test & Playwright outputs
+scratch/
+test-results/
+playwright-report/
+.playwright-mcp/
+e2e/artifacts/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.venv/
+
+# Local env files
+.env
+.env.local

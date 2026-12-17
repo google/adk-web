@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/hub-session-v1.schema.json",
+  "title": "ACC Hub Session (hub-session/v1)",
+  "description": "Response of `GET /api/v1/session`: where ACC runs, who it reads as, and what the host allows. Route 2 in api-v1-routes.md. Host posture and write permissions come from `host` and `capabilities.cloud_writes`; `mode` is a deprecated legacy field still emitted on `remote` (#9).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "host", "signed_in", "credential_source", "catalog_projects", "capabilities"],
+  "properties": {
+    "schema": { "const": "hub-session/v1" },
+    "host": {
+      "type": "string",
+      "enum": ["local", "remote"],
+      "description": "Where ACC runs: `local` is `agents-cli hub serve` on the person's machine; `remote` is the team instance behind IAP (#9)."
+    },
+    "signed_in": {
+      "type": "boolean",
+      "description": "True when the hub can read Google Cloud as the person: `credential_source` is `adc_user`, or `iap_user` once the person has signed in to ACC. On `remote` before that sign-in it is false and `credential_source` stays `iap_user`."
+    },
+    "credential_source": {
+      "type": "string",
+      "enum": ["adc_user", "adc_not_user", "adc_missing", "adc_invalid", "iap_user"],
+      "description": "Local: `adc_user` is the person's Application Default Credentials (`google.auth.default` returned user credentials); `adc_not_user` means ADC resolved to a machine or service identity (for example the GCE metadata server), which local mode refuses; `adc_missing` means no ADC; `adc_invalid` means the ADC token could not be refreshed. Remote: `iap_user` is the IAP-verified person."
+    },
+    "email": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person the hub reads as. Locally it comes from the ADC token's tokeninfo, resolved on each `agents-cli hub session` run (the hub caches the result briefly), else from `gcloud config get-value account`. Absent when not signed in."
+    },
+    "chat_user_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Sent on `remote` once the person has signed in: the ADK `user_id` their chat to deployed agents must use. The team instance refuses any other. It is `u-` and 32 hex digits of an HMAC-SHA256 of the lowercased IAP email under the instance's cookie key, so it can't be computed from an email."
+    },
+    "signed_in_until": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sent on `remote` once the person has signed in: when that sign-in lapses, in Unix seconds (at most an hour after it began). The UI renews it quietly before then, through `/auth/login?prompt=none`, at a page load or a navigation."
+    },
+    "mode": {
+      "const": "manager",
+      "deprecated": true,
+      "description": "Deprecated legacy field sent on `remote` only in favor of `capabilities.cloud_writes: false` (#9). Kept for backward compatibility with existing clients."
+    },
+    "catalog_projects": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Projects whose catalog the hub reads (`hub.yaml` `projects:`). Every read against project P uses the person's credentials with P as the quota project; the default project from `google.auth.default` is never used."
+    },
+    "pinned_projects": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Google Cloud projects pinned in `hub.yaml` (`pinned_projects:`) for quick switching."
+    },
+    "recent_projects": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Previously active Google Cloud projects recorded in `hub.yaml` (`recent_projects:`)."
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cloud_writes"],
+      "properties": {
+        "cloud_writes": {
+          "type": "boolean",
+          "description": "Whether this host may offer actions that change cloud resources. Always false on `remote` (agents-cli 2.0, section 5.2). Read-only UI sessions also hide write actions locally."
+        },
+        "extension_actions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Sent on `remote` only: the extensions whose actions (routes 17 and 18) run there, on the person's own agents and as the person. An extension is listed when it owns a target, has an actions hook and `hub deploy --pass-id-token` names it; its hook then decides per action with `\"remote\": true` (`actions-hook.schema.json`). The UI offers an extension row's actions on `remote` only for these, and says to open locally for the rest. Absent locally, where every extension's actions run."
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auto_start"],
+      "description": "Sent by a local hub: how `hub.yaml` sets the activity feed. Absent on `remote` and from a hub that predates it.",
+      "properties": {
+        "auto_start": {
+          "type": "boolean",
+          "description": "False when `acc_auto_start: false` is in `hub.yaml` (the hub reads that key), so no command starts the hub or writes records unless `AGENTS_CLI_ACC=1`. The `AGENTS_CLI_ACC` env opt-out is not visible here. The UI says the feed is off in `hub.yaml` when it is false."
+        }
+      }
+    },
+    "extension_entries": {
+      "type": "array",
+      "description": "The Builder and Manager nav entries of the installed, user-scope extensions that have a panels hook (the set `hub panels` asks), read from each manifest's `acc.entries` with no hook run, so ACC draws them on first paint. On `remote`, those of the extensions bundled in the image. At most one item per extension and mode. The pages behind an entry still come from its extension's panels hook (`GET /agents/{agent}/panels`). Absent from a hub that predates it: ACC then shows no entries until it reads the panels.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["extension", "label", "mode", "placement"],
+        "properties": {
+          "extension": { "type": "string", "minLength": 1, "description": "The extension's name." },
+          "label": { "type": "string", "minLength": 1, "maxLength": 80, "description": "What ACC calls the extension: the manifest's `acc.display_name`, else its name." },
+          "mode": { "enum": ["builder", "manager"] },
+          "placement": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["group"],
+            "properties": {
+              "group": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40, "description": "A group of the mode, as ACC names its nav groups; one ACC doesn't know goes in its Extensions group." },
+              "after": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40, "description": "Optional. The id of the core entry in the group it follows; absent, or one the group doesn't have: after the group's core entries." }
+            }
+          }
+        }
+      }
+    },
+    "extension_hooks": {
+      "type": "object",
+      "description": "The hooks each installed, user-scope extension that owns an extension target declares in its manifest, keyed by the extension's name (the `extension` an agent row carries), read with no hook run. A value lists the hook suffixes it declares (`agents.list`, `tabs`, `traces`, `actions`, `panels`, `evals`, `metrics`) in the order core asks for them. ACC shows an extension agent only the stages a declared hook serves: Traces needs `traces`, Eval runs `evals`, and the extension's own pages come from `panels`. On `remote`, those of the extensions bundled in the image. Absent from a hub that predates it: ACC then decides from what it has read.",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+    "extension_panels": {
+      "type": "object",
+      "description": "Static `acc.panels` metadata declared by installed user-scope extensions that also declare a `panels` hook, keyed by extension name and read from manifests with no hook run. Lets ACC render static extension tabs and bound-agent left-nav items on frame 1 without waiting for `GET /agents/{agent}/panels` or `GET /extensions/{extension}/panels`. Absent from a hub that predates it: ACC then falls back to reading `/panels`.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["extension", "id", "title", "placement"],
+          "properties": {
+            "extension": { "type": "string", "minLength": 1 },
+            "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+            "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "placement": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode"],
+              "properties": {
+                "mode": { "enum": ["builder", "manager", "agent"] },
+                "group": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+                "after": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 }
+              }
+            },
+            "overview": { "type": "boolean" },
+            "icon": { "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$", "maxLength": 40 }
+          }
+        }
+      }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logo"],
+      "description": "Sent only when the hub was started with a custom logo (`hub serve --logo` or `ACC_LOGO`, or `hub deploy --logo`). Absent otherwise: ACC then draws the ADK mark.",
+      "properties": {
+        "logo": {
+          "type": "string",
+          "pattern": "^/brand/logo\\?v=[0-9a-f]{16}$",
+          "description": "The hub's own path for the logo, with a hash of its bytes. `GET` it, with no token, for a PNG, SVG or WebP of at most 256 KB; the hub checked the type and size when it started, serves it with `nosniff`, and sends an SVG with a `Content-Security-Policy` that lets it run nothing. The logo can't change while the hub runs, so the answer is cached for a year."
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Sentences to show the person: how to sign in, or that the gcloud account differs from the ADC account."
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "host": { "const": "local" },
+        "credential_source": { "enum": ["adc_user", "adc_not_user", "adc_missing", "adc_invalid"] }
+      }
+    },
+    {
+      "properties": {
+        "host": { "const": "remote" },
+        "credential_source": { "const": "iap_user" },
+        "capabilities": {
+          "type": "object",
+          "properties": { "cloud_writes": { "const": false } }
+        }
+      }
+    }
+  ]
+}

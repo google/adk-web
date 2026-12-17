@@ -1,0 +1,1642 @@
+/*
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@tailwind base;
+@tailwind components;
+
+:root {
+  /* Default Light theme tokens: injected statically so that elements
+     referencing var(--color-*) have valid values on first paint, before the
+     ThemeContext useEffect injects the dynamic <style> tag. */
+  --color-primary: #0065B0;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #166A9C;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #C5E5FF;
+  --color-on-secondary-container: #0D4263;
+  --color-error: #C22733;
+  --color-background: #FCFBFA;
+  --color-surface: #FCFBFA;
+  --color-on-surface: #1C1C1C;
+  --color-on-surface-variant: #4A4A4A;
+  --color-outline: #757575;
+  --color-outline-variant: #C6C6C6;
+  --color-inverse-surface: #2E2E2E;
+  --color-inverse-on-surface: #F3F3F2;
+  --color-surface-container-low: #F5F4F3;
+  --color-surface-container-high: #EAE9E8;
+  --color-surface-container-highest: #E0DFDE;
+  --color-selection-background: #C7E1FD;
+  --color-selection-text: #121212;
+
+  /* RGB variants for opacity-based usage */
+  --color-primary-rgb: 0, 101, 176;
+  --color-secondary-rgb: 22, 106, 156;
+  --color-on-secondary-container-rgb: 13, 66, 99;
+  --color-on-surface-rgb: 28, 28, 28;
+
+  /* Elevation / shadow tokens */
+  --shadow-elevation-1: 0 0 20px 0 rgba(0, 0, 0, 0.04);
+  --shadow-elevation-2: 0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --shadow-elevation-3: 0px 1px 3px 0px rgba(0, 0, 0, 0.3), 0px 4px 8px 3px rgba(0, 0, 0, 0.15);
+  --shadow-elevation-4: 0px 2px 3px 0px rgba(0, 0, 0, 0.3), 0px 6px 10px 4px rgba(0, 0, 0, 0.15);
+  --shadow-elevation-5: 0px 4px 4px 0px rgba(0, 0, 0, 0.3), 0px 8px 12px 6px rgba(0, 0, 0, 0.15);
+
+  /* Agent categorical colors */
+  --color-ge-agents-grey: #DCDCDC;
+  --color-ge-agents-on-grey: #595959;
+  --color-ge-agents-teal: #A9EBDF;
+  --color-ge-agents-on-teal: #00675B;
+  --color-ge-agents-cyan: #A8E9F8;
+  --color-ge-agents-on-cyan: #006474;
+  --color-ge-agents-blue: #C5E1FF;
+  --color-ge-agents-on-blue: #005DA2;
+  --color-ge-agents-violet: #D9DCFF;
+  --color-ge-agents-on-violet: #544BB7;
+  --color-ge-agents-purple: #EED5FF;
+  --color-ge-agents-on-purple: #7F3CA2;
+  --color-ge-agents-pink: #FFD2E6;
+  --color-ge-agents-on-pink: #9B336C;
+  --color-ge-agents-red: #FFD4D2;
+  --color-ge-agents-on-red: #AA2933;
+  --color-ge-agents-orange: #FFD6C0;
+  --color-ge-agents-on-orange: #944300;
+  --color-ge-agents-yellow: #FADAA0;
+  --color-ge-agents-on-yellow: #765500;
+}
+
+::selection {
+  background-color: var(--color-selection-background);
+  color: var(--color-selection-text);
+}
+
+/* Suppress transition "flashes" on the very first paint after page load.
+   The nav rail (and its subtree) is exempted so that routes which auto-collapse
+   the rail on mount (e.g. agent/dashboard detail pages — see the auto-collapse
+   effects in App.tsx) ANIMATE the collapse instead of jumping. Those effects
+   fire within this ~100ms preload window, so without the exemption the first
+   expand→collapse after load snaps. The rail's initial width already matches
+   its state on first paint, so there is no flash to suppress there anyway. The
+   exemption keeps each rail element's own Tailwind transition intact (no need
+   to re-declare the motion tokens here). */
+.preload *:not(.nav-rail-preload-exempt):not(.nav-rail-preload-exempt *) {
+  transition: none !important;
+}
+
+/* Nav rail elements that fade in once the rail is NEARLY fully expanded:
+   - bottom sections (Pinned / Recents), and
+   - trailing content (PREVIEW badges, counts, pins, ⋮ menus, timestamps).
+   Both are frequently mounted fresh on expand, so the fade is a mount-time
+   animation (not a transition: a transition would pop in on mount). The 100ms
+   delay lands the fade once the rail's 200ms ease-out width animation has opened
+   most of its room, so trailing labels appear only AFTER the item label is shown
+   and there's room; 120ms on the strong ease-out ([motion speed]). */
+@keyframes navRailSectionFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.nav-rail-trailing-fade-in {
+  animation: navRailSectionFadeIn 120ms cubic-bezier(0.23, 1, 0.32, 1) 100ms both;
+}
+
+/* Streaming reply word fade (`useAccStream`): each word fades in as it arrives
+   over 200ms on the strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)` ([motion speed]). */
+.acc-word-in {
+  animation: acc-word-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes acc-word-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-word-in {
+    animation: none;
+  }
+}
+
+html, body {
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'Google Sans Flex', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* PromptInput single-line native placeholder styling */
+.prompt-input-single-line::placeholder {
+  /* Body L — matches the .body-large typed text so there's no size/width
+     jump between the placeholder and what the user types. */
+  font-family: var(--Font-family-Body-L, "Google Sans Flex"), sans-serif;
+  font-size: var(--Font-size-Body-L, 17px);
+  font-weight: 400;
+  line-height: var(--Line-height-Body-L, 24px);
+  letter-spacing: var(--Letter-spacing-Body-L, 0);
+  font-variation-settings: 'wdth' 92, 'wght' 400;
+  color: var(--sys-color-on-surface-variant);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* [composer type] The ACC chat box (`ACC_COMPOSER` in shared/accComposer.ts,
+   used on Playground): typed text and placeholder in Body L (17/24, w400,
+   wdth 92), the prompt input's field type (`[composer from design layer]`),
+   with the placeholder in on-surface-variant ink. The family keeps !important
+   so the composer always renders in Google Sans Flex. */
+.acc-composer textarea,
+.acc-composer textarea::placeholder {
+  font-family: "Google Sans Flex", sans-serif !important;
+  font-size: var(--Font-size-Body-L, 17px);
+  line-height: var(--Line-height-Body-L, 24px);
+  font-weight: 400;
+  letter-spacing: var(--Letter-spacing-Body-L, 0);
+  font-variation-settings: 'wdth' 92, 'wght' 400;
+}
+.acc-composer textarea::placeholder {
+  color: var(--sys-color-on-surface-variant);
+}
+
+/* One line: a long agent name must not wrap the placeholder and clip the composer (N5). */
+.acc-playground-composer textarea::placeholder {
+  white-space: nowrap;
+}
+
+/* Typography Styles */
+.display-large {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Display-L, "Google Sans Flex"), sans-serif;
+  font-size: var(--Font-size-Display-L, 42px);
+  font-style: normal;
+  font-weight: 280;
+  line-height: var(--Line-height-Display-L, 48px);
+  letter-spacing: var(--Letter-spacing-H2, 0);
+  font-variation-settings: 'wdth' 100, 'wght' 280, 'ROND' 100;
+}
+
+.display-medium {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Display-M, "Google Sans Flex"), sans-serif;
+  font-size: var(--Font-size-Display-M, 36px);
+  font-style: normal;
+  font-weight: 320;
+  line-height: var(--Line-height-Display-M, 44px);
+  letter-spacing: var(--Letter-spacing-Headline-L, 0);
+  font-variation-settings: 'wdth' 100, 'wght' 320, 'ROND' 100;
+}
+
+.display-small {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Display-S, "Google Sans Flex"), sans-serif;
+  font-size: var(--Font-size-Display-S, 32px);
+  font-style: normal;
+  font-weight: 360;
+  line-height: var(--Line-height-Display-S, 38px);
+  letter-spacing: var(--Letter-spacing-Headline-L, 0);
+  font-variation-settings: 'wdth' 100, 'wght' 360, 'ROND' 100;
+}
+
+.headline-large {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Headline-L, "Google Sans Flex"), sans-serif;
+  font-size: var(--Font-size-Headline-L, 28px);
+  font-style: normal;
+  font-weight: 350;
+  line-height: var(--Line-height-Headline-L, 36px);
+  letter-spacing: var(--Letter-spacing-Headline-L, 0);
+  font-variation-settings: 'wdth' 100, 'wght' 350, 'ROND' 100;
+}
+
+.headline-medium {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Headline-M, "Google Sans Flex"), sans-serif;
+  font-size: var(--Font-size-Headline-M, 24px);
+  font-style: normal;
+  font-weight: 380;
+  line-height: var(--Line-height-Headline-M, 28px);
+  letter-spacing: var(--Letter-spacing-Headline-M, 0);
+  font-variation-settings: 'wdth' 100, 'wght' 380, 'ROND' 20;
+}
+
+.headline-small {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Headline-S, "Google Sans Flex"), sans-serif;
+  font-size: var(--Font-size-Headline-S, 20px);
+  font-style: normal;
+  font-weight: 470;
+  line-height: var(--Line-height-Headline-S, 24px);
+  letter-spacing: var(--Letter-spacing-Headline-S, 0);
+  font-variation-settings: 'wdth' 94, 'wght' 470, 'ROND' 20;
+}
+
+
+
+.body-large {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Body-L, 'Google Sans Flex'), sans-serif;
+  font-size: var(--Font-size-Body-L, 17px);
+  font-style: normal;
+  font-weight: 400;
+  line-height: var(--Line-height-Body-L, 24px);
+  letter-spacing: var(--Letter-spacing-Body-L, 0);
+  font-variation-settings: 'wdth' 92, 'wght' 400;
+}
+
+.body-large-emphasized {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Body-L-emphasized, 'Google Sans Flex'), sans-serif;
+  font-size: var(--Font-size-Body-L-emphasized, 17px);
+  font-style: normal;
+  font-weight: 540;
+  line-height: var(--Line-height-Body-L-emphasized, 24px);
+  letter-spacing: var(--Letter-spacing-Body-L-emphasized, 0);
+  font-variation-settings: 'wdth' 92, 'wght' 540;
+}
+
+.body-medium {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Body-M, "Google Sans Flex"), sans-serif;
+  font-size: var(--Font-size-Body-M, 15px);
+  font-style: normal;
+  font-weight: var(--Variable-weight-Body-M, 400);
+  line-height: var(--Line-height-Body-M, 20px);
+  letter-spacing: var(--Letter-spacing-Body-M, 0);
+  font-variation-settings: 'wdth' 92, 'wght' var(--Variable-weight-Body-M, 400);
+}
+
+.body-medium-emphasized {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Body-M-emphasized, 'Google Sans Flex'), sans-serif;
+  font-size: var(--Font-size-Body-M-emphasized, 15px);
+  font-style: normal;
+  font-weight: 540;
+  line-height: var(--Line-height-Body-M-emphasized, 20px);
+  letter-spacing: var(--Letter-spacing-Body-M-emphasized, 0);
+  font-variation-settings: 'wdth' 92, 'wght' 540;
+}
+
+.body-small {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Body-S, "Google Sans Flex"), sans-serif;
+  font-size: var(--Font-size-Body-S, 13px);
+  font-style: normal;
+  font-weight: var(--Variable-weight-Body-S, 400);
+  line-height: var(--Line-height-Body-S, 17px);
+  letter-spacing: var(--Letter-spacing-Body-S, 0);
+  font-variation-settings: 'wdth' 92, 'wght' var(--Variable-weight-Body-S, 400);
+}
+
+.body-small-emphasized {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Body-S-emphasized, 'Google Sans Flex'), sans-serif;
+  font-size: var(--Font-size-Body-S-emphasized, 13px);
+  font-style: normal;
+  font-weight: 540;
+  line-height: var(--Line-height-Body-S-emphasized, 17px);
+  letter-spacing: var(--Letter-spacing-Body-S-emphasized, 0);
+  font-variation-settings: 'wdth' 92, 'wght' 540;
+}
+
+.caption {
+  color: var(--sys-color-on-surface);
+  font-family: "Google Sans Code", monospace;
+  font-size: var(--Font-size-Caption, 13px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: var(--Line-height-Caption, 20px);
+  letter-spacing: var(--Letter-spacing-Caption, 0);
+}
+
+.code {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Code, "Google Sans Code"), monospace;
+  font-size: var(--Font-size-Code, 15px);
+  font-style: normal;
+  font-weight: 400;
+  line-height: var(--Line-height-Code, 20px);
+  letter-spacing: var(--Letter-spacing-Code, 0);
+}
+
+.bullet {
+  color: var(--sys-color-on-surface);
+  font-family: var(--Font-family-Bullet, "Google Sans Code"), monospace;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 650;
+  line-height: 24px;
+  letter-spacing: var(--Letter-spacing-Code, 0);
+}
+
+/* Disable contextual/standard ligatures on text & form surfaces so Google Sans Flex never renders brand logo ligatures (e.g. :google_logo). Icon classes explicitly re-enable 'liga', 'rlig', 'rclt'. */
+html,
+body,
+input,
+textarea,
+select,
+[contenteditable] {
+  font-feature-settings: "calt" 0, "liga" 0;
+}
+
+/* Icon classes: both names map to the Material Symbols Rounded variable font
+   (Apache-2.0). */
+.material-symbols-outlined,
+.material-symbols-rounded {
+  font-family: var(--icon-font-family, 'Material Symbols Rounded');
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga', 'rlig', 'rclt';
+  font-feature-settings: 'liga', 'rlig', 'rclt';
+  -webkit-font-smoothing: antialiased;
+}
+
+.filled-icon {
+  font-variation-settings: 'FILL' 1;
+}
+
+.text-on-surface {
+  color: var(--color-on-surface);
+}
+
+/* M3 Button State Layers */
+.button--state-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background-color: currentColor;
+  opacity: 0;
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.button--state-layer:hover::after {
+  opacity: 0.08;
+  /* hover state */
+}
+
+.button--state-layer:focus-visible::after {
+  opacity: 0.12;
+  /* focus state */
+}
+
+.button--state-layer:active::after {
+  opacity: 0.12;
+  /* pressed state */
+}
+
+/* Utility to disable state layer on specific elements */
+.button--state-layer.no-state-layer:hover::after,
+.button--state-layer.no-state-layer:focus-visible::after,
+.button--state-layer.no-state-layer:active::after {
+  opacity: 0;
+}
+
+/* Icon Button State Layer: hover uses --sys-color-state-hover (rgba(0,0,0,0.08) light),
+   pressed uses --sys-color-state-pressed (rgba(0,0,0,0.12) light), flipping in dark mode. */
+.ui-state-layer {
+  isolation: isolate;
+}
+
+/* [state layer] The state layer's ::after is absolute with inset 0 and inherits the radius, so an element that
+   took `ui-state-layer` without positioning itself let the layer escape to its nearest positioned ancestor. */
+.ui-state-layer:where(:not(.absolute):not(.fixed):not(.sticky)) {
+  position: relative;
+}
+
+.ui-state-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  /* sys-color-state-hover is rgba(0,0,0,0.08) in light, rgba(255,255,255,0.08) in dark */
+  background-color: var(--sys-color-state-hover, rgba(0, 0, 0, 0.08));
+  opacity: 0;
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.ui-state-layer:not(:disabled):hover::after {
+  opacity: 1;
+}
+
+.ui-state-layer:not(:disabled):focus-visible::after {
+  opacity: 1;
+  background-color: var(--sys-color-state-focus, rgba(0, 0, 0, 0.10));
+}
+
+.ui-state-layer:not(:disabled):active::after {
+  /* sys-color-state-pressed is rgba(0,0,0,0.12) in light, rgba(255,255,255,0.12) in dark */
+  background-color: var(--sys-color-state-pressed, rgba(0, 0, 0, 0.12));
+  opacity: 1;
+}
+
+/* Icon Button Focus Ring: external ellipse, 3px on-surface stroke, -2px offset.
+   Applied via the `icon-button--kit-focus-ring` class on kit button variants.
+   The button has overflow:hidden for its state layers; on :focus-visible we switch to
+   overflow:visible so the ::before ring renders outside the clip boundary. */
+.icon-button--kit-focus-ring:focus-visible {
+  overflow: visible;
+}
+
+.icon-button--kit-focus-ring::before {
+  content: "";
+  position: absolute;
+  /* inset: -2px gap + 3px border = visually 2px outside the button edge */
+  inset: -5px;
+  border-radius: inherit;
+  corner-shape: inherit;
+  /* On-surface ink for focus ring: #121212 in light, #EAEAEA in dark. */
+  border: 3px solid var(--sys-color-on-surface, #121212);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.icon-button--kit-focus-ring:focus-visible::before {
+  opacity: 1;
+}
+
+/* Inverse scope: a surface in the tooltip's inverted colors (dark in light mode, light in dark mode). */
+.ui-inverse {
+  --sys-color-on-surface: var(--sys-color-tooltip-on-surface);
+  --sys-color-on-surface-variant: color-mix(in srgb, var(--sys-color-tooltip-on-surface) 60%, transparent);
+  --sys-color-state-hover: color-mix(in srgb, var(--sys-color-tooltip-on-surface) 8%, transparent);
+  --sys-color-state-focus: color-mix(in srgb, var(--sys-color-tooltip-on-surface) 10%, transparent);
+  --sys-color-state-pressed: color-mix(in srgb, var(--sys-color-tooltip-on-surface) 12%, transparent);
+  --sys-color-surface-bright: var(--sys-color-tooltip-surface);
+  --sys-color-surface-dim: color-mix(in srgb, var(--sys-color-tooltip-on-surface) 12%, var(--sys-color-tooltip-surface));
+  background-color: var(--sys-color-tooltip-surface);
+  color: var(--sys-color-on-surface);
+}
+
+/* Canvas scope (dark only; `ACC_CANVAS_SCOPE_CLASS`, Oct 20 redesign S5):
+   surfaces get lighter as they rise. The base behind the nav is the darkest
+   (light surface-dim, dark surface #111111), the content canvas one step up
+   (light surface, dark #191919), the right panel and the chat box one step up
+   again (surface-bright, #FFF / #222222). Dark mode orders surface and
+   surface-dim the other way, so inside the canvas the page `surface` takes
+   dim's value and the tonal `surface-dim` (selected rows, prompt bubble, thread
+   cards) takes bright's, so tonal fills stay lighter than the canvas. A
+   surface-bright layer inside (right panel, chat box, cards) restores the
+   normal ladder for its children. The --ladder-* values resolve on <html>,
+   before the scope re-points them. Light needs no scope. */
+:root.dark {
+  --ladder-surface: var(--sys-color-surface);
+  --ladder-surface-dim: var(--sys-color-surface-dim);
+  --ladder-surface-bright: var(--sys-color-surface-bright);
+}
+.dark .ui-canvas {
+  --sys-color-surface: var(--ladder-surface-dim);
+  --sys-color-surface-dim: var(--ladder-surface-bright);
+}
+.dark .ui-canvas .bg-ui-surface-bright {
+  --sys-color-surface: var(--ladder-surface);
+  --sys-color-surface-dim: var(--ladder-surface-dim);
+}
+/* A control laid over a card as the primary button's sibling (`[extension grid]`) restores the card's dark-mode
+   surface ladder so its tonal `surface-dim` circle stays one step under the card. */
+.dark .ui-canvas [data-acc-on-card] {
+  --sys-color-surface: var(--ladder-surface);
+  --sys-color-surface-dim: var(--ladder-surface-dim);
+}
+/* [stage surface] A stage that reads as the page canvas wherever it sits (the agent graph's dotted stage, on
+   Inspect and inside the Playground canvas card: `ACC_DOTTED_STAGE`) paints this token, never `bg-ui-surface`, which
+   the dark ladder above re-points per layer (#191919 on the canvas, #111111 inside a surface-bright card). Declared on
+   the root, so every layer inherits the canvas's value: #FCFBFA light, #191919 dark (`rules/wave-band-one-look.md`). */
+:root {
+  --acc-stage-surface: var(--sys-color-surface);
+}
+:root.dark {
+  --acc-stage-surface: var(--ladder-surface-dim);
+}
+/* [top bar] The top bar's icon buttons (`src/app/AccTopBarEnd.tsx`):
+   Search and Settings hold the 12% pressed layer while their popover or menu is open, as an open menu button does,
+   and Extensions keeps its hover state layer as its fill while its page is on screen (`aria-current`). Written here,
+   not as classes a press adds, so the runtime Tailwind compiles nothing on the frame the menu opens. */
+[data-acc-bar-icon][aria-haspopup][aria-expanded='true'] {
+  background-color: var(--sys-color-state-pressed);
+}
+[data-acc-bar-icon][aria-current='page']::after {
+  opacity: 1;
+}
+/* The panel divider (`ACC_PANEL_DIVIDER_CLASS`, F1, `[surfaces]`): the panel and the canvas share one
+   surface, so a 1px on-surface-low line on the panel's right edge parts them, drawn as an inset shadow so it takes no
+   room. The old `ui-nav` scope (tonal fills lifted to bright on the darker base) is gone with that base: on the canvas
+   surface the current row takes the canvas's own tonal fill. The class stays on the Left rail layout's surfaces and
+   re-points nothing. */
+.acc-panel-divider {
+  box-shadow: inset -1px 0 0 var(--sys-color-on-surface-low);
+}
+
+/* [acc-tokens] Semantic tokens for cards, bars, status pops and monograms:
+   - `--acc-card-edge`: a card's inset edge (F2, 2026-11-03: on-surface-low at 75% light, 50% dark).
+   - `--acc-bar`, `--acc-bar-track`: subtle bar behind a name or number, and its track.
+   - `--acc-pop`: decorative pop in muted ink (no categorical color).
+   - `--acc-pop-good`, `--acc-pop-warn`, `--acc-pop-bad`: status pops on marks (Color rule 3).
+   - `--acc-agent-0..3`: monochrome agent monogram fills. */
+:root {
+  --acc-card-edge: color-mix(in srgb, var(--sys-color-on-surface-low) 75%, transparent);
+  --acc-bar: color-mix(in srgb, var(--sys-color-on-surface) 8%, transparent);
+  --acc-bar-track: transparent;
+  --acc-pop: var(--sys-color-on-surface-variant);
+  --acc-pop-good: var(--sys-color-positive);
+  --acc-pop-warn: var(--sys-color-warning);
+  --acc-pop-bad: var(--sys-color-error);
+  --acc-agent-0: color-mix(in srgb, var(--sys-color-on-surface-variant) 14%, transparent);
+  --acc-agent-1: color-mix(in srgb, var(--sys-color-on-surface-variant) 22%, transparent);
+  --acc-agent-2: color-mix(in srgb, var(--sys-color-on-surface-variant) 30%, transparent);
+  --acc-agent-3: color-mix(in srgb, var(--sys-color-on-surface-variant) 40%, transparent);
+}
+:root.dark {
+  --acc-card-edge: color-mix(in srgb, var(--sys-color-on-surface-low) 50%, transparent);
+  --acc-bar: color-mix(in srgb, var(--sys-color-on-surface) 10%, transparent);
+}
+/* [/acc-tokens] */
+
+/* [skeleton bones] A skeleton bone's glint (`SkeletonBone`, `VizSkeletonPill`, `VizSkeleton`'s ghost marks;
+   Data Viz "Motion & loading"): a glint in the next ink step (the ghost's 8% plus 7%: the guide's 14% glint) sweeps
+   left to right inside the bone, clipped to its shape. Only a bone takes it, never a block that holds bones (page
+   feedback 2026-11-25 on Eval runs: "The entire section should not have a gray background animating with a shimmer;
+   the shimmer should only happen on the skeleton loader"; guard: `platform/shared/__tests__/pageLoadingShapes.test.tsx`).
+   `--acc-glint-delay` starts a bone's sweep later, so the bones of a row or a grid sweep left to right as one. */
+.acc-viz-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.acc-viz-skeleton::after,
+.acc-viz-glint {
+  animation: acc-viz-glint 1s cubic-bezier(0.4, 0, 0.2, 1) var(--acc-glint-delay, 0ms) infinite backwards;
+}
+.acc-viz-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--sys-color-on-surface) 7%, transparent) 50%, transparent 100%);
+  transform: translateX(-100%);
+}
+/* The glint of a chart's ghost line: a band the line masks (`VizSkeleton kind="line"`), moved across its own box. */
+.acc-viz-glint {
+  transform-box: fill-box;
+  transform: translateX(-100%);
+}
+@keyframes acc-viz-glint {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-viz-skeleton::after,
+  .acc-viz-glint {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* `PageLoading` waits 300ms before it shows, so a quick read never flashes a placeholder; then a 150ms fade (a jump
+   under reduced motion). The element is in the DOM from the first frame, so `role="status"` announces at once. */
+.acc-loading-wait {
+  animation: acc-loading-wait 150ms ease-out 300ms both;
+}
+@keyframes acc-loading-wait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-loading-wait {
+    animation-duration: 0s;
+  }
+}
+
+/* Button Focus Ring: same ring geometry as icon button, applied via
+   the `button--kit-focus-ring` class on kit button variants. */
+.button--kit-focus-ring:focus-visible {
+  overflow: visible;
+}
+
+.ui-inverse .icon-button--kit-focus-ring::before {
+  border-color: var(--sys-color-on-surface);
+}
+
+.button--kit-focus-ring::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  corner-shape: inherit;
+  /* On-surface ink, as the icon button's ring: #121212 in light, #EAEAEA in dark. */
+  border: 3px solid var(--sys-color-on-surface, #121212);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.button--kit-focus-ring:focus-visible::before {
+  opacity: 1;
+}
+
+/* Demo-only: static hover/pressed states for illustration rows (data-hover / data-pressed) */
+.ui-state-layer[data-hover]::after {
+  opacity: 1 !important;
+  background-color: var(--sys-color-state-hover, rgba(0, 0, 0, 0.08)) !important;
+}
+.ui-state-layer[data-pressed]::after {
+  opacity: 1 !important;
+  background-color: var(--sys-color-state-pressed, rgba(0, 0, 0, 0.12)) !important;
+}
+
+/* Translucent variant: pressed and focus states use a 60% surface base fill.
+   color-mix is required because --sys-color-surface is a hex value, so
+   Tailwind's /60 opacity modifier can't apply to it. */
+.btn-translucent:not(:disabled):active,
+.btn-translucent:not(:disabled):focus-visible,
+.btn-translucent[data-pressed] {
+  background-color: color-mix(in srgb, var(--sys-color-surface) 60%, transparent) !important;
+}
+
+/* Custom Scrollbar Styles */
+.scroll-thin {
+  /* For Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-outline-variant) transparent;
+}
+
+.scroll-thin:hover {
+  scrollbar-color: var(--color-outline) transparent;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-thin::-webkit-scrollbar-thumb {
+  background-color: var(--color-outline-variant);
+  border-radius: 3px;
+}
+
+.scroll-thin:hover::-webkit-scrollbar-thumb {
+  background-color: var(--color-outline);
+}
+
+/* For custom floating scrollbar */
+.custom-scrollbar-content {
+  scrollbar-width: none;
+  /* For Firefox */
+}
+
+.custom-scrollbar-content::-webkit-scrollbar {
+  display: none;
+  /* For Safari and Chrome */
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* Linear Progress Indicator Animations */
+.linear-progress-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: auto;
+  background-color: var(--color-primary);
+  animation-duration: 2.1s;
+  animation-iteration-count: infinite;
+}
+
+.linear-progress-bar-1 {
+  animation-name: linear-progress-anim-1;
+  animation-timing-function: cubic-bezier(0.65, 0.815, 0.735, 0.395);
+}
+
+.linear-progress-bar-2 {
+  animation-name: linear-progress-anim-2;
+  animation-timing-function: cubic-bezier(0.165, 0.84, 0.44, 1);
+  animation-delay: 1.15s;
+}
+
+@keyframes linear-progress-anim-1 {
+  0% {
+    left: -35%;
+    right: 100%;
+  }
+
+  60% {
+    left: 100%;
+    right: -90%;
+  }
+
+  100% {
+    left: 100%;
+    right: -90%;
+  }
+}
+
+@keyframes linear-progress-anim-2 {
+  0% {
+    left: -200%;
+    right: 100%;
+  }
+
+  60% {
+    left: 107%;
+    right: -8%;
+  }
+
+  100% {
+    left: 107%;
+    right: -8%;
+  }
+}
+
+.line-clamp-3 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Composer chip: slides in from the left with a fade when a chip is added.
+   Used by composer chips (tool chip, project chip, inline mention/skill chips,
+   leading agent chip, and attachment tiles). Plays once on mount. */
+@keyframes chip-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.chip-pop-in {
+  /* Slide in from the left as the chip is added; 0.22s ([motion speed]). */
+  animation: chip-pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Respect reduced-motion: the chip still appears, just without the slide. */
+@media (prefers-reduced-motion: reduce) {
+  .chip-pop-in {
+    animation: none;
+  }
+}
+
+/* Shimmer text effect for running/loading states */
+@keyframes shimmer-text {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* Ensure all custom font overrides map to the canonical Google Sans Flex font family */
+.font-\[\'Google_Sans\'\],
+[class*="font-['Google_Sans"],
+[class*="font-[Google_Sans"] {
+  font-family: 'Google Sans Flex', sans-serif !important;
+}
+
+/* Dotted underlines for text links in the main application.
+   There is no shared <Link> component — links are styled ad hoc with the
+   Tailwind `underline` / `hover:underline` utilities. This rule converts every
+   underlined anchor to a dotted underline with a small offset, matching the
+   established `decoration-dotted underline-offset-2` pattern already used in a
+   couple of project views.
+
+   Keyed off `body.app-links-dotted` (toggled per route in App.tsx) rather than
+   a subtree class because many product surfaces — dialogs, menus, tooltips —
+   render through `createPortal(..., document.body)`, OUTSIDE the app-shell DOM.
+   A subtree-scoped selector would miss every "Learn more" link inside a
+   portaled dialog. The body class is present on every route EXCEPT the
+   /ui-library demo gallery, so the reference gallery (and its own portals) keep
+   their default underlines.
+
+   `text-decoration-style` is only visible where a line already exists
+   (`text-decoration-line: underline`), so anchors without an underline at rest
+   (e.g. `hover:underline` links) are untouched until they're underlined, then
+   render dotted. The `body.app-links-dotted a` selector (0,1,2) outranks
+   Tailwind's single-class decoration utilities, so no `!important` is needed.
+   See AGENTS.md + the design-changes skill. */
+body.app-links-dotted a {
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+
+/* A full-height child of a vertical Scrollbar (foundation/Scrollbar.tsx: a flex
+   column) grows with its content instead of shrinking to the viewport. As a
+   flex item it shrank to its min-height (100%), so long content overflowed the
+   box and its bottom padding never scrolled into view: the Playground thread's
+   last message sat flush on the scroller's edge, the "thick black border" cut
+   under the chat box (Oct 15, Patrick's screenshot 6). Changes nothing while the
+   content fits. Guard: adk/playground/__tests__/composerFade.test.tsx. */
+.custom-scrollbar-content.overflow-y-auto > .min-h-full {
+  flex-shrink: 0;
+}
+
+/* [fleet map] The Fleet map's squares (#164, from [fleet map calm]): the status roles, each at the alpha
+   that puts the three fills on one lightness over the card (L* about 50 dark, 58 light), so no state is louder than
+   another. A ghost for an unlisted row, which has no health. Alphas over whatever is under the square. */
+:root {
+  --acc-health-healthy: color-mix(in srgb, var(--sys-color-positive) 75%, transparent);
+  --acc-health-warning: color-mix(in srgb, var(--sys-color-warning) 80%, transparent);
+  --acc-health-error: color-mix(in srgb, var(--sys-color-error) 75%, transparent);
+  --acc-health-unlisted: color-mix(in srgb, var(--sys-color-on-surface) 14%, transparent);
+}
+:root.dark {
+  --acc-health-healthy: color-mix(in srgb, var(--sys-color-positive) 65%, transparent);
+  --acc-health-warning: color-mix(in srgb, var(--sys-color-warning) 60%, transparent);
+  --acc-health-error: color-mix(in srgb, var(--sys-color-error) 80%, transparent);
+}
+/* [/fleet map] */
+
+/* [responsive] Phone and tablet layout (#307). `.acc-touch` marks a surface whose controls take 44px touch targets:
+   the phone nav sheet. Only the hit box grows; glyphs and type keep their size. */
+.acc-touch button,
+.acc-touch a[href],
+.acc-touch [role='tab'] {
+  min-height: 44px;
+  min-width: 44px;
+}
+/* On a touch screen below lg, `.acc-touch-coarse` marks a row of controls (the nav, page header actions, filter rows,
+   starter prompts): its controls grow to 44px. Every checkbox's target grows to 44px, its box keeping its size.
+   Segmented switches grow their segments to 44px in their own code (`useCoarseTouch`), which also sizes the raised
+   segment. Inline text links keep their size. With a mouse nothing changes. */
+@media (pointer: coarse) and (max-width: 1023px) {
+  .acc-touch-coarse :is(button, a[href], [role='tab']),
+  :is(button, a[href]).acc-touch-coarse,
+  [data-acc-checkbox] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+/* [/responsive] */
+
+/* C10 baked card corner default: 24px (large-max = 1.5rem). */
+:root {
+  --acc-card-corner: 1.5rem;
+}
+
+/* [corner smoothing] Every rounded corner draws at Figma's 60% corner smoothing. A radius is the Figma value
+   times `--acc-corner-extent`, drawn with `corner-shape: var(--acc-corner-shape)`: the `accSmoothRadius` Tailwind
+   plugin (index.html), the helpers in `src/styles/cornerSmoothing.ts`, and the rules below. A browser without
+   corner-shape draws the plain radius. Guard: `src/styles/__tests__/cornerSmoothing.test.ts`. */
+:root { --acc-corner-extent: 1; --acc-corner-shape: round; }
+@supports (corner-shape: superellipse(2)) {
+  :root { --acc-corner-extent: 1.2; --acc-corner-shape: superellipse(1.33); }
+}
+
+/* [row highlight] Every row highlight takes 12px corners at the prototype's corner smoothing. Owner:
+   `shared/accHoverInk.ts` (`ACC_ROW_SHAPE`). */
+.acc-row-shape { border-radius: calc(12px * var(--acc-corner-extent)); corner-shape: var(--acc-corner-shape); }
+.acc-row-shape::before, .acc-row-shape::after { corner-shape: inherit; }
+
+/* [fleet map tones] The Fleet map's tones (`map/fleetMapModel.ts`): four blues, one per lifecycle stage (Build,
+   Evaluate, Ship, Operate; `Improve` takes Operate's), and the track for an unlisted service. No reds (2026-11-18):
+   an issue shows in the hover card and the face. Every tone is the Overview flywheel's blue: two of them ARE the
+   lifecycle ring's tiers, the others accent-fixed at a strength. Light (`[map blues flywheel]`: the map's
+   blues were "not consistent" with the flywheel and the darkest "too dark in light mode"): Ship and Operate are the
+   ring's soft and lit tiers, so nothing is darker than accent-fixed; Build and Evaluate are lighter steps, about 10 L*
+   apart. Dark ("looks okay"): Evaluate and Ship are the tiers, Operate accent-fixed one step past them toward
+   white, neighbours at least 14 L* apart (`[map blues apart]`). `[map stage tones]`,
+   rules/fleet-map-stage-tones.md. Guard: map/__tests__/fleetMapTones.test.tsx. */
+:root {
+  --acc-map-stage-1: color-mix(in srgb, var(--sys-color-accent-fixed) 18%, transparent);
+  --acc-map-stage-2: color-mix(in srgb, var(--sys-color-accent-fixed) 40%, transparent);
+  --acc-map-stage-3: var(--acc-ring-tier-2);
+  --acc-map-stage-3-ink: var(--sys-color-on-surface);
+  --acc-map-stage-4: var(--acc-ring-tier-3);
+  --acc-map-stage-4-ink: var(--acc-ring-tier-3-ink);
+  --acc-map-unlisted: var(--sys-color-on-surface-low);
+}
+:root.dark {
+  --acc-map-stage-1: color-mix(in srgb, var(--sys-color-accent-fixed) 25%, transparent);
+  --acc-map-stage-2: var(--acc-ring-tier-2);
+  --acc-map-stage-3: var(--acc-ring-tier-3);
+  --acc-map-stage-3-ink: var(--acc-ring-tier-3-ink);
+  --acc-map-stage-4: color-mix(in oklab, var(--sys-color-accent-fixed), var(--sys-color-white) 28%);
+  --acc-map-stage-4-ink: var(--sys-color-surface);
+  --acc-map-unlisted: var(--sys-color-on-surface-low);
+}
+/* [/fleet map tones] */
+
+/* [spot] The action spot (`shared/AccSpot.tsx`): the section, card or row a link sent someone to act on flashes the
+   accent container at its own corners, with no callout (`[spot fill alone]`, rules/spot-highlight.md). The flash
+   (`[spot flash]`) is one keyframe run with no hold, started once the page has settled (`ACC_SPOT_DELAY_MS`): it
+   rises over 500ms, then fades away over 3s (`ACC_SPOT_RISE_MS`, `ACC_SPOT_FADE_MS`), both halves on a sine ease-in-out,
+   so it starts, turns at the peak and ends at rest, with no jump or corner. Its start and end are the element's own fill
+   (implicit keyframes): a selected or hovered row flashes from and back to its own fill. A card flashes its own fill,
+   its edge fading out with it, so every frame is a straight mix of the two colors (a card fading out over a box filling
+   in mixes to the square of the curve: late in, early out). Reduced motion keeps it: it changes color only. */
+.acc-spot { position: relative; scroll-margin-block: 96px; }
+/* The landing's focus draws no ring: the fill marks the spot while it shows, and the element is never a tab stop
+   (`tabIndex -1`), so no ring pops in when the fill fades. */
+.acc-spot:focus { outline: none; }
+.acc-spot-section { margin: -12px -16px; }
+.acc-spot-section > .acc-spot-box {
+  padding: 12px 16px;
+  border-radius: calc(12px * var(--acc-corner-extent));
+  corner-shape: var(--acc-corner-shape);
+}
+.acc-spot-section[data-acc-spot-fill] > .acc-spot-box,
+.acc-spot-row[data-acc-spot-fill] > tr.acc-tr > :is(td, th)::after { animation: acc-spot-flash 3500ms cubic-bezier(0.37, 0, 0.63, 1) both; }
+/* A card spot's fill box holds the card alone; the card takes the flash on its own corners (8px at a connected seam). */
+.acc-spot-card[data-acc-spot-fill] > .acc-spot-box > * { animation: acc-spot-flash-card 3500ms cubic-bezier(0.37, 0, 0.63, 1) both; }
+/* The peak, at 500 of 3500ms; each half takes the run's curve. */
+@keyframes acc-spot-flash {
+  14.2857% { background-color: var(--sys-color-accent-container); }
+}
+@keyframes acc-spot-flash-card {
+  14.2857% { background-color: var(--sys-color-accent-container); border-color: transparent; box-shadow: none; }
+}
+/* [/spot] */
+
+/* [row highlight] A table row's highlight (F6): the list row's shape and reach. The row's text and its divider stay
+   on the content edges; the fill reaches 8px past them on each side, 12px corners at the ends. A `::before` or `::after`
+   on a `<tr>` becomes a phantom column, so each cell paints its part of the highlight on a `::after` under its content
+   (the cell isolates, so `z-index: -1` stays inside it); the first and last cells reach out and round the ends. A fill
+   (selected, current, landed) and the state layer are separate variables, so the layer sits over the fill. The corner
+   vars fall back to a plain 12px radius where `--acc-corner-extent` / `--acc-corner-shape` are not defined. Owners:
+   `shared/accHoverInk.ts` (`ACC_TABLE_ROW*`), `DataTableRow`. Guard: `shared/table/__tests__/tableRows.test.tsx`. */
+.acc-tr > :is(td, th) { position: relative; isolation: isolate; }
+.acc-tr > :is(td, th)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--acc-tr-fill, transparent);
+  background-image: linear-gradient(var(--acc-tr-layer, transparent), var(--acc-tr-layer, transparent));
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+.acc-tr > :is(td, th):first-child::after {
+  inset-inline-start: -8px;
+  border-start-start-radius: calc(12px * var(--acc-corner-extent, 1));
+  border-end-start-radius: calc(12px * var(--acc-corner-extent, 1));
+  corner-shape: var(--acc-corner-shape, round);
+}
+.acc-tr > :is(td, th):last-child::after {
+  inset-inline-end: -8px;
+  border-start-end-radius: calc(12px * var(--acc-corner-extent, 1));
+  border-end-end-radius: calc(12px * var(--acc-corner-extent, 1));
+  corner-shape: var(--acc-corner-shape, round);
+}
+.acc-tr-selected { --acc-tr-fill: var(--sys-color-accent-container); }
+.acc-tr-current { --acc-tr-fill: var(--sys-color-surface-dim); }
+/* The row a link landed on takes the selected container until the person moves away from it. */
+.acc-tr-landed { --acc-tr-fill: var(--sys-color-accent-container); }
+.acc-tr-act { cursor: pointer; }
+.acc-tr-act:hover { --acc-tr-layer: var(--sys-color-state-hover); }
+.acc-tr-act:active { --acc-tr-layer: var(--sys-color-state-pressed); }
+/* Keyboard focus: the 2px on-surface ring drawn inside the highlight's shape. */
+.acc-tr:focus-visible { outline: none; }
+.acc-tr:focus-visible > :is(td, th)::after {
+  box-shadow: inset 0 2px 0 var(--sys-color-on-surface), inset 0 -2px 0 var(--sys-color-on-surface);
+}
+.acc-tr:focus-visible > :is(td, th):first-child::after {
+  box-shadow: inset 0 2px 0 var(--sys-color-on-surface), inset 0 -2px 0 var(--sys-color-on-surface), inset 2px 0 0 var(--sys-color-on-surface);
+}
+.acc-tr:focus-visible > :is(td, th):last-child::after {
+  box-shadow: inset 0 2px 0 var(--sys-color-on-surface), inset 0 -2px 0 var(--sys-color-on-surface), inset -2px 0 0 var(--sys-color-on-surface);
+}
+/* [/row highlight] */
+
+/* [row lines] A row's highlight covers the hairlines it touches (F7, page feedback 2026-11-03: "Make sure the hover
+   highlight covers the divider"). While a row is lit (the hover or press layer, keyboard focus, a selected, open, landed
+   or spot fill) the hairline under it and the one over it draw nothing, so the highlight reads as one shape. A table row
+   draws its line with its own background (`TR_DIVIDER_*`, marked `acc-line-below` / `acc-line-above`); a grid row
+   (`acc-grid-row`, `acc-grid-row-lit` while it holds a fill) with the `::before` of the block around it
+   (`DIVIDER_BELOW`). Each selector stands alone, since one a browser can't read drops its whole list. Owners:
+   `foundation/Divider.tsx`, `shared/accHoverInk.ts`. Guard: `shared/table/__tests__/tableRows.test.tsx`. */
+
+/* Rows that act as one target in their own <tbody> (a deployment and its failure line): hovering either lights both.
+   `:where` keeps a press on the row itself (`.acc-tr-act:active`) above it. */
+:where(tbody:hover) > tr.acc-tr-group { --acc-tr-layer: var(--sys-color-state-hover); }
+
+/* A lit table row's own line. */
+tr.acc-tr:is(.acc-line-below, .acc-line-above):is(.acc-tr-act:hover, .acc-tr-act:active, .acc-tr-selected, .acc-tr-current, .acc-tr-landed, :focus-visible) { background-image: none; }
+tbody:hover > tr.acc-tr-group:is(.acc-line-below, .acc-line-above) { background-image: none; }
+.acc-spot-row[data-acc-spot-fill] > tr.acc-tr:is(.acc-line-below, .acc-line-above) { background-image: none; }
+/* The line under the row above a lit row: in the same <tbody>, or the last row of the <tbody> before. */
+tr.acc-line-below:has(+ tr.acc-tr:is(.acc-tr-act:hover, .acc-tr-act:active, .acc-tr-selected, .acc-tr-current, .acc-tr-landed, :focus-visible)) { background-image: none; }
+tbody:has(+ tbody > tr.acc-tr:first-child:is(.acc-tr-act:hover, .acc-tr-act:active, .acc-tr-selected, .acc-tr-current, .acc-tr-landed, :focus-visible)) > tr.acc-line-below:last-child { background-image: none; }
+tbody:has(+ tbody:hover > tr.acc-tr-group:first-child) > tr.acc-line-below:last-child { background-image: none; }
+tbody:has(+ .acc-spot-row[data-acc-spot-fill] > tr.acc-tr:first-child) > tr.acc-line-below:last-child { background-image: none; }
+/* The line over the row below a lit row. */
+tr.acc-tr:is(.acc-tr-act:hover, .acc-tr-act:active, .acc-tr-selected, .acc-tr-current, .acc-tr-landed, :focus-visible) + tr.acc-line-above { background-image: none; }
+/* A grid row's own line, drawn by the block around it while the row ends that block; then the line of the block above. */
+.acc-line-below:has(> .acc-grid-row:last-child:is(:hover, :active, :focus-visible, .acc-grid-row-lit))::before { opacity: 0; }
+.acc-line-below:has(+ * > .acc-grid-row:first-child:is(:hover, :active, :focus-visible, .acc-grid-row-lit))::before { opacity: 0; }
+
+/* A grid table's cells pad as a <table>'s cells do: `--acc-cell-pad` on each side (16px, 12px when the columns are short
+   of room), none on a row's outer ends. Owner: `accGridLayout` in `shared/table/useAccTableColumns.ts`. */
+.acc-grid-table [data-col] { padding-inline: var(--acc-cell-pad, 16px); }
+.acc-grid-table [data-col]:first-child { padding-inline-start: 0; }
+.acc-grid-table [data-col]:last-child { padding-inline-end: 0; }
+/* [/row lines] */
+
+/* [column pick] A column just added in Edit columns (`AllAgentsColumnsDialog`) takes the spot fill (the accent
+   container, as a landed row does) for a moment, header to last row, so the pick reads behind the dialog's scrim: it
+   rises over about 150ms, holds, then fades over about 450ms. It paints over the row lines, under the cells' content and
+   a lit row's layer, and reaches the card's edge as an end column, as a lit row does. Owner:
+   `adk/fleet/tables/useColumnPick.ts` (`ACC_COLUMN_PICKED_MS` = the animation's 1600ms). Guard:
+   `adk/fleet/tables/__tests__/columnPick.test.tsx`. */
+:is(td, th)[data-col-picked] { position: relative; isolation: isolate; }
+:is(td, th)[data-col-picked]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--sys-color-accent-container);
+  animation: acc-col-picked 1600ms both;
+}
+[data-acc-table-card] > .custom-scrollbar-content > table > * > tr > :is(td, th)[data-col-picked]:last-child::before { inset-inline-end: -24px; }
+[data-acc-table-card] > .custom-scrollbar-content > table > * > tr > :is(td, th)[data-col-picked]:first-child::before { inset-inline-start: -24px; }
+@keyframes acc-col-picked {
+  0% { opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  9% { opacity: 1; }
+  72% { opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  100% { opacity: 0; }
+}
+/* [/column pick] */
+
+/* [card table] Every table that is a section card's body is the card (Card as table; page feedback 2026-11-04 on
+   Fleet overview's All agents: "treat the entire container card as the table"; the one table style since
+   `[gear trim]`, 2026-11-06: no gear row, no `?tables=` link, no Table in card). `AdkScrollX` marks itself
+   `data-acc-table-card` inside a section card and trades 24px with its frame (the card's 16px plus its room's 8px), so its
+   scroller spans the card edge to edge while the table keeps its columns, its text on the 24px content axis and its row
+   lines on the content. A table outside a section card, or inside another table, keeps the inset frame. Here:
+   - the header row puts the label's box 20px under the table's top edge (page feedback 2026-11-06: "make sure the padding
+     to the top edge of the top of the table is 20 pixel"), then the label's 20px line and 12px under it
+     (`--acc-table-band`); it keeps the card's own fill, with no line under it (`[table header]`);
+   - a lit row's fill (hover, press, focus, selected, open, landed) spans the card's width, square at its ends;
+   - a table that opens its card's body pulls to the card's top, and one that ends it to the card's bottom (the 31px is the
+     room's 24px plus the scroller's 8px, less the card's 1px border); a toolbar, Show more or a footer line keeps its
+     24px room;
+   - the labels are Emphasized Body M, 15/20 (page feedback 2026-11-04: "use 15px font for the table headers");
+   - the card's edge is a real 1px border in the card-edge tone, over the card's own fill all the way round; the padding
+     gives the 1px back, so nothing inside moves, and the card clips the end rows to its inner corners.
+   Owners: `AdkScrollX` (adk/shared/AdkPage.tsx), `AccSectionCardContext` (shared/calm/AccSectionCard.tsx). Guard:
+   `shared/table/__tests__/cardTable.test.tsx`. */
+/* The header row: 20px above the label's box (19px in a table that opens the card, which starts inside its 1px border:
+   the pulls below), the label's line, 12px under it. A cell pads its own top, so a column's resize edge still spans the
+   whole row. */
+[data-acc-table-card] {
+  --acc-table-head-top: 20px;
+  --acc-table-band: calc(var(--acc-table-head-top) + var(--Line-height-Body-M-emphasized, 20px) + 12px);
+}
+[data-acc-table-card] > .custom-scrollbar-content > table > thead > tr > th {
+  height: var(--acc-table-band);
+  padding-block: var(--acc-table-head-top) 12px;
+  vertical-align: top;
+}
+[data-acc-table-card] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child { height: var(--acc-table-band); }
+[data-acc-table-card] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child > [role='columnheader'] { padding-top: var(--acc-table-head-top); }
+/* The labels in Emphasized Body M (the weight and axes Emphasized Body S already sets, at Body M's size, line and
+   tracking); a sort button sets its own type, so it takes the size too. */
+[data-acc-table-card] > .custom-scrollbar-content > table > thead > tr > th,
+[data-acc-table-card] > .custom-scrollbar-content > table > thead > tr > th [data-acc-head],
+[data-acc-table-card] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child,
+[data-acc-table-card] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child [data-acc-head] {
+  font-size: var(--Font-size-Body-M-emphasized, 15px);
+  line-height: var(--Line-height-Body-M-emphasized, 20px);
+  letter-spacing: var(--Letter-spacing-Body-M-emphasized, 0);
+}
+/* A column's resize grip sits on the label's line: its edge spans the cell, its one-line slot as far down as the label. */
+[data-acc-table-card] [data-col-resize] { padding-top: var(--acc-table-head-top); }
+/* A lit row reaches the card's edges, square: the cells paint it (`.acc-tr`), the end cells 24px out. A foot row (`tfoot`)
+   too. */
+[data-acc-table-card] > .custom-scrollbar-content > table > :is(tbody, tfoot) > tr.acc-tr > :is(td, th):first-child::after {
+  inset-inline-start: -24px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+[data-acc-table-card] > .custom-scrollbar-content > table > :is(tbody, tfoot) > tr.acc-tr > :is(td, th):last-child::after {
+  inset-inline-end: -24px;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+/* A grid table's row (Logs): the row's box reaches the card's edges, its text stays 24px in. */
+[data-acc-table-card] .acc-grid-row {
+  margin-inline: -24px;
+  width: calc(100% + 48px);
+  padding-inline: 24px;
+  border-radius: 0;
+}
+/* The pulls: the table is the first or last thing in the card's body, directly or in up to two wrappers that start or
+   end it too (the fleet tables' frame, Issues' list, Logs' entrance). A table pulled to the card's top starts inside its
+   1px border, so its header pads 19px and the label still sits 20px from the card's edge. */
+[data-section-card] > div > [data-acc-table-card]:first-child,
+[data-section-card] > div > :first-child > [data-acc-table-card]:first-child,
+[data-section-card] > div > :first-child > :first-child > [data-acc-table-card]:first-child { margin-top: -31px; --acc-table-head-top: calc(20px - 1px); }
+[data-section-card] > div > [data-acc-table-card]:last-child,
+[data-section-card] > div > :last-child > [data-acc-table-card]:last-child,
+[data-section-card] > div > :last-child > :last-child > [data-acc-table-card]:last-child { margin-bottom: -31px; }
+/* The card is the table's frame: one 1px border over its own fill (the card edge's tone, as the inset ring draws it on
+   every other card), the ring off, 15px of padding so the room keeps its 24px, the end rows clipped to its padding box's
+   corners. */
+[data-section-card]:has([data-acc-table-card]) {
+  overflow: clip;
+  border: 1px solid var(--acc-card-edge);
+  padding: 15px;
+  box-shadow: none;
+}
+/* [/card table] */
+
+/* [sticky table header] Every kit table pins its column header to its enclosing vertical scroller while scrolling
+   through a tall table (page feedback 2026-11-30; global UI SDK table pattern rule). At rest the header keeps its card
+   or page surface with no band and no line (`[table header]`, `tableTreatment`). While stuck (`[data-acc-stuck]` on
+   `[data-acc-scrollx]`), the header paints the container's surface role (`--acc-table-head-bg`) edge to edge across the
+   card or inset gutters and draws a 1px `on-surface-low` bottom hairline (flat, no shadow) so scrolling rows never bleed
+   through. When fitting horizontally (`ScrollX` sets `overflow-x: clip`), native `position: sticky` pins the header on
+   the compositor thread; when overflowing horizontally (`[data-acc-overflow-x]`), `ScrollX` translates the same header
+   vertically (`--acc-sticky-y`) so horizontal and vertical scroll stay in lockstep.
+   Owners: `ScrollX` (`ui/shared/table/ScrollX.tsx`), `Table` (`sdk/patterns/table/Table.tsx`). Guard:
+   `design-rules/__tests__/stickyTableHeader.test.tsx`. */
+[data-acc-scrollx] {
+  --acc-table-head-bg: var(--sys-color-surface);
+}
+[data-acc-table-card],
+.bg-ui-surface-bright [data-acc-scrollx] {
+  --acc-table-head-bg: var(--sys-color-surface-bright);
+}
+[data-acc-scrollx][data-acc-sticky-head] > .custom-scrollbar-content > table > thead,
+[data-acc-scrollx][data-acc-sticky-head] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+}
+[data-acc-table-card][data-acc-sticky-head] > .custom-scrollbar-content > table > thead,
+[data-acc-table-card][data-acc-sticky-head] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child {
+  top: 0;
+}
+[data-acc-scrollx][data-acc-sticky-head][data-acc-overflow-x] > .custom-scrollbar-content > table > thead,
+[data-acc-scrollx][data-acc-sticky-head][data-acc-overflow-x] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child {
+  position: relative;
+  top: auto;
+  transform: translateY(var(--acc-sticky-y, 0px));
+  will-change: transform;
+}
+[data-acc-scrollx][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > table > thead {
+  background-color: var(--acc-table-head-bg);
+}
+[data-acc-scrollx][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > table > thead > tr > th {
+  position: relative;
+}
+[data-acc-scrollx][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > table > thead > tr > th::after {
+  content: '';
+  position: absolute;
+  inset-block: -8px 0;
+  inset-inline: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: var(--acc-table-head-bg);
+  box-shadow: inset 0 -1px 0 var(--sys-color-on-surface-low);
+}
+[data-acc-table-card][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > table > thead > tr > th::after {
+  inset-block: 0;
+}
+[data-acc-scrollx][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > table > thead > tr > th:first-child::after {
+  inset-inline-start: -8px;
+}
+[data-acc-scrollx][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > table > thead > tr > th:last-child::after {
+  inset-inline-end: -8px;
+}
+[data-acc-table-card][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > table > thead > tr > th:first-child::after {
+  inset-inline-start: -24px;
+}
+[data-acc-table-card][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > table > thead > tr > th:last-child::after {
+  inset-inline-end: -24px;
+}
+[data-acc-scrollx][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child {
+  background-color: var(--acc-table-head-bg);
+  isolation: isolate;
+}
+[data-acc-scrollx][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child::after {
+  content: '';
+  position: absolute;
+  inset-block: -8px 0;
+  inset-inline: -8px;
+  z-index: -2;
+  pointer-events: none;
+  background-color: var(--acc-table-head-bg);
+  box-shadow: inset 0 -1px 0 var(--sys-color-on-surface-low);
+}
+[data-acc-table-card][data-acc-sticky-head][data-acc-stuck] > .custom-scrollbar-content > [role='table'] > [role='row']:first-child::after {
+  inset-block: 0;
+  inset-inline: -24px;
+}
+/* [/sticky table header] */
+
+/* [canvas card] A section card whose body is a canvas: the canvas is the card (`AccSectionCard canvas`). */
+[data-section-card][data-section-card-canvas] {
+  overflow: clip;
+  border: 1px solid var(--acc-card-edge);
+  padding: 0;
+  box-shadow: none;
+}
+[data-section-card][data-section-card-canvas] > div { padding: 0; }
+/* [/canvas card] */
+
+/* [preview edge] Dashed means "not added yet" (`[add slot]`, `rules/add-slot.md`; 2026-12-05: "For the new
+   sections being added to the preview, use a dashed outline of the card content. I don't like the opacity treatment.").
+   Only under the owner's class (`PREVIEW_EDGES`, `ui/shared/addSlot.ts`): the page's section preview and the Edit
+   dialog composer's live card. A card is an element with the card edge (`ACC_CARD_EDGE`, `ui/shared/card.ts`); only the
+   outermost cards take dashes, never a card inside a card. Each draws its edge as a 1px dashed outline in muted ink over
+   the 1px its solid edge (an inset ring, or the card table's border) paints, on the card's own corners; the solid edge
+   goes transparent, so nothing solid shows under the dashes. A body with no card (the Fleet map's tiles) gets one dashed
+   outline around it on the 12px step, its start and end on the column's start and end x and 8px over and under the body
+   (round 4 P6: at 4px its corner almost touched the corner tiles), drawn by a layer that takes no room. Every box keeps the size it has once added. `--acc-preview-solid` mixes dashes to solid: 0% in a preview;
+   `data-preview-solid` takes it to 100% over 150ms on the standard curve (the add's hand-over: a card's dashes become its
+   solid edge, a bare body's outline fades out) and fades the word "Preview" out with it. */
+@property --acc-preview-solid {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.acc-preview-edges :is([class~='ring-[color:var(--acc-card-edge)]']):not(:is([class~='ring-[color:var(--acc-card-edge)]']) *) {
+  --tw-ring-color: color-mix(in srgb, var(--acc-card-edge) var(--acc-preview-solid), transparent);
+  border-color: color-mix(in srgb, var(--acc-card-edge) var(--acc-preview-solid), transparent);
+  outline: 1px dashed color-mix(in srgb, var(--sys-color-on-surface-variant) calc(100% - var(--acc-preview-solid)), transparent);
+  outline-offset: -1px;
+  transition: --acc-preview-solid theme('transitionDuration.short3') theme('transitionTimingFunction.standard');
+}
+.acc-preview-edges > section > :not([data-section-title-row]):not(:has([class~='ring-[color:var(--acc-card-edge)]'])):not(:has([data-section-ghost-card])) {
+  position: relative;
+}
+.acc-preview-edges > section > :not([data-section-title-row]):not(:has([class~='ring-[color:var(--acc-card-edge)]'])):not(:has([data-section-ghost-card]))::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * theme('spacing.2')) 0;
+  pointer-events: none;
+  border: 1px dashed color-mix(in srgb, var(--sys-color-on-surface-variant) calc(100% - var(--acc-preview-solid)), transparent);
+  /* The 12px step as `rounded-medium` draws it (the page's corner extent and shape). */
+  border-radius: calc(theme('borderRadius.medium') * var(--acc-corner-extent, 1));
+  corner-shape: var(--acc-corner-shape, round);
+  transition: --acc-preview-solid theme('transitionDuration.short3') theme('transitionTimingFunction.standard');
+}
+.acc-preview-edges[data-preview-solid] :is([class~='ring-[color:var(--acc-card-edge)]']):not(:is([class~='ring-[color:var(--acc-card-edge)]']) *),
+.acc-preview-edges[data-preview-solid] > section > :not([data-section-title-row]):not(:has([class~='ring-[color:var(--acc-card-edge)]'])):not(:has([data-section-ghost-card]))::after {
+  --acc-preview-solid: 100%;
+}
+.acc-preview-edges [data-preview-word] {
+  transition: opacity theme('transitionDuration.short3') theme('transitionTimingFunction.standard');
+}
+.acc-preview-edges[data-preview-solid] [data-preview-word] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-preview-edges *,
+  .acc-preview-edges *::after {
+    transition: none !important;
+  }
+}
+/* [/preview edge] */
+
+/* [spacing rhythm] Text action pill ending a section card pulls up by its 6px vertical inset. */
+[data-section-card] > div > :is(.acc-text-action:is(:not(:first-child), :only-child), :has(> .acc-text-action:first-child:not(:only-child)):not(:has(table, ul, ol, [data-acc-scrollx]))):not([data-acc-table-foot] *):not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))),
+[data-section-card] > div > *:not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))) > :is(.acc-text-action:is(:not(:first-child), :only-child), :has(> .acc-text-action:first-child:not(:only-child)):not(:has(table, ul, ol, [data-acc-scrollx]))):not([data-acc-table-foot] *):not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))),
+[data-section-card] > div > *:not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))) > *:not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))) > :is(.acc-text-action:is(:not(:first-child), :only-child), :has(> .acc-text-action:first-child:not(:only-child)):not(:has(table, ul, ol, [data-acc-scrollx]))):not([data-acc-table-foot] *):not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))),
+[data-section-card] > div > *:not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))) > *:not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))) > *:not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))) > :is(.acc-text-action:is(:not(:first-child), :only-child), :has(> .acc-text-action:first-child:not(:only-child)):not(:has(table, ul, ol, [data-acc-scrollx]))):not([data-acc-table-foot] *):not(:has(~ :not(.sr-only, [role='status'], [aria-live], [hidden]))) {
+  margin-bottom: -6px;
+}
+/* [/spacing rhythm] */
+
+/* [table foot] A table's foot (Show more, Load older entries, "Latest N", "N done · Undo") is one more 48px row of
+   the table, under a hairline that parts it from the last row (`AccTableFoot`, `shared/table/AccTableFoot.tsx`), right
+   after the table's scroller (`[data-acc-scrollx]`, `AdkScrollX`). */
+[data-acc-scrollx]:has(> .custom-scrollbar-content > table > tbody:last-of-type > tr.acc-tr:last-child:is(.acc-tr-act:hover, .acc-tr-act:active, .acc-tr-selected, .acc-tr-current, .acc-tr-landed, :focus-visible)) ~ [data-acc-table-foot]::before { opacity: 0; }
+[data-acc-scrollx]:has(> .custom-scrollbar-content > table > tbody:last-of-type:hover > tr.acc-tr-group:last-child) ~ [data-acc-table-foot]::before { opacity: 0; }
+[data-acc-scrollx]:has(> .custom-scrollbar-content > table > tbody.acc-spot-row[data-acc-spot-fill]:last-of-type > tr.acc-tr:last-child) ~ [data-acc-table-foot]::before { opacity: 0; }
+[data-acc-scrollx]:has(> .custom-scrollbar-content > [role='table'] > :last-child > .acc-grid-row:last-child:is(:hover, :active, :focus-visible, .acc-grid-row-lit)) ~ [data-acc-table-foot]::before { opacity: 0; }
+[data-section-card]:has([data-acc-table-card]) > div > [data-acc-table-foot]:last-child,
+[data-section-card]:has([data-acc-table-card]) > div > :last-child > [data-acc-table-foot]:last-child,
+[data-section-card]:has([data-acc-table-card]) > div > :last-child > :last-child > [data-acc-table-foot]:last-child { margin-bottom: -23px; }
+/* [/table foot] */
+
+/* [selection row] A table's selection actions are its last row (`AccSelectionRow`), meeting a card table's bottom corners. */
+[data-section-card]:has([data-acc-table-card]) > div > [data-acc-selection-row]:last-child,
+[data-section-card]:has([data-acc-table-card]) > div > :last-child > [data-acc-selection-row]:last-child,
+[data-section-card]:has([data-acc-table-card]) > div > :last-child > :last-child > [data-acc-selection-row]:last-child { margin-bottom: -23px; }
+[data-acc-scrollx]:has(> .custom-scrollbar-content > table > tbody:last-of-type > tr.acc-tr-current:last-child) + [data-acc-selection-row] > [role='toolbar'] { box-shadow: inset 0 1px 0 var(--sys-color-on-surface-low); }
+/* [/selection row] */
+
+/* [deployment details] Concentric inset block inside a section card (card corner - 24px inset). */
+.acc-card-inset-corner {
+  border-radius: calc(max(var(--acc-card-corner, 1.5rem) - 24px, 0px) * var(--acc-corner-extent, 1));
+  corner-shape: var(--acc-corner-shape, round);
+}
+[data-section-card] > div > [data-acc-table-card]:last-child > .custom-scrollbar-content > table > tbody:last-child > tr[data-acc-deployment-details-row]:last-child [data-acc-deployment-details-room],
+[data-section-card] > div > :last-child > [data-acc-table-card]:last-child > .custom-scrollbar-content > table > tbody:last-child > tr[data-acc-deployment-details-row]:last-child [data-acc-deployment-details-room],
+[data-section-card] > div > :last-child > :last-child > [data-acc-table-card]:last-child > .custom-scrollbar-content > table > tbody:last-child > tr[data-acc-deployment-details-row]:last-child [data-acc-deployment-details-room] {
+  padding-bottom: 23px;
+}
+/* [/deployment details] */
+
+/* [page stagger] Card ripple (`useAccRipple`, accMotion.ts): cards fade in 30ms apart on ACC_EASE_GLIDE. */
+@keyframes acc-ripple-in { from { opacity: 0; } }
+[data-acc-ripple] > * {
+  animation: acc-ripple-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--acc-ripple-base, 0ms) + var(--acc-ripple-i, 0) * 30ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-acc-ripple] > * { animation: none; }
+}
+/* [/page stagger] */
+
+/* [onboarding cinematic] The welcome modal's backdrop (`features/onboarding/ModeOnboarding.tsx`, `WelcomeMesh.tsx`).
+   The veil is the page's surface, whole in the middle where the panel sits and fading softly toward the corners, with
+   no backdrop blur; the mesh is four still colour fields, one per corner, each one radial from its colour to clear,
+   interpolated in oklab, with no filter; neighbours blend where they overlap and the centre stays surface.
+   The fields take six open-source atmospheric sky/cobalt stops (light #c4e3fd, #a5d3fc, #dff0fe; dark #152254,
+   #1c2d6b, #2341a0), resting still at load. These custom properties are the one source of the stops: the WebGL shader
+   reads the same four fields, the veil's strength and the pool's colour from them through probe elements, so both
+   renderers draw one picture. */
+.acc-welcome-veil,
+.acc-welcome-mesh {
+  --acc-welcome-veil: 100%;
+}
+:root.dark .acc-welcome-veil,
+:root.dark .acc-welcome-mesh {
+  --acc-welcome-veil: 100%;
+}
+/* [fullpage onboarding] Hide the underlying shell frame while full-page onboarding is open (including while its
+   lazy chunk loads and while the mesh blooms in), and keep Home's hero at opacity 0 during the post-pick wipe while
+   onboarding's shared hero lockup glides into its exact layout box. */
+:root[data-acc-onboarding='open'] [data-adk-page-hero],
+:root[data-acc-onboarding='entering'] [data-adk-page-hero],
+:root[data-acc-onboarding='wiping'] [data-adk-page-hero] [data-acc-hero-mark] {
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-acc-onboarding='open'] [data-acc-frame] {
+  opacity: 0;
+  pointer-events: none;
+}
+.acc-welcome-veil {
+  background: radial-gradient(
+    ellipse 760px 560px at 50% 50%,
+    var(--sys-color-surface) 0%,
+    var(--sys-color-surface) 62%,
+    color-mix(in srgb, var(--sys-color-surface) var(--acc-welcome-veil), transparent) 100%
+  );
+}
+/* Clockwise from the top left. The pool (the pointer's light in the shader) takes the accent stop, which two fields carry. */
+.acc-welcome-mesh {
+  --acc-welcome-tl: color-mix(in srgb, #c4e3fd 100%, transparent);
+  --acc-welcome-tr: color-mix(in srgb, #a5d3fc 100%, transparent);
+  --acc-welcome-br: color-mix(in srgb, #dff0fe 100%, transparent);
+  --acc-welcome-bl: color-mix(in srgb, #a5d3fc 75%, transparent);
+  --acc-welcome-pool: #a5d3fc;
+}
+:root.dark .acc-welcome-mesh {
+  --acc-welcome-tl: color-mix(in srgb, #2341a0 84%, transparent);
+  --acc-welcome-tr: color-mix(in srgb, #1c2d6b 100%, transparent);
+  --acc-welcome-br: color-mix(in srgb, #152254 100%, transparent);
+  --acc-welcome-bl: color-mix(in srgb, #2341a0 60%, transparent);
+  --acc-welcome-pool: #2341a0;
+}
+/* Each field is 150vw x 140vh centred on its corner; the shader reads the same geometry (`mesh/meshShader.ts`). */
+.acc-welcome-field {
+  position: absolute;
+  width: 150vw;
+  height: 140vh;
+  background: radial-gradient(
+    closest-side in oklab,
+    var(--acc-welcome-c) 0%,
+    color-mix(in oklab, var(--acc-welcome-c) 72%, transparent) 34%,
+    color-mix(in oklab, var(--acc-welcome-c) 38%, transparent) 60%,
+    color-mix(in oklab, var(--acc-welcome-c) 12%, transparent) 82%,
+    transparent 100%
+  );
+}
+.acc-welcome-field--tl { left: -75vw; top: -70vh; --acc-welcome-c: var(--acc-welcome-tl); }
+.acc-welcome-field--tr { left: 25vw; top: -70vh; --acc-welcome-c: var(--acc-welcome-tr); }
+.acc-welcome-field--br { left: 25vw; top: 30vh; --acc-welcome-c: var(--acc-welcome-br); }
+.acc-welcome-field--bl { left: -75vw; top: 30vh; --acc-welcome-c: var(--acc-welcome-bl); }
+/* [welcome unified wipe] The post-pick radial gradient wipe (`.acc-load-reveal`, driven by `WelcomeShader`
+   underneath `.acc-welcome-mesh`): blends over the target page in the root stacking context (`z-index: 29985`) on the
+   exact same radial wave as the shader mesh (`z-index: 29990`), tinting the emerging page's ink in the same
+   atmospheric sky/cobalt stops (#c4e3fd, #a5d3fc, #2341a0) and `--sys-color-accent-fixed` as the mesh sweeps away. */
+.acc-load-reveal {
+  --acc-reveal-center: var(--sys-color-black);
+  --acc-reveal-edge: var(--sys-color-white);
+  --acc-reveal-colors: #2341a0 6.77%, var(--sys-color-accent-fixed) 8.92%, #a5d3fc 10.92%, #c4e3fd 12.92%;
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 240vmax;
+  height: 240vmax;
+  margin: -120vmax 0 0 -120vmax;
+  z-index: 29985;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle 100vmax at 50% 50%,
+    var(--acc-reveal-center) 0,
+    var(--acc-reveal-center) 4.59%,
+    var(--acc-reveal-colors),
+    var(--acc-reveal-edge) 14.25%,
+    var(--acc-reveal-edge) 100%
+  );
+  transform: translateY(calc(50vh + 20vmax)) scale(1);
+  will-change: transform, opacity;
+}
+:root.dark .acc-load-reveal {
+  --acc-reveal-center: var(--sys-color-white);
+  --acc-reveal-edge: var(--sys-color-black);
+  --acc-reveal-colors: #c4e3fd 5.92%, #a5d3fc 7.92%, var(--sys-color-accent-fixed) 9.92%, #2341a0 12.07%;
+  mix-blend-mode: multiply;
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-load-reveal {
+    display: none;
+  }
+}
+/* [/onboarding cinematic] */
+
+/* [ring tiers] The lifecycle ring's blue (`features/agent/overview/ring/ringPaint.ts`): accent-fixed, the Key metrics
+   chart blue, at two strengths for Spotlight's two shades (tier 3 the stage the agent is in and every finished fill,
+   tier 2 the other finished stages), and the ink on tier 3. Dark runs tier 3 at 92% so the dark ink keeps 4.5:1 on it. */
+:root {
+  --acc-ring-tier-2: color-mix(in srgb, var(--sys-color-accent-fixed) 64%, transparent);
+  --acc-ring-tier-3: var(--sys-color-accent-fixed);
+  --acc-ring-tier-3-ink: var(--sys-color-on-surface);
+}
+:root.dark {
+  --acc-ring-tier-2: color-mix(in srgb, var(--sys-color-accent-fixed) 55%, transparent);
+  --acc-ring-tier-3: color-mix(in srgb, var(--sys-color-accent-fixed) 92%, transparent);
+  --acc-ring-tier-3-ink: var(--sys-color-surface);
+}
+/* [/ring tiers] */
+
+/* [welcome art] The welcome's card pictures and the Builder's Step 2 ring (`features/onboarding/onboardPaint.ts`,
+   `rules/welcome-card-art.md`) paint with the lifecycle ring's blue tiers: the current part is full, a finished part
+   one step lighter, and an open part sits on the track under an edge. */
+:root {
+  --acc-onb-lit: var(--acc-ring-tier-3);
+  --acc-onb-soft: var(--acc-ring-tier-2);
+  --acc-onb-open: var(--sys-color-surface-dim);
+  --acc-onb-edge: var(--sys-color-on-surface-low);
+  --acc-onb-lit-ink: var(--acc-ring-tier-3-ink);
+  --acc-onb-soft-ink: var(--sys-color-on-surface);
+  --acc-onb-mark: var(--sys-color-accent-fixed);
+}
+/* [/welcome art] */
+
+/* [home agents wave band] / [neutral band and hover] / [wave band top padding]
+   Global wiggly-border section band (`<AccWaveBand>`, `shared/calm/AccWaveBand.tsx`, hosted on Builder Home's
+   `#acc-home-agents-band` and any other section with a wiggly upper border): full-bleed lower section band with a
+   36px-period sinusoidal upper edge (`8px` crest-to-trough amplitude inside a `10px` top mask overlapping the solid
+   body by `1px` so subpixel zoom never opens a seam), global `56px` top padding (`--acc-wavy-band-pt: 56px`,
+   `shared/accWaveBand.ts`, `2 * spacing xxxl`, `rules/wave-band-top-padding.md`; was 48px) with automatic
+   wave-depth compensation (`--acc-wavy-edge-depth`) on `.acc-wave-band-body` across every border treatment, and the
+   light neutral shade (`4%` `on-surface` on `surface-bright`, #F5F6F6, in light; half `--ladder-surface`, half
+   `--ladder-surface-dim`, #14171A, in dark), so `surface-bright` cards and search fields keep the rising surface
+   ladder instead of the darker 8% state-hover shade.
+   [wave band one look] The fill is one design token, `--acc-wave-band-surface`, defined here from system roles
+   for light and dark and read by every band; only `<AccWaveBand>` re-points it (the Wave band tuner), on every band at
+   once, so two bands never paint two colors (`rules/wave-band-one-look.md`). */
+:root {
+  --acc-wavy-band-pt: 56px;
+  --acc-wavy-edge-depth: 8px;
+  --acc-wave-band-surface: color-mix(in srgb, var(--sys-color-on-surface) 4%, var(--sys-color-surface-bright));
+}
+:root.dark {
+  --acc-wave-band-surface: color-mix(in srgb, var(--ladder-surface) 50%, var(--ladder-surface-dim));
+}
+.acc-wave-band-body {
+  padding-top: calc(var(--acc-wavy-band-pt, 56px) + max(0px, var(--acc-wavy-edge-depth, 8px) - 8px));
+}
+/* [wave band symmetric gap] The band owns the room above its wave too: the content above ends the same
+   `--acc-wavy-band-pt` (56px) over the band's top edge, where the crest sits, that its first content starts under it,
+   so the wave stands halfway between the two sections. A host leaves no foot of its own before a band
+   (`rules/wave-band-symmetric-gap.md`). */
+.acc-wave-band {
+  margin-top: var(--acc-wavy-band-pt, 56px);
+}
+/* Bare bodies inside a wave band (such as Manager's Fleet map face halo) knock out to the band's own fill. */
+[data-acc-wave-band] {
+  --acc-wave-ground-halo: var(--acc-wave-band-surface);
+}
+/* The one wave: the band's mask and the ground's edge strip read it. */
+.acc-wave-band-bg,
+.acc-home-agents-band-bg,
+.acc-wave-ground-edge {
+  --acc-home-agents-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 10'%3E%3Cpath fill='%23000' d='M0 1C3.28 1 5.72 2.71 9 5C12.28 7.29 14.72 9 18 9C21.28 9 23.72 7.29 27 5C30.28 2.71 32.72 1 36 1L36 10L0 10Z'/%3E%3C/svg%3E");
+}
+.acc-wave-band-bg,
+.acc-home-agents-band-bg {
+  background-color: var(--acc-wave-band-surface);
+  -webkit-mask-image: var(--acc-home-agents-wave), linear-gradient(#000, #000);
+  mask-image: var(--acc-home-agents-wave), linear-gradient(#000, #000);
+  -webkit-mask-size: 36px 10px, 100% calc(100% - 9px);
+  mask-size: 36px 10px, 100% calc(100% - 9px);
+  -webkit-mask-position: 0px 0px, 0px 9px;
+  mask-position: 0px 0px, 0px 9px;
+  -webkit-mask-repeat: repeat-x, no-repeat;
+  mask-repeat: repeat-x, no-repeat;
+}
+/* The band's ground under a section of a view's stack (`WaveGround` in `platform/shared/WaveBand.tsx`, Builder's own
+   Agents, `[home fold and reorder]` rule 2; 2026-12-06: "When a section is added, the section should be added on
+   the bottom, where the add new section button is, instead of putting on the top.").
+   The canvas is the ground's size container, so `100cqw` is its inline extent and the wave's phase starts at its left
+   edge (its sections stand centred in it). It clips its block overflow, so the ground runs past the page's foot and
+   is cut there without making the page longer; `overflow: clip` keeps `position: sticky` (the Agents table's header)
+   working, and its 2rem clip margin (the header's room over the first section) keeps the first section's focus rings
+   and hover layers whole. */
+.acc-wave-ground-canvas {
+  container-type: inline-size;
+  overflow-y: clip;
+  overflow-clip-margin: 2rem;
+}
+.acc-wave-ground {
+  top: calc(-1 * var(--acc-wavy-band-pt, 56px));
+  left: calc(50% - 50cqw);
+  width: 100cqw;
+  /* Deeper than any page: the canvas cuts it at the page's foot. */
+  height: 100000px;
+  z-index: -1;
+}
+/* Only the wave's 10px strip is masked; the fill under it is a plain box, overlapping the strip by 1px so subpixel
+   zoom never opens a seam. */
+.acc-wave-ground-edge {
+  height: 10px;
+  background-color: var(--acc-wave-band-surface);
+  -webkit-mask-image: var(--acc-home-agents-wave);
+  mask-image: var(--acc-home-agents-wave);
+  -webkit-mask-size: 36px 10px;
+  mask-size: 36px 10px;
+  -webkit-mask-position: 0px 0px;
+  mask-position: 0px 0px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+.acc-wave-ground-fill {
+  position: absolute;
+  inset: 9px 0 0 0;
+  background-color: var(--acc-wave-band-surface);
+}
+/* [wave band symmetric gap] for a ground: the section that stands on it keeps 56px between the content above and the
+   wave's top, and its first content 56px under the wave (`--acc-wavy-band-pt` twice), less what already stands between
+   them: the stack's 1.5rem gap (`HOME_GROUP_STACK_GAP`; the section before it ends with no foot), or, as the view's
+   first section, the header's 2rem foot under the tab row's hairline (`UnifiedHome`'s `pb-8`). */
+.acc-wave-ground-section {
+  margin-top: calc(2 * var(--acc-wavy-band-pt, 56px) - 1.5rem);
+}
+.acc-wave-ground-section:first-of-type {
+  margin-top: calc(2 * var(--acc-wavy-band-pt, 56px) - 2rem);
+}
+/* [/home agents wave band] */
+
+/* The one trajectory view (#762): `--err-ink` is the ink of error text (the error role in dark, on-surface in light,
+   where error red on a card is 4.1:1). The 8px error square stays error red in both. */
+:root {
+  --err-ink: var(--sys-color-on-surface);
+}
+:root.dark {
+  --err-ink: var(--sys-color-error);
+}
+
+@tailwind utilities;

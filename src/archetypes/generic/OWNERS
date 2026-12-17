@@ -1,0 +1,3 @@
+# The generic archetype module (fallback for unknown agent kinds).
+# Intended owner: the ACC core team. Placeholder until Gerrit code-owners is set up.
+core-team@example.com

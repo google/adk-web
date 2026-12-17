@@ -1,0 +1,20 @@
+{
+  "app": "langgraph_triage",
+  "framework": "langgraph",
+  "model": "gemini-3.8-flash",
+  "nodes": [
+    { "name": "langgraph_triage", "kind": "langgraph-graph" },
+    { "name": "classify", "kind": "langgraph-node" },
+    { "name": "lookup_account", "kind": "langgraph-node" },
+    { "name": "search_kb", "kind": "langgraph-node" },
+    { "name": "draft_reply", "kind": "langgraph-node" },
+    { "name": "escalate", "kind": "langgraph-node" }
+  ],
+  "targets": ["local", "cloud_run"],
+  "files": ["agents-cli-manifest.yaml", "langgraph.json", "AGENTS.md"],
+  "telemetry": ["cloud_trace"],
+  "labels": { "team": "support" },
+  "blocks": {
+    "langgraph": { "state_schema": "TriageState", "checkpointer": "postgres" }
+  }
+}

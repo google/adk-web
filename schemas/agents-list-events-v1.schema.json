@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/agents-list-events-v1.schema.json",
+  "title": "ACC Agents List Event Stream (agents-list-events/v1)",
+  "description": "One line of `agents-cli hub agents list --events jsonl`, as `GET /api/v1/agents?stream=1` passes it through (`application/x-ndjson`, one JSON object per line). Zero or more `rows` lines, one per source as it finishes, then exactly one `result` line, or one `error` line if the command failed. Each `rows` line carries every row known so far, merged and sorted as the final list is, so a reader replaces the rows it shows with each line's and never merges rows itself. The `result` line's `result` is the `agents-list/v1` document, identical to `--json` output. Readers ignore a line whose `type` they do not know.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "`rows`, `result` or `error`."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "rows" } } },
+      "then": { "$ref": "#/$defs/rowsEvent" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "result" } } },
+      "then": { "$ref": "#/$defs/resultEvent" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "error" } } },
+      "then": { "$ref": "#/$defs/errorEvent" }
+    }
+  ],
+  "$defs": {
+    "rowsEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "source", "status", "rows", "notes"],
+      "properties": {
+        "type": { "const": "rows" },
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z_]+(:[A-Za-z0-9._-]+)?$",
+          "description": "The source that just finished: `local` (repos on this machine), `registry` (Agent Registry entries joined with the home buckets' records, every region read), `status` (live status of the record rows), `cloud_run` (with `?all=1`, the project's Cloud Run services), or `extension:<name>` (one installed extension's agents hook). New sources may appear."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ok", "error"],
+          "description": "`error` when the source failed, in full or in part (an extension hook that failed, also listed in the result's `unread`); its notes say why and its rows may be missing."
+        },
+        "rows": {
+          "type": "array",
+          "description": "Every row known so far, merged and sorted as in `agents-list/v1`; replaces the rows of the previous line.",
+          "items": { "$ref": "agents-list-v1.schema.json#/properties/rows/items" }
+        },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "The notes this source added. The `result` line carries every note."
+        }
+      }
+    },
+    "resultEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "result"],
+      "properties": {
+        "type": { "const": "result" },
+        "result": { "$ref": "agents-list-v1.schema.json" }
+      }
+    },
+    "errorEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "message"],
+      "properties": {
+        "type": { "const": "error" },
+        "message": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-dataset-list.schema.json",
+  "title": "Eval Dataset List Output (eval-dataset-list/v1)",
+  "description": "Output of `agents-cli eval dataset list --json`. Lists Eval RFC datasets, stage-1 EvaluationDataset files (`tests/eval/datasets/*.json`, `eval/datasets/*.json`), and existing ADK Python `*.evalset.json` files with zero migration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "agent", "datasets", "notes"],
+  "properties": {
+    "schema": { "const": "eval-dataset-list/v1" },
+    "agent": {
+      "type": ["string", "null"],
+      "description": "Agent name when resolved from a local repository."
+    },
+    "datasets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/datasetSummary" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "datasetSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "format", "path", "version", "case_count", "tags"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "format": {
+          "type": "string",
+          "enum": ["adk-evalset", "agents-cli", "eval-rfc"]
+        },
+        "path": { "type": "string", "minLength": 1 },
+        "version": {
+          "type": "string",
+          "pattern": "^(sha256:[0-9a-f]{64}|[0-9a-f]{12})$",
+          "description": "Canonical `sha256:<64-hex>` content hash over `(eval_case_id, case_version)` via `google.agent_eval.ids.dataset_version`, matching `run.json` `dataset.version` (legacy 12-hex hashes accepted for fixtures/older writers)."
+        },
+        "case_count": { "type": "integer", "minimum": 0 },
+        "description": { "type": ["string", "null"] },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "aliases": {
+          "type": "array",
+          "description": "Unambiguous historical dataset ids (such as filename stem, declared display name, or legacy explicit id) recorded by earlier runs.",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "updated_at": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

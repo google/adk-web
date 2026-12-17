@@ -1,0 +1,181 @@
+{
+  "agent": "pr_reviewer",
+  "archetypes": {
+    "root": "harness",
+    "modules": [
+      "harness"
+    ]
+  },
+  "facts": {
+    "archetypes": [
+      "harness"
+    ],
+    "harness": {
+      "drivers": [
+        "claude-code",
+        "antigravity"
+      ],
+      "capabilities": [
+        "workspace",
+        "bash",
+        "compaction",
+        "skills",
+        "approvals",
+        "policy",
+        "mcp"
+      ]
+    }
+  },
+  "installedExtensions": [
+    "ax-substrate (project)"
+  ],
+  "playground": {
+    "canvasTabs": [
+      "graph",
+      "trace",
+      "events",
+      "workspace",
+      "capabilities"
+    ],
+    "panelSections": [
+      "harness"
+    ],
+    "samples": [
+      "acc-harness-sample (opens)"
+    ],
+    "panel": {
+      "rows": [
+        "events",
+        "trace",
+        "graph",
+        "workspace",
+        "capabilities",
+        "streaming"
+      ],
+      "sections": [
+        "harness",
+        "state",
+        "artifacts"
+      ]
+    }
+  },
+  "graph": null,
+  "traces": {
+    "lenses": [
+      {
+        "moduleId": "harness",
+        "id": "harness",
+        "segments": true,
+        "palette": [
+          "explore",
+          "edit",
+          "verify",
+          "respond"
+        ],
+        "runLabel": true,
+        "railSections": [
+          "top-tools",
+          "hot-files",
+          "tests",
+          "approvals"
+        ],
+        "kpis": [
+          "peak-context"
+        ],
+        "stepRenderers": [
+          "edit-diff",
+          "bash-command",
+          "approval-gate"
+        ],
+        "overlays": [
+          "compactions",
+          "approval-gates"
+        ],
+        "listColumns": [
+          "files",
+          "tests"
+        ],
+        "ingest": [
+          "claude-jsonl",
+          "agy-acp",
+          "adk-session"
+        ]
+      }
+    ],
+    "platform": [
+      {
+        "extensionId": "ax-substrate",
+        "slots": [
+          "traceSource",
+          "timelineMarks",
+          "runFacts"
+        ],
+        "traceSource": "substrate-runs",
+        "listColumns": [
+          "actor"
+        ],
+        "actions": [
+          "open-actor"
+        ]
+      }
+    ]
+  },
+  "monitoring": {
+    "kpis": [
+      "token-economics"
+    ]
+  },
+  "logs": {
+    "filters": [
+      "policy"
+    ]
+  },
+  "deploy": {
+    "moduleFields": [
+      "harness-bundle"
+    ],
+    "override": {
+      "provider": "ax-substrate",
+      "inputs": [
+        "--runtime",
+        "--session-budget"
+      ],
+      "ignored": []
+    }
+  },
+  "addedTabs": [],
+  "nav": [
+    {
+      "group": "overview",
+      "items": [
+        "overview"
+      ]
+    },
+    {
+      "group": "build",
+      "items": [
+        "playground"
+      ]
+    },
+    {
+      "group": "evaluate",
+      "items": [
+        "eval-runs",
+        "datasets"
+      ]
+    },
+    {
+      "group": "ship",
+      "items": [
+        "deployments"
+      ]
+    },
+    {
+      "group": "operate",
+      "items": [
+        "traces",
+        "monitoring"
+      ]
+    }
+  ]
+}

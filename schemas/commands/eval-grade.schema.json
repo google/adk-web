@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-grade.schema.json",
+  "title": "Eval Grade Output (eval-grade/v1)",
+  "description": "Output of `agents-cli eval grade RUN_ID --json`, also streamed as an `output` event's JSON text by `POST /api/v1/agents/{agent}/evals/runs/{run_id}/grade`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "bundle_dir",
+    "revision",
+    "status",
+    "exit_code",
+    "verdict_line",
+    "counts",
+    "metrics",
+    "reasons"
+  ],
+  "properties": {
+    "schema": { "const": "eval-grade/v1" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "bundle_dir": { "type": "string", "minLength": 1 },
+    "revision": { "type": "integer", "minimum": 1 },
+    "status": {
+      "type": ["string", "null"],
+      "enum": ["PASS", "FAIL", "INCONCLUSIVE", null],
+      "description": "Canonical run verdict (`PASS`, `FAIL`, `INCONCLUSIVE`), or null when no pass criteria are declared."
+    },
+    "exit_code": { "type": "integer", "enum": [0, 1, 2] },
+    "verdict_line": { "type": "string", "minLength": 1 },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cases",
+        "passed_cases",
+        "failed_cases",
+        "not_evaluated_cases",
+        "crashed_trials",
+        "judge_errors"
+      ],
+      "properties": {
+        "cases": { "type": "integer", "minimum": 0 },
+        "passed_cases": { "type": "integer", "minimum": 0 },
+        "failed_cases": { "type": "integer", "minimum": 0 },
+        "not_evaluated_cases": { "type": "integer", "minimum": 0 },
+        "crashed_trials": { "type": "integer", "minimum": 0 },
+        "judge_errors": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "trials"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "trials": { "type": "integer", "minimum": 0 },
+          "mean": { "type": "number" },
+          "pass_rate": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

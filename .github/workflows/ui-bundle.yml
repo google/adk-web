@@ -1,0 +1,97 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: ui-bundle
+
+# Build the hub bundle, verify it carries no scenario or internal markers,
+# run lint/type/contract checks, and execute the Vitest suite.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - v2
+
+permissions:
+  contents: read
+
+# Cancel superseded runs on PRs only. Push runs on main use a unique group so
+# rapid merges never cancel each other and every push finishes with a verdict.
+concurrency:
+  group: ui-bundle-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  static:
+    # Block fork PRs on self-hosted runners; GitHub-hosted runners are isolated.
+    if: github.server_url == 'https://github.com' || github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'self-hosted' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      # Node 24 is pinned in .nvmrc and satisfies every engines range in package-lock.json.
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+          cache-dependency-path: "package-lock.json"
+      - name: Print runner hardware
+        run: |
+          echo "nproc=$(nproc)"
+          free -h || true
+      - name: Install UI dependencies
+        run: npm ci
+      - name: Build and verify clean hub UI
+        run: npm run build:hub:clean
+      - name: Lint the UI
+        run: npm run lint
+
+  test:
+    # Block fork PRs on self-hosted runners; GitHub-hosted runners are isolated.
+    if: github.server_url == 'https://github.com' || github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    name: test (${{ matrix.label }})
+    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'self-hosted' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: node
+            vitest-args: --project design-guards --project eslint-rules --project unit --pool=threads
+          - label: dom 1/3
+            vitest-args: --project dom --pool=threads --shard=1/3
+          - label: dom 2/3
+            vitest-args: --project dom --pool=threads --shard=2/3
+          - label: dom 3/3
+            vitest-args: --project dom --pool=threads --shard=3/3
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      # Node 24 is pinned in .nvmrc and satisfies every engines range in package-lock.json.
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+          cache-dependency-path: "package-lock.json"
+      - name: Print runner hardware
+        run: |
+          echo "nproc=$(nproc)"
+          free -h || true
+      - name: Install UI dependencies
+        run: npm ci
+      - name: Test the UI (${{ matrix.label }})
+        run: npx vitest run ${{ matrix.vitest-args }}

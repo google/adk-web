@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/fleet-metrics-v1.schema.json",
+  "title": "ACC Fleet Metrics (fleet-metrics/v1)",
+  "description": "Output of `agents-cli hub fleet-metrics --json` and response of `GET /api/v1/fleet/metrics`. One fleet read for N agents (chunked like `summarizeEvalRuns`), returning dictionary-defined fleet rollups and per-agent readings with explicit kind, basis and coverage. Percentiles come only from merged distributions, ratios from sum(numerator)/sum(denominator), and stocks are never summed across windows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "range", "start", "end", "metrics", "agents", "notes"],
+  "properties": {
+    "schema": { "const": "fleet-metrics/v1" },
+    "range": {
+      "type": "string",
+      "enum": ["1h", "6h", "1d", "7d", "30d"],
+      "description": "Requested time window (default `7d`, trended against the prior window of the same length)."
+    },
+    "start": { "type": "string", "format": "date-time", "minLength": 1 },
+    "end": { "type": "string", "format": "date-time", "minLength": 1 },
+    "display_latency_id": {
+      "type": "string",
+      "enum": ["turn_latency_p95", "latency_p95"],
+      "description": "Hub-selected fleet latency metric id: `turn_latency_p95` when turn durations cover at least as many agents as Cloud Monitoring, else `latency_p95` (Cloud Monitoring request p95) when measured."
+    },
+    "metrics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fleetMetric" }
+    },
+    "agents": {
+      "type": "array",
+      "description": "Per-deployment readings for serving deployments plus per-agent local-session readings (`env: \"local\"`, `target: \"local\"`, `basis.source: \"local\"`) for local-only agents (capped at 48; excluded from deployed fleet rollups when serving deployments exist).",
+      "items": { "$ref": "#/$defs/agentMetrics" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "unread": {
+      "type": "array",
+      "description": "Sources or extension hooks that failed or timed out during this read.",
+      "items": { "$ref": "#/$defs/unread" }
+    },
+    "stale": {
+      "type": "boolean",
+      "description": "True when one or more deployments used stale cached turn metrics because a live read failed or hit quota; hub read cache skips caching stale snapshots."
+    }
+  },
+  "$defs": {
+    "metricId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "description": "Metric dictionary id (for example `requests`, `error_rate`, `latency_p95`, `tokens`, `spend`, `spend_mtd`, `active_deployments`, `eval_coverage`, `turn_error_rate`, `turn_latency_p95`)."
+    },
+    "metricKind": {
+      "type": "string",
+      "enum": ["count", "ratio", "percentile", "flow", "stock"],
+      "description": "Rollup semantics: counts and flows sum, ratios are sum(num)/sum(den), percentiles come from merged distributions only, stocks are point-in-time."
+    },
+    "metricUnit": {
+      "type": "string",
+      "enum": ["count", "ratio", "ms", "tokens", "usd", "agents"]
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "source"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["measured", "estimated", "reported", "unmeasured"]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source identifier (for example `cloud_monitoring`, `bigquery`, `cloud_trace`, `catalog`, `eval`, or an extension name)."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Short human-readable basis label (for example `Requests · Cloud Monitoring` or `Turns · Cloud Trace`)."
+        },
+        "caveats": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Known attribution caveats (for example shared Cloud Run service traffic or streaming request duration)."
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measured", "in_scope"],
+      "properties": {
+        "measured": { "type": "integer", "minimum": 0 },
+        "in_scope": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "breakdownRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "value"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "value": { "type": ["number", "null"] },
+        "share": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "basis": { "$ref": "#/$defs/basis" }
+      }
+    },
+    "seriesPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "value"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time", "minLength": 1 },
+        "value": { "type": ["number", "null"] }
+      }
+    },
+    "fleetMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "unit", "kind", "value", "basis", "coverage"],
+      "properties": {
+        "id": { "$ref": "#/$defs/metricId" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "unit": { "$ref": "#/$defs/metricUnit" },
+        "kind": { "$ref": "#/$defs/metricKind" },
+        "value": { "type": ["number", "null"] },
+        "previous_value": { "type": ["number", "null"] },
+        "delta": { "type": ["number", "null"] },
+        "basis": { "$ref": "#/$defs/basis" },
+        "coverage": { "$ref": "#/$defs/coverage" },
+        "breakdown": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/breakdownRow" }
+        },
+        "by_model": {
+          "type": "array",
+          "description": "Optional per-model breakdown rows (for example spend by model derived from priced trace calls).",
+          "items": { "$ref": "#/$defs/breakdownRow" }
+        },
+        "series": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/seriesPoint" }
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Matching `source-status/v1` id when this metric depends on a source with setup requirements."
+        }
+      }
+    },
+    "agentMetricValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "basis"],
+      "properties": {
+        "value": { "type": ["number", "null"] },
+        "previous_value": { "type": ["number", "null"] },
+        "basis": { "$ref": "#/$defs/basis" },
+        "series": {
+          "type": "array",
+          "description": "Optional steps of the current window for this deployment, oldest first (a day over a week or more, else 1/12 of the window); a step with nothing measured is null. Only metrics read step by step carry it: the turn metrics.",
+          "items": { "$ref": "#/$defs/seriesPoint" }
+        },
+        "by_model": {
+          "type": "array",
+          "description": "Optional per-model breakdown rows for this deployment (for example spend by model).",
+          "items": { "$ref": "#/$defs/breakdownRow" }
+        },
+        "breakdown": {
+          "type": "array",
+          "description": "Optional breakdown rows for this deployment (for example uncached input, cached input, and output tokens).",
+          "items": { "$ref": "#/$defs/breakdownRow" }
+        }
+      }
+    },
+    "agentMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "values"],
+      "properties": {
+        "agent": { "type": "string", "minLength": 1 },
+        "env": { "type": ["string", "null"] },
+        "tier": {
+          "type": ["string", "null"],
+          "enum": ["dev", "staging", "prod", null],
+          "description": "Resolved environment tier (`dev`, `staging`, or `prod`), or `null` when unset."
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Zero-based position of `env` in `create_params.environments`, when declared."
+        },
+        "target": { "type": ["string", "null"] },
+        "display_latency_id": {
+          "type": "string",
+          "enum": ["turn_latency_p95", "latency_p95"],
+          "description": "Hub-selected latency metric id for this deployment: `turn_latency_p95` when measured, else `latency_p95` (Cloud Monitoring request p95) when measured."
+        },
+        "values": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/metricId" },
+          "additionalProperties": { "$ref": "#/$defs/agentMetricValue" }
+        }
+      }
+    },
+    "unread": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reason"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "fleet": { "type": ["string", "null"] },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/agent-panels-v1.schema.json",
+  "title": "Agent Panels (agent-panels/v1)",
+  "description": "Output of `agents-cli hub panels --agent A --target T [--fleet F] [--panel ID] --json`, served by `GET /api/v1/agents/{agent}/panels` (the list, `panel` null) and `GET /api/v1/agents/{agent}/panels/{panel_id}` (one body, `panels` empty). Only the extension that owns the row's extension target is asked, through its `hub.<name>.panels` hook (panels-hook.schema.json). Panels, blocks and notes here passed core's checks: every block is one of the hook schema's seven kinds (kv, table, timeline, meter, notice, scorecards, connections) within its caps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "agent",
+    "extension",
+    "panels",
+    "panel",
+    "notes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "agent-panels/v1"
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extension": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The extension that owns the row's target and was asked, or null when no extension serves it (a core row has no panels)."
+    },
+    "panels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "extension",
+          "id",
+          "title",
+          "placement"
+        ],
+        "properties": {
+          "extension": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "placement": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode"
+            ],
+            "description": "Where ACC shows the page (panels-hook.schema.json `placement`): a builder or manager page has its mode only, as the manifest's `acc.entries` places those entries; an agent page also has the group ACC maps onto its nav.",
+            "properties": {
+              "mode": {
+                "enum": [
+                  "builder",
+                  "manager",
+                  "agent"
+                ]
+              },
+              "group": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "maxLength": 40
+              },
+              "after": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "maxLength": 40
+              }
+            }
+          },
+          "overview": {
+            "const": true,
+            "description": "Set only when the hook marked the panel for ACC's agent Overview (panels-hook.schema.json); absent otherwise."
+          },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+            "maxLength": 40,
+            "description": "A Material Symbols name for the panel's navigation row (panels-hook.schema.json `icon`); absent when the hook or manifest sent none or a bad one."
+          }
+        }
+      }
+    },
+    "panel": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "extension",
+            "id",
+            "title",
+            "blocks"
+          ],
+          "properties": {
+            "extension": {
+              "type": "string",
+              "minLength": 1
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "The panel's title, at most 80 characters in a read without an item; in a read with `item` it names the item and has at most 200."
+            },
+            "updated": {
+              "type": "string"
+            },
+            "reorderable": {
+              "type": "boolean"
+            },
+            "ranges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "timeframe": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "default_range": {
+              "type": "string",
+              "minLength": 1
+            },
+            "range_style": {
+              "type": "string",
+              "enum": [
+                "dropdown",
+                "pills"
+              ]
+            },
+            "range_placement": {
+              "type": "string",
+              "enum": [
+                "right",
+                "left"
+              ]
+            },
+            "blocks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "kv",
+                      "table",
+                      "timeline",
+                      "meter",
+                      "notice",
+                      "scorecards",
+                      "connections",
+                      "chart"
+                    ]
+                  }
+                },
+                "description": "A block exactly as panels-hook.schema.json defines it."
+              }
+            },
+            "identity": {
+              "$ref": "panels-hook.schema.json#/$defs/identityPanel",
+              "description": "Structured per-agent identity summary and token activity (panels-hook.schema.json `identity`)."
+            },
+            "new_agent": {
+              "$ref": "panels-hook.schema.json#/$defs/newAgentPanel",
+              "description": "Structured fleet new-agent metadata (panels-hook.schema.json `new_agent`)."
+            }
+          }
+        }
+      ],
+      "description": "The body asked for with --panel, or null for the list, for a panel the extension does not have, or when its hook failed (the notes say which)."
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Skipped hooks, panels and blocks, cut rows, and the hook's own notes, as sentences to show beside the panel."
+    },
+    "unread": {
+      "description": "The extension hooks this read could not read: each failed, timed out or printed no answer, and its note is in `notes`. Absent when every hook answered. An empty list or a missing row of an extension named here means its data is unknown, not that it has none: ACC says it couldn't read the extension, with Try again, and the hub keeps no such read (03-hooks.md 3.2).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "reason"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The source or extension's display name, else its id."
+          },
+          "fleet": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The fleet its hook was asked about, or null for a call without --fleet."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why, as the hub's note says it."
+          }
+        }
+      }
+    }
+  }
+}

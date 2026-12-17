@@ -1,0 +1,584 @@
+{
+ "steps": [
+  {
+   "kind": "user",
+   "phase": "user",
+   "error": false,
+   "files": [],
+   "chars": 56,
+   "outChars": 56,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "tool",
+   "phase": "edit",
+   "error": false,
+   "files": [
+    "/data/workspace/hello.txt"
+   ],
+   "chars": 201,
+   "outChars": 46,
+   "compaction": false,
+   "calls": [
+    [
+     "edit_file",
+     "edit",
+     false
+    ]
+   ]
+  },
+  {
+   "kind": "tool",
+   "phase": "explore",
+   "error": false,
+   "files": [],
+   "chars": 72,
+   "outChars": 41,
+   "compaction": false,
+   "calls": [
+    [
+     "list_directory",
+     "explore",
+     false
+    ]
+   ]
+  },
+  {
+   "kind": "agent",
+   "phase": "respond",
+   "error": false,
+   "files": [],
+   "chars": 190,
+   "outChars": 190,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "user",
+   "phase": "user",
+   "error": false,
+   "files": [],
+   "chars": 92,
+   "outChars": 92,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "agent",
+   "phase": "respond",
+   "error": false,
+   "files": [],
+   "chars": 72,
+   "outChars": 72,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "user",
+   "phase": "user",
+   "error": false,
+   "files": [],
+   "chars": 81,
+   "outChars": 81,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "agent",
+   "phase": "respond",
+   "error": false,
+   "files": [],
+   "chars": 111,
+   "outChars": 111,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "user",
+   "phase": "user",
+   "error": false,
+   "files": [],
+   "chars": 133,
+   "outChars": 133,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "tool",
+   "phase": "edit",
+   "error": false,
+   "files": [
+    "/data/workspace/a1.txt"
+   ],
+   "chars": 861,
+   "outChars": 43,
+   "compaction": false,
+   "calls": [
+    [
+     "edit_file",
+     "edit",
+     false
+    ]
+   ]
+  },
+  {
+   "kind": "user",
+   "phase": "user",
+   "error": false,
+   "files": [],
+   "chars": 32,
+   "outChars": 32,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "tool",
+   "phase": "explore",
+   "error": false,
+   "files": [],
+   "chars": 72,
+   "outChars": 41,
+   "compaction": false,
+   "calls": [
+    [
+     "list_directory",
+     "explore",
+     false
+    ]
+   ]
+  },
+  {
+   "kind": "agent",
+   "phase": "respond",
+   "error": false,
+   "files": [],
+   "chars": 125,
+   "outChars": 125,
+   "compaction": false,
+   "calls": []
+  }
+ ],
+ "series": {
+  "context": [
+   14450,
+   14501,
+   14519,
+   14864,
+   14590,
+   5167,
+   5128,
+   11173,
+   10674,
+   10890,
+   10898,
+   10916,
+   12113
+  ],
+  "ctxLevel": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   2,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "prompt": [
+   0,
+   14450,
+   14501,
+   14519,
+   0,
+   5089,
+   0,
+   10612,
+   0,
+   10674,
+   0,
+   10898,
+   11907
+  ],
+  "completion": [
+   0,
+   12,
+   11,
+   345,
+   0,
+   78,
+   0,
+   561,
+   0,
+   11,
+   0,
+   11,
+   206
+  ],
+  "cached": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "cost": [
+   0,
+   0.005355456002088922,
+   0.005374357611508059,
+   0.0052182,
+   0,
+   0.0017217,
+   0,
+   0.0045861,
+   0,
+   0.003955995665487692,
+   0,
+   0.004039014499014884,
+   0.0040871
+  ],
+  "tokLevel": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   2,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "cumTokens": [
+   0,
+   14462,
+   28974,
+   43838,
+   43838,
+   49005,
+   49005,
+   60178,
+   60178,
+   70863,
+   70863,
+   81772,
+   93885
+  ],
+  "cumCost": [
+   0,
+   0.005355456002088922,
+   0.01072981361359698,
+   0.01594801361359698,
+   0.01594801361359698,
+   0.01766971361359698,
+   0.01766971361359698,
+   0.022255813613596978,
+   0.022255813613596978,
+   0.02621180927908467,
+   0.02621180927908467,
+   0.030250823778099553,
+   0.03433792377809955
+  ],
+  "peak": 14864
+ },
+ "compactions": [],
+ "episodes": [
+  {
+   "n": 1,
+   "start": 0,
+   "end": 3,
+   "turn": 0,
+   "phase": "edit",
+   "title": "Editing hello.txt",
+   "status": "success",
+   "tokens": 43838,
+   "cost": 0.01594801361359698,
+   "errors": 0,
+   "startTs": 1792627289701,
+   "endTs": 1792627294398,
+   "userTurn": true
+  },
+  {
+   "n": 2,
+   "start": 4,
+   "end": 5,
+   "turn": 1,
+   "phase": "respond",
+   "title": "I created hello.txt (file:///data/workspace/hello.txt) containing \"hi\"",
+   "status": "success",
+   "tokens": 5167,
+   "cost": 0.0017217,
+   "errors": 0,
+   "startTs": 1792627346278,
+   "endTs": 1792627347660,
+   "userTurn": true
+  },
+  {
+   "n": 3,
+   "start": 6,
+   "end": 7,
+   "turn": 2,
+   "phase": "respond",
+   "title": "I am unable to execute the command because the run_command tool is restricted by the curr...",
+   "status": "success",
+   "tokens": 11173,
+   "cost": 0.0045861,
+   "errors": 0,
+   "startTs": 1792627373216,
+   "endTs": 1792627377953,
+   "userTurn": true
+  },
+  {
+   "n": 4,
+   "start": 8,
+   "end": 9,
+   "turn": 3,
+   "phase": "edit",
+   "title": "Editing a1.txt",
+   "status": "success",
+   "tokens": 10685,
+   "cost": 0.003955995665487692,
+   "errors": 0,
+   "startTs": 1792627445661,
+   "endTs": 1792627449183,
+   "userTurn": true
+  },
+  {
+   "n": 5,
+   "start": 10,
+   "end": 12,
+   "turn": 4,
+   "phase": "explore",
+   "title": "The files that currently exist are a1.txt (file:///data/workspace/a1.txt) and hello.txt (...",
+   "status": "success",
+   "tokens": 23022,
+   "cost": 0.008126114499014883,
+   "errors": 0,
+   "startTs": 1792627467047,
+   "endTs": 1792627470384,
+   "userTurn": true
+  }
+ ],
+ "episodeOf": [
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  3,
+  3,
+  4,
+  4,
+  4
+ ],
+ "turns": [
+  {
+   "n": 1,
+   "start": 0,
+   "end": 3,
+   "prompt": "Create hello.txt containing hi, then list the directory.",
+   "promptLine": "Create hello.txt containing hi, then list the directory.",
+   "ask": "Create hello.txt containing hi, then list the directory",
+   "ended": "I have created [hello.txt](file:///data/workspace/hello.txt) with the content \"hi\" and listed the directory.",
+   "epFirst": 0,
+   "epLast": 0,
+   "tokens": 43838,
+   "cost": 0.01594801361359698,
+   "errors": 0,
+   "startTs": 1792627289701,
+   "endTs": 1792627294398,
+   "status": "success",
+   "edited": [
+    "/data/workspace/hello.txt"
+   ],
+   "tests": {
+    "passed": 0,
+    "failed": 0
+   },
+   "lastTest": null
+  },
+  {
+   "n": 2,
+   "start": 4,
+   "end": 5,
+   "prompt": "What file did you create in the previous turn, and what does it contain? Answer in one line.",
+   "promptLine": "What file did you create in the previous turn, and what does it contain? Answer in one line.",
+   "ask": "What file did you create in the previous turn, and what does it contain?",
+   "ended": "I created [hello.txt](file:///data/workspace/hello.txt) containing \"hi\".",
+   "epFirst": 1,
+   "epLast": 1,
+   "tokens": 5167,
+   "cost": 0.0017217,
+   "errors": 0,
+   "startTs": 1792627346278,
+   "endTs": 1792627347660,
+   "status": "success",
+   "edited": [],
+   "tests": {
+    "passed": 0,
+    "failed": 0
+   },
+   "lastTest": null
+  },
+  {
+   "n": 3,
+   "start": 6,
+   "end": 7,
+   "prompt": "Use the run_command tool to run: echo spike > ran.txt. Do not use any other tool.",
+   "promptLine": "Use the run_command tool to run: echo spike > ran.txt. Do not use any other tool.",
+   "ask": "Use the run_command tool to run: echo spike > ran.txt",
+   "ended": "I am unable to execute the command because the run_command tool is restricted by the current security policy.",
+   "epFirst": 2,
+   "epLast": 2,
+   "tokens": 11173,
+   "cost": 0.0045861,
+   "errors": 0,
+   "startTs": 1792627373216,
+   "endTs": 1792627377953,
+   "status": "success",
+   "edited": [],
+   "tests": {
+    "passed": 0,
+    "failed": 0
+   },
+   "lastTest": null
+  },
+  {
+   "n": 4,
+   "start": 8,
+   "end": 9,
+   "prompt": "Create files a1.txt through a6.txt one at a time, each containing a long paragraph about a different planet. Then list the directory.",
+   "promptLine": "Create files a1.txt through a6.txt one at a time, each containing a long paragraph about a different planet. Then list the directory.",
+   "ask": "Create files a1.txt through a6.txt one at a time, each containing a long paragraph about a different planet",
+   "ended": "",
+   "epFirst": 3,
+   "epLast": 3,
+   "tokens": 10685,
+   "cost": 0.003955995665487692,
+   "errors": 0,
+   "startTs": 1792627445661,
+   "endTs": 1792627449183,
+   "status": "success",
+   "edited": [
+    "/data/workspace/a1.txt"
+   ],
+   "tests": {
+    "passed": 0,
+    "failed": 0
+   },
+   "lastTest": null
+  },
+  {
+   "n": 5,
+   "start": 10,
+   "end": 12,
+   "prompt": "Which files exist now? One line.",
+   "promptLine": "Which files exist now? One line.",
+   "ask": "Which files exist now?",
+   "ended": "The files that currently exist are [a1.txt](file:///data/workspace/a1.txt) and [hello.txt](file:///data/workspace/hello.txt).",
+   "epFirst": 4,
+   "epLast": 4,
+   "tokens": 23022,
+   "cost": 0.008126114499014883,
+   "errors": 0,
+   "startTs": 1792627467047,
+   "endTs": 1792627470384,
+   "status": "success",
+   "edited": [],
+   "tests": {
+    "passed": 0,
+    "failed": 0
+   },
+   "lastTest": null
+  }
+ ],
+ "turnOf": [
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  3,
+  3,
+  4,
+  4,
+  4
+ ],
+ "tools": [
+  {
+   "name": "edit_file",
+   "calls": 2,
+   "errors": 0
+  },
+  {
+   "name": "list_directory",
+   "calls": 2,
+   "errors": 0
+  }
+ ],
+ "files": [
+  {
+   "path": "/data/workspace/a1.txt",
+   "short": "a1.txt",
+   "touches": 1,
+   "edits": 1,
+   "steps": [
+    9
+   ]
+  },
+  {
+   "path": "/data/workspace/hello.txt",
+   "short": "hello.txt",
+   "touches": 1,
+   "edits": 1,
+   "steps": [
+    1
+   ]
+  }
+ ],
+ "errors": [],
+ "summary": {
+  "steps": 13,
+  "tokens": 43317,
+  "prompt": 42127,
+  "completion": 1190,
+  "cached": 0,
+  "cachedShare": 0,
+  "measured": true,
+  "estimatedTokens": 50568,
+  "calls": 8,
+  "cost": 0.015613100000000001,
+  "estimatedCost": 0.01872482377809956,
+  "start": 1792627289701,
+  "end": 1792627470384,
+  "duration": 180683,
+  "agentName": "adk",
+  "agentVersion": "0.1.0",
+  "model": "gemini-3.8-flash",
+  "sessionId": "ses_1",
+  "schema": "ATIF-v1.8",
+  "peak": 14864
+ }
+}

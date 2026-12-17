@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Base-relative serving. Required for subdirectory hosts: it makes every
+       relative URL (Vite's own asset tags and runtime-built ones like the
+       coding-agent preview iframe) resolve against the serving directory
+       instead of the domain root. Resolves to "/" on localhost. -->
+  <base href="./" />
+  <meta name="theme-color" content="#fcfbfa" />
+  <!-- [foundations] Theme before paint (F10). The resolved mode (`html[data-theme]`, plus the `dark` class) is set here
+       from this browser's saved pick (`acc.theme.mode`), so a reload never flashes the wrong theme. Mode defaults to the
+       system's (user call 2026-11-03). Keep the key in step with src/contexts/themeMode.ts
+       (guard: CC/__tests__/themeDefault.test.tsx); ThemeContext takes over after load. -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var mode = null;
+      try {
+        mode = window.localStorage.getItem('acc.theme.mode');
+      } catch (e) {}
+      // ?theme= anywhere in the URL, the hash route included, overrides the saved pick (ThemeContext saves it after load).
+      var href = window.location.href;
+      var qt = /[?&]theme=([^&#]*)/.exec(href);
+      if (qt && ['system', 'light', 'dark'].indexOf(qt[1]) >= 0) mode = qt[1];
+      if (mode !== 'light' && mode !== 'dark') {
+        try {
+          mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        } catch (e) {
+          mode = 'dark';
+        }
+      }
+      root.setAttribute('data-theme', mode);
+      root.style.colorScheme = mode;
+      if (mode === 'dark') root.classList.add('dark');
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute('content', mode === 'dark' ? '#191919' : '#fcfbfa');
+    })();
+  </script>
+  <!-- The page's base before any stylesheet loads: the surface role (#fcfbfa light, #111111 dark) as the fallback
+       of the surface token, so once the theme style sets the token the page follows it (and the palette). -->
+  <style>
+    html, body { background-color: var(--sys-color-surface, #fcfbfa); }
+    html[data-theme='dark'], html[data-theme='dark'] body { background-color: var(--sys-color-surface, #111111); }
+  </style>
+  <title>Command Center</title>
+  <link rel="icon" type="image/svg+xml" href="images/logos/adk.svg" />
+  <!-- Self-hosted OFL-1.1 text and code fonts: Google Sans Flex v28 (wght 100..1000, opsz, slnt, wdth, ROND)
+       and Google Sans Code v22 (wght 300..800, normal and italic). Only the latin and latin-ext slices are bundled. -->
+  <style>
+    /* latin-ext */
+    @font-face {
+      font-family: 'Google Sans Flex';
+      font-style: oblique 0deg 10deg;
+      font-weight: 100 1000;
+      font-stretch: 25% 151%;
+      font-display: swap;
+      src: url('/fonts/google-sans-flex/GoogleSansFlex-v28-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    /* latin */
+    @font-face {
+      font-family: 'Google Sans Flex';
+      font-style: oblique 0deg 10deg;
+      font-weight: 100 1000;
+      font-stretch: 25% 151%;
+      font-display: swap;
+      src: url('/fonts/google-sans-flex/GoogleSansFlex-v28-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    /* Google Sans Code v22 (OFL-1.1, wght 300..800, normal and italic), self-hosted. */
+    /* latin-ext */
+    @font-face {
+      font-family: 'Google Sans Code';
+      font-style: normal;
+      font-weight: 300 800;
+      font-display: swap;
+      src: url('/fonts/google-sans-code/GoogleSansCode-v22-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    /* latin */
+    @font-face {
+      font-family: 'Google Sans Code';
+      font-style: normal;
+      font-weight: 300 800;
+      font-display: swap;
+      src: url('/fonts/google-sans-code/GoogleSansCode-v22-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    /* latin-ext (italic) */
+    @font-face {
+      font-family: 'Google Sans Code';
+      font-style: italic;
+      font-weight: 300 800;
+      font-display: swap;
+      src: url('/fonts/google-sans-code/GoogleSansCode-v22-italic-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    /* latin (italic) */
+    @font-face {
+      font-family: 'Google Sans Code';
+      font-style: italic;
+      font-weight: 300 800;
+      font-display: swap;
+      src: url('/fonts/google-sans-code/GoogleSansCode-v22-italic-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+  </style>
+  <!-- Material Symbols Rounded (Apache-2.0) comes from Google Fonts as a NAMED SUBSET of the
+       variable font. The list lives in src/styles/materialSymbolsSubset.ts, which says why it
+       must stay short. The <link> and @font-face between the sentinels are generated: edit the
+       list, then run `npm run generate:material-symbols`. -->
+  <!-- MATERIAL-SYMBOLS-SUBSET:START (generated by scripts/generate-material-symbols-subset.mjs from src/styles/materialSymbolsSubset.ts, do not edit by hand; run `npm run generate:material-symbols`) -->
+  <link id="material-symbols-css" rel="preload" as="font" type="font/woff2" href="/fonts/material-symbols/MaterialSymbolsRounded-Subset.woff2?v=a60cf94b" data-icon-names="account_balance,account_balance_wallet,account_tree,add,add_2,add_chart,add_comment,admin_panel_settings,all_inclusive,alt_route,analytics,anchor,animation,api,approval,architecture,archive,arrow_back,arrow_downward,arrow_drop_down,arrow_forward,arrow_selector_tool,arrow_split,arrow_upward,article,assessment,assistant,asterisk,attach_file,attach_money,attachment,auto_awesome,auto_fix,automation,autoplay,autorenew,backpack,badge,balance,bar_chart,block,bolt,bookmark,box,broken_image,bubble,bug_report,build,business,cable,calendar_today,calendar_view_week,call_merge,call_split,campaign,cancel,captive_portal,cards,cases,category,celebration,chat,chat_add_on,chat_bubble,chat_bubble_outline,check,check_circle,check_small,checklist,checklist_rtl,chevron_left,chevron_right,chips,circle,close,close_fullscreen,cloud,cloud_done,cloud_off,code,code_blocks,collapse_content,comment,compare,compare_arrows,conditions,construction,content_copy,create,credit_card_off,crisis_alert,csv,dashboard,data_array,data_object,data_usage,database,dataset,date_range,deck,delete,density_medium,deployed_code,description,desk,desktop_windows,details,devices,dialogs,difference,directions_run,dns,domain,done,done_all,download,download_done,draft,drafts,drag_handle,drag_indicator,dropdown,eco,edit,edit_calendar,edit_document,edit_note,edit_square,elevation,email,emoji_nature,error,event_busy,expand,expand_content,expand_less,expand_more,extension,face,fact_check,favorite,feed,file_upload,filter,filter_alt,filter_list,finance,fit_screen,folder,folder_delete,forest,format_align_left,format_list_bulleted,forum,forward,foundation,front_hand,gavel,gpp_maybe,gradient,graphic_eq,grid_on,grid_view,group,groups,hard_drive,height,help,hide,highlight,history,home,hourglass_empty,how_to_reg,html,http,hub,info,input,insights,inventory,inventory_2,javascript,keep,key,keyboard_arrow_down,keyboard_arrow_up,lan,laptop,layers,leaderboard,left_panel_close,left_panel_open,light,lightbulb,link,link_off,list,list_alt,list_arrow,lists,local_activity,location_on,lock,lock_person,login,logout,loop,mail,mark_email_read,mark_email_unread,markdown,memory,menu,merge,message,mic,mic_off,mobile,mode,monitor,monitoring,mood,more,more_vert,new_releases,note_add,notifications,numbers,opacity,open_in_full,open_in_new,output,output_circle,overview,padding,paid,palette,pause,pause_circle,payment,payments,pending,people,percent,person,person_check,person_outline,person_raised_hand,person_search,phone,picture_as_pdf,pill,pin,play_arrow,playground,playlist_add,policy,portrait,power,present_to_all,print,priority,priority_high,progress_activity,prompt_suggestion,public,published_with_changes,push_pin,question_mark,radio,radio_button_unchecked,rate_review,receipt_long,redo,refresh,remove,replay,reply,request_quote,reset_settings,resize,restart_alt,restore,reviews,robot_2,rocket,rocket_launch,room,route,router,routine,rss_feed,rule,save,savings,scale,schedule,schema,science,script,search,search_insights,security,select,send,sentiment_calm,settings,settings_ethernet,shapes,share,shield,shield_lock,side_navigation,signature,slideshow,smart_toy,snowflake,source,space_dashboard,speed,sprint,square,stack,stars,start,step,steps,stop,stop_circle,storage,store,style,subdirectory_arrow_right,subject,summarize,support,support_agent,swap_horiz,switch,sync_alt,tab,table,table_chart,table_view,tabs,tag,target,task,task_alt,terminal,text_fields,thumb_down,thumb_up,timeline,timer,timer_off,title,token,toolbar,tooltip,touch_app,traffic,transform,travel,travel_explore,trending_up,try,tune,undo,unfold_more,unpin,update,upgrade,upload,upload_file,uppercase,variables,verified,verified_user,video_call,videocam,videocam_off,view_quilt,view_timeline,visibility,visibility_off,volume_up,warning,waves,web,webhook,weight,widgets,width,window,work,workflow,wrap_text" crossorigin="anonymous" />
+  <style>
+    @font-face {
+      font-family: 'Material Symbols Rounded';
+      font-style: normal;
+      font-weight: 100 700;
+      font-display: block;
+      src: url('/fonts/material-symbols/MaterialSymbolsRounded-Subset.woff2?v=a60cf94b') format('woff2');
+    }
+  </style>
+  <!-- MATERIAL-SYMBOLS-SUBSET:END -->
+  <style>
+    .ui-symbols {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: 'liga', 'rlig', 'rclt';
+      font-feature-settings: 'liga', 'rlig', 'rclt';
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Body XS: compact type size below Body S (13px), for dense labels
+       such as the left rail's tiles. */
+    .body-xsmall {
+      color: var(--sys-color-on-surface);
+      font-family: var(--Font-family-Body-S, "Google Sans Flex"), sans-serif;
+      font-size: var(--Font-size-Body-XS, 11px);
+      font-style: normal;
+      font-weight: var(--Variable-weight-Body-S, 400);
+      line-height: var(--Line-height-Body-XS, 14px);
+      letter-spacing: var(--Letter-spacing-Body-S, 0);
+      font-variation-settings: 'wdth' 92, 'wght' var(--Variable-weight-Body-S, 400);
+    }
+
+    .body-xsmall-emphasized {
+      color: var(--sys-color-on-surface);
+      font-family: var(--Font-family-Body-S-emphasized, 'Google Sans Flex'), sans-serif;
+      font-size: var(--Font-size-Body-XS, 11px);
+      font-style: normal;
+      font-weight: 540;
+      line-height: var(--Line-height-Body-XS, 14px);
+      letter-spacing: var(--Letter-spacing-Body-S-emphasized, 0);
+      font-variation-settings: 'wdth' 92, 'wght' 540;
+    }
+
+    @keyframes blink-caret {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .animate-blink-caret {
+      animation: blink-caret 1s step-end infinite;
+    }
+  </style>
+  <link rel="stylesheet" href="/index.css">
+  <!-- Icons render nothing until the icon font is ready. Chrome blocks a font for only 3 s, then
+       draws an icon's ligature name ("account_tree") as text until the file arrives; on a slow network
+       that collided with labels. Until <html> gets acc-icons-ready, icon spans are invisible and at
+       most one em wide, so rows keep their final layout. The class lands only when the face loads:
+       if the font never arrives, the slots stay blank rather than spelling names. -->
+  <style>
+    html:not(.acc-icons-ready) .ui-symbols,
+    html:not(.acc-icons-ready) .material-symbols-outlined,
+    html:not(.acc-icons-ready) .material-symbols-rounded {
+      visibility: hidden;
+      max-width: 1em;
+      overflow: hidden;
+    }
+  </style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var fonts = document.fonts;
+      if (!fonts || !fonts.load) { root.classList.add('acc-icons-ready'); return; }
+      var tries = 0;
+      // Until the Material Symbols Rounded stylesheet registers its @font-face, fonts.load resolves
+      // with no faces, so ask again until it exists.
+      function load() {
+        fonts.load("24px 'Material Symbols Rounded'", 'home').then(function (faces) {
+          if (faces.length) root.classList.add('acc-icons-ready');
+          else if (++tries < 600) setTimeout(load, 100);
+        }, function () {});
+      }
+      load();
+    })();
+  </script>
+</head>
+
+<body class="bg-ui-surface text-ui-on-surface">
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

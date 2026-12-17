@@ -1,0 +1,11 @@
+name: "Material Symbols Rounded"
+description: "Self-hosted named subset of Apache-2.0 Material Symbols Rounded variable icon font (GRAD=0, wght 200..600, opsz 20..48, FILL 0..1)."
+third_party {
+  url {
+    type: HOMEPAGE
+    value: "https://github.com/google/material-design-icons"
+  }
+  version: "2.987"
+  license_type: NOTICE
+  license_note: "Apache License, Version 2.0."
+}

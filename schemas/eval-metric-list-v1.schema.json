@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/eval-metric-list-v1.schema.json",
+  "title": "Eval Metric List (eval-metric-list/v1)",
+  "description": "Output of `agents-cli eval metric list --json`, served by `GET /api/v1/eval/metrics` (route 12): the built-in metrics an eval run can grade with, by the names `eval run --metrics` takes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "metrics"],
+  "properties": {
+    "schema": { "const": "eval-metric-list/v1" },
+    "default_metrics": {
+      "type": "array",
+      "description": "Metric names configured in the agent's eval_config.yaml `metrics_to_run`, when scoped to an agent or config.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "config_source": {
+      "type": ["string", "null"],
+      "description": "Relative path or filename of the scoped eval config file when discovered, or null when unset."
+    },
+    "default_trials": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Repeat-trial count declared in the scoped eval config when present, or null when unset."
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["code", "efficiency", "judge", "llm_judge", "hosted", "custom"]
+          },
+          "custom": {
+            "type": "boolean",
+            "description": "True when the metric is declared under custom_metrics in the scoped eval config."
+          },
+          "execution": {
+            "type": "string",
+            "enum": ["local", "vertex"]
+          },
+          "direction": {
+            "type": "string",
+            "enum": ["higher", "lower"]
+          },
+          "unit": {
+            "type": ["string", "null"]
+          },
+          "scale": {
+            "type": ["array", "null"],
+            "description": "Known inclusive [min, max] score bounds when defined (e.g. [0, 1] or [1, 5]), or null when unbounded or unverified.",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "default_threshold": {
+            "type": ["number", "null"],
+            "description": "Pass threshold declared in the scoped agent or explicit eval_config.yaml, or null when unset (built-in metrics carry no hardcoded default threshold)."
+          },
+          "judge_model": {
+            "type": ["string", "null"],
+            "description": "Configured judge model for a custom LLM-judge metric, or null when unset."
+          },
+          "custom_function_file": {
+            "type": ["string", "null"],
+            "description": "Configured Python file path for a custom function metric, or null when unset."
+          },
+          "aliases": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}

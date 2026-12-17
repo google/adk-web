@@ -1,0 +1,100 @@
+{
+ "schema_version": "ATIF-v2.0",
+ "schema_kind": "trajectory",
+ "session_id": "sess-1",
+ "trajectory_id": "traj-1",
+ "trajectory_depth": 0,
+ "status": "completed",
+ "start_time": "2026-10-30T18:00:01Z",
+ "end_time": "2026-10-30T18:00:06Z",
+ "step_count": 3,
+ "agent": {
+  "name": "claude-code",
+  "version": "2.0.15",
+  "model": {
+   "name": "claude-sonnet-4-5",
+   "provider": "anthropic"
+  }
+ },
+ "environment": {
+  "os": "linux",
+  "cwd": "/workspace"
+ },
+ "final_metrics": {
+  "total_input_tokens": 2500,
+  "total_output_tokens": 65,
+  "total_cache_read_tokens": 2200,
+  "total_cost_usd": 0.0023,
+  "cost_source": "reported",
+  "total_steps": 3,
+  "total_llm_calls": 2,
+  "total_duration_ms": 5000.0
+ },
+ "schema": "trace-outline/v1",
+ "steps": [
+  {
+   "step_id": 1,
+   "source": "user",
+   "tool_names": [],
+   "error": false,
+   "preview": "Run pytest on auth.",
+   "content_chars": 19,
+   "out_chars": 19,
+   "has_message": true,
+   "timestamp": "2026-10-30T18:00:01Z",
+   "started_at": "2026-10-30T18:00:01Z",
+   "ended_at": "2026-10-30T18:00:01Z"
+  },
+  {
+   "step_id": 2,
+   "source": "agent",
+   "tool_names": [
+    "Bash"
+   ],
+   "error": false,
+   "preview": "Running pytest now.",
+   "content_chars": 106,
+   "out_chars": 89,
+   "has_message": true,
+   "tool_times": [
+    {
+     "ended_at": "2026-10-30T18:00:04Z"
+    }
+   ],
+   "timestamp": "2026-10-30T18:00:02Z",
+   "metrics": {
+    "input_tokens": 1200,
+    "output_tokens": 45,
+    "cache_read_tokens": 1000,
+    "cost_usd": 0.0015,
+    "cost_source": "reported",
+    "response_id": "msg_01"
+   },
+   "stop_reason": "tools",
+   "started_at": "2026-10-30T18:00:02Z",
+   "ended_at": "2026-10-30T18:00:04Z"
+  },
+  {
+   "step_id": 3,
+   "source": "agent",
+   "tool_names": [],
+   "error": false,
+   "preview": "All auth tests pass.",
+   "content_chars": 20,
+   "out_chars": 20,
+   "has_message": true,
+   "timestamp": "2026-10-30T18:00:06Z",
+   "metrics": {
+    "input_tokens": 1300,
+    "output_tokens": 20,
+    "cache_read_tokens": 1200,
+    "cost_usd": 0.0008,
+    "cost_source": "reported",
+    "response_id": "msg_02"
+   },
+   "stop_reason": "completed",
+   "started_at": "2026-10-30T18:00:06Z",
+   "ended_at": "2026-10-30T18:00:06Z"
+  }
+ ]
+}

@@ -1,0 +1,316 @@
+{
+  "id": "escalation_long_running-1794453253",
+  "appName": "app",
+  "userId": "demo-user",
+  "state": {},
+  "events": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "I want to talk to a human about a double charge."
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-9fd17ffe-e905-4393-ac2b-631a92da98db",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "06f00d23-7816-472c-8513-05603d629a51",
+      "timestamp": 1794453253.921668
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-0e2db955-50d7-4075-8cbb-deb5fb8cd6b7",
+              "args": {
+                "agent_name": "billing_agent"
+              },
+              "name": "transfer_to_agent"
+            },
+            "thoughtSignature": "AY89a186Z3UFgg4OurLeHLhJhpd3WboBTGyAflxWq-arm5Y2BUw3OWkL6inlG9U8M0-wJSMIgyF0MwUoLcbxS2kKq7-yfD5mQf_W0yx9ErUQEHZsVBLliKTj-NTPwYIorezhQF6F8Nj1M7Od1nZa7mw8M1B-Z3Gt_rEncg-yw6d2EUZVf_olH_Pe2lt9vFLzQfMyCLtK20Y9HHp15JvKS06gwxLpo28zaX9fDOiN_o9SSnfd5W_ibbfKior8l1fhxlgOxRU_OHVOHE2AaR8b5yO4-tr1r3PwX04LEzHy63OaJP1kPPyAM_JN271loE5b5P8HB_iLhWsnWhu94kpEsuDWla4A6kDENWYxdOMXUKrN6ggG7DTv7LzOeSQ4XJc2I7pQqoiOeefRpvRcUlkuCQNfGfn-CmbY-k_MUWLxJpjdu96Tyr0St7CzsZdvw4hUH3bpFUProtwQvTdELS_u8geX5bJ-2QbfoWn_37ny_2FXLvguIg-nYmbKK-YHbRhZPAjybWH7FXiNfwCLDR6VkLFA7yv6-BoVmucE373J8tc23CfgKZxsMxFAR-T61atfzU0ZPGXBPKpDNUbKRo_Jmklbi-MDbEEUDZCpDysJDEEWHqXHJWb1NSiowLeQTKvPuQo8TD1L16KdiZSQfXcNmafIvaIPhb64DSaGtxp2PnegXQ27dKB73T95j5kuiQX5s7kxaUY9l-y0MLVGLi2V_hSEbvfzi2yImiOe"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 20,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 20
+          }
+        ],
+        "promptTokenCount": 375,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 375
+          }
+        ],
+        "thoughtsTokenCount": 115,
+        "totalTokenCount": 510,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-9fd17ffe-e905-4393-ac2b-631a92da98db",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "longRunningToolIds": [],
+      "id": "f4763c48-b7f2-4582-a878-6bdf8ecb22ce",
+      "timestamp": 1794453253.9230945
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-0e2db955-50d7-4075-8cbb-deb5fb8cd6b7",
+              "name": "transfer_to_agent",
+              "response": {
+                "result": null
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-9fd17ffe-e905-4393-ac2b-631a92da98db",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "transferToAgent": "billing_agent",
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "id": "0f158835-3247-41ec-8430-a8d5d42b6630",
+      "timestamp": 1794453254.991612
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-71ded4be-70d0-4fba-8e89-2162f5567fb0",
+              "args": {
+                "reason": "double charge"
+              },
+              "name": "escalate_to_human"
+            },
+            "thoughtSignature": "AY89a18-6azvv3SiVk6uWvIioNgBZ0yoBBvZHe5Fncjt3AsInpU1snnPUHwkBw1b1xpU27v3J6-Bp2_AGVJPBgbPKI-PpdPuGrWmGwO5XmHr84v5o53NgCJx2S-0nM9-Trpdq8AjiYDsxag7ZeAcDwsBRIMm_3oYRqp4JzjiUp5LIjY1BLBv-3b8EGMHvYXpnqhPkGGpX8_D2e347-jukmiV3Gnst6SvBc5SqrBkOMOcu43tQcnauXuqVXZtf6qhERz8KcBsBjPOQi0z1Mb1m8tot7ASm_4GbFnJszERSQV_B52qzw6iYyiEJoVyuQ9teaf6Rdls_2Qqr2cEI_PdNikFH77nwS8mQPMoKImNfl_9Fig15NZuzjOx6UCcp5KnHq9dLyVAsce2t9hWd5JTqUJaQV2OpUwoimzoybC77_hO3RrqfEEny6KdnU2ud5_Voq_7IsLkiPjcTGAdwLV4djtUANVGa9QUSz9yyJ5b0UYbUgl8hJAoeQjrxfnJC5ZOZ9WD6YOGtaZ86p6N0WbGVWg0JEYcy8S3FMXLCg_gWVM="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 18,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 18
+          }
+        ],
+        "promptTokenCount": 811,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 811
+          }
+        ],
+        "thoughtsTokenCount": 76,
+        "totalTokenCount": 905,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-9fd17ffe-e905-4393-ac2b-631a92da98db",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "longRunningToolIds": [
+        "adk-71ded4be-70d0-4fba-8e89-2162f5567fb0"
+      ],
+      "id": "168da0ae-df3d-40c0-b602-121a241f0d86",
+      "timestamp": 1794453254.994151
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-71ded4be-70d0-4fba-8e89-2162f5567fb0",
+              "name": "escalate_to_human",
+              "response": {
+                "status": "pending",
+                "ticket_id": "TCK-4242",
+                "reason": "double charge"
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-9fd17ffe-e905-4393-ac2b-631a92da98db",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "941b8caa-e0b9-46e9-b9a2-d7173d41755f",
+      "timestamp": 1794453256.0086133
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "text": "I've opened a ticket for a human agent regarding the double charge. The ticket ID is TCK-4242. A human agent will get back to you as soon as possible."
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 40,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 40
+          }
+        ],
+        "promptTokenCount": 917,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 917
+          }
+        ],
+        "totalTokenCount": 957,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-9fd17ffe-e905-4393-ac2b-631a92da98db",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "582bbab3-51cc-48d4-a87f-bdcdea55ffe8",
+      "timestamp": 1794453256.0112326
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-71ded4be-70d0-4fba-8e89-2162f5567fb0",
+              "name": "escalate_to_human",
+              "response": {
+                "status": "resolved",
+                "ticket_id": "TCK-4242",
+                "resolution": "Duplicate charge reversed by agent Dana."
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-9fd17ffe-e905-4393-ac2b-631a92da98db",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "cbbac0b0-d796-482c-86d2-96dde8b706ce",
+      "timestamp": 1794453256.6172655
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "text": "I've escalated this to a human agent for you. The resolution is that the duplicate charge was reversed by agent Dana, and the ticket ID is TCK-4242."
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 38,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 38
+          }
+        ],
+        "promptTokenCount": 922,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 922
+          }
+        ],
+        "totalTokenCount": 960,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-9fd17ffe-e905-4393-ac2b-631a92da98db",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "4c685097-4f45-4e8a-9d6f-cfbba8377b15",
+      "timestamp": 1794453256.619495
+    }
+  ],
+  "lastUpdateTime": 1794453256.619495
+}

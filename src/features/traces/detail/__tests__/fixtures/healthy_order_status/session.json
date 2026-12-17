@@ -1,0 +1,441 @@
+{
+  "id": "healthy_order_status-1794453216",
+  "appName": "app",
+  "userId": "demo-user",
+  "state": {
+    "last_order_id": "ORD-1002"
+  },
+  "events": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "Hi, where is my order ORD-1001?"
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-617bac18-995e-4e23-b3b2-53b595cd6ccf",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "ece182fb-6ea1-4e6f-a148-064e779c92b8",
+      "timestamp": 1794453216.7381036
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-2675e228-6994-486f-aa22-a8f2e9567ca0",
+              "args": {
+                "agent_name": "orders_agent"
+              },
+              "name": "transfer_to_agent"
+            },
+            "thoughtSignature": "AY89a1-K9UHjJN8G71eg1iwa7x-PhiC1IJcw6h5vWP2hJcF5fSn4wFu1zRblJBO59Sagkmh5e61lxNpZNQhioSyHXsmVN7Vt2V9uW3KNr2F04aZwCQmVuTMIAGJhjkXsxZRCi9bUoOdiv8PjWg5wk3XA4u1t_sk3FbrcioUv6_GmW0FYhkFgNXQgjKaJQvAsQ68clebNeUVjYyOnb6-7f3snGIymyXqLSEjVQFJthIEwvL-Ho4ldWw3zfqhBafjmQLUwpaXd_LntkqXqP0Ir5iZcXsfGBjoQJ8AWrfmYS_rzZJNtBGE_JGJEAliOr7JgryLGz-NNS0CuPqOy33rutW5UNEJwj_oCL1340a40wAMTeIE_FOZ8KJi4uxnjP2FsYgG0LIqP0tiBGfr1upGUQFOb7bIfL2XU2-UBkxg="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 20,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 20
+          }
+        ],
+        "promptTokenCount": 376,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 376
+          }
+        ],
+        "thoughtsTokenCount": 54,
+        "totalTokenCount": 450,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-617bac18-995e-4e23-b3b2-53b595cd6ccf",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "longRunningToolIds": [],
+      "id": "952e4987-c502-4235-bc5e-5b0c8dd72202",
+      "timestamp": 1794453222.9909892
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-2675e228-6994-486f-aa22-a8f2e9567ca0",
+              "name": "transfer_to_agent",
+              "response": {
+                "result": null
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-617bac18-995e-4e23-b3b2-53b595cd6ccf",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "transferToAgent": "orders_agent",
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "id": "ee98d57f-77e4-47ad-a487-925b738c78d9",
+      "timestamp": 1794453225.04121
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-e5454cd6-02ee-40fc-875d-e41e790b573a",
+              "args": {
+                "order_id": "ORD-1001"
+              },
+              "name": "lookup_order"
+            },
+            "thoughtSignature": "AY89a18V8co-9GDRod0FgjvBwH1NhOUDkJyZrrEW5gfKHRE0rW5GiSRqk5stZgmY9vmSsaGNLe0Qr_RRdq9W-FfdTMOBYs7zqlGadHZJ23q3_R02G6-1ssqEP6uPHe3hPEYW0_B3kI8yXdceCbszt6m6tKY5qfbuKeUsCGt8Sjr6d0XIilvMFaD63yAB2eWyoG9u6R7QHEDZyStEo-7_MPX9Yf6PasKhv1_kvBA7xj9Jt6_uWseqMlvIaOh6ckfEnpqekIgFS3-5lZLTDceQkNWF9xlZbNitSMpdvECheQKSsCI_pDu1zhqKpICwBSQ1ainr_wghfQ_Mh00jdbymLprn452peBnEnl7iWO3A-2hAK6bzz1Yzvb3z0_ByiG-hpalj44-w18CHhlG4WytbY0iid3TmH9MKJmP0rWTyoRgRenCYJ_nY-J0cyCzH31WHtbStBtVoRnzZtSgocT9X8esoNZ3GkuCCB0VZ7BENKbHvYNq6_EDGdwlpA8bpxaCezoV84D4_eAOanCJBO7DZhwL7CmVILfGI9BBovqpfba9mhGHfcuPtnA=="
+          },
+          {
+            "functionCall": {
+              "id": "adk-cc0dbc2d-c036-44d4-8c5f-34dccc78093b",
+              "args": {
+                "order_id": "ORD-1001"
+              },
+              "name": "get_shipment"
+            }
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 44,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 44
+          }
+        ],
+        "promptTokenCount": 710,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 710
+          }
+        ],
+        "thoughtsTokenCount": 78,
+        "totalTokenCount": 832,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-617bac18-995e-4e23-b3b2-53b595cd6ccf",
+      "author": "orders_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/orders_agent@1"
+      },
+      "longRunningToolIds": [],
+      "id": "9f3544d0-e951-49b2-93a0-57db1723722a",
+      "timestamp": 1794453225.045418
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-e5454cd6-02ee-40fc-875d-e41e790b573a",
+              "name": "lookup_order",
+              "response": {
+                "order_id": "ORD-1001",
+                "item": "Noise-cancelling headphones",
+                "total": 249.0,
+                "status": "shipped"
+              }
+            }
+          },
+          {
+            "functionResponse": {
+              "id": "adk-cc0dbc2d-c036-44d4-8c5f-34dccc78093b",
+              "name": "get_shipment",
+              "response": {
+                "order_id": "ORD-1001",
+                "carrier": "UPS",
+                "tracking": "1Z7407278771",
+                "eta": "2026-11-15"
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-617bac18-995e-4e23-b3b2-53b595cd6ccf",
+      "author": "orders_agent",
+      "actions": {
+        "stateDelta": {
+          "last_order_id": "ORD-1001"
+        },
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/orders_agent@1"
+      },
+      "id": "5263cb8c-c932-4cc1-becb-45abfe55eb42",
+      "timestamp": 1794453227.708005
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "text": "Your order for Noise-cancelling headphones has been shipped and is scheduled to arrive by UPS on 2026-11-15. Your tracking number is 1Z7407278771.",
+            "thoughtSignature": "AY89a18-YYLMu61FtHhrBNCnTRmHCBTbhFPralat3OHgQtzdq3pPB72tsyR7PZtsYOGHe_F6kzrwotIb5eFLjHhNXzrKI6XreNXkrSUBFR2mnF24QRDnnhekBDjywOyPbk7HGvLcmuTqtBxecYqS7kl-X4Mu4XWVGdo-yUdcMkLU3wNGcWeH7nqcris7JStCPa0aoL9OdqDG4SrfOE8EyO4o6362J4JJFnrSU3y914ypGyosyUT66NVnLN4nCONOS66pA_vKoJQ018ymD_9KcKL8lzisBHZLWHO3fsMVDYv5KwgV06G3rZwpkPguiCKNmEfktqL4bDL2iZ4THvMxlYZNNhiwJXPMhCcOVs-az8kTss8lsYT1nyBxXj5_Q6bbVSLNjdSJWgRud1DyxGTG0GVd5HhsUMJMJhYw7F4vOhfgd3VNYhAdLZv3YHOGf-2hKxlxac8FTSdNI8M190OjGjfUOD1kpGYGtuP2-6fI7lRS0dDAFcv8e9qbz4vL1zGt86ENIu4b1xkEb9b_QD1ELZY6XY4gcSxinbm5eB5ofKTc4V5KSDRykqAc45pNWEkf7Gtr26sTL29Sngo89Dh8PN_qTg0Eu70ajGqgukbXY3vuJnRcPB-wMoB-DLS4oA9WNU4KIKyAclhN42bBub8bIUN9NYKFGCCgF0uPu4ztwBdwssHpX7xJ7ePS9fk="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 48,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 48
+          }
+        ],
+        "promptTokenCount": 875,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 875
+          }
+        ],
+        "thoughtsTokenCount": 142,
+        "totalTokenCount": 1065,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-617bac18-995e-4e23-b3b2-53b595cd6ccf",
+      "author": "orders_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/orders_agent@1"
+      },
+      "id": "4d93a58e-1840-4500-acf1-716cd8025da0",
+      "timestamp": 1794453228.0619204
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "Great, thanks. And what about ORD-1002?"
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-466a2cc9-c76e-421a-b057-1aa2be56819a",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "15e4dd6c-7ba5-48d0-adb1-49713bf08e8c",
+      "timestamp": 1794453229.8271875
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-b1c14fa7-930a-48b6-848c-93b8b0fd9c67",
+              "args": {
+                "order_id": "ORD-1002"
+              },
+              "name": "lookup_order"
+            },
+            "thoughtSignature": "AY89a19IrwRbN1z2GDWiuGda9nIp913FSA0Hlvd1nvPo18SFv9KZ1bY6xQyHZhvogO_QxElzBZFrQA025d-39WFGSIdFfSC1HbNj0q5uhLDzyZ6Idrp2t142TmuGqdr7-_E683bWc7RiGI8AAmxfQdfp2csPbNIP1FBk8uFIreefr4hPZ5cnTmdkVeOxYCoXnsLdMetC_G4yysUtCQH0aU5odbV3wa1-3mdrVtSjNsQxKggZNRrjmnXEHXp4S0yre6bm6JAIpi9S04FRukWYE7mxxuNJ12oEJ7R32_HnM5RCLYPb1mhFZukf66okAn29qyslgVNmK4pRp5nEw8YnKuxTRu_yEhQhsz0TOOAhmkNorglzHhMeY9XiSLkxNi_tO1e3RzYaEkHT6mbIgdEjMi4WwMLJoWJAL7OJrw4FyvddEswyEbrkjfMHaEWFvmiWo1SmvK1lIsNqAei1nzmdRVjzDUDtD8OYkMNba2GERZCR4kB8tLeCYvOS8_5nByZ9ZWANZHeEPYtZKBBoajQu6itGJVV4BjxfRdhoQdybFWoAScrmV-fuJiuHklf44O8s0DONOWB_zNI="
+          },
+          {
+            "functionCall": {
+              "id": "adk-bce99cf4-3b0c-4a94-8b2f-51ff0370ce2a",
+              "args": {
+                "order_id": "ORD-1002"
+              },
+              "name": "get_shipment"
+            }
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 46,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 46
+          }
+        ],
+        "promptTokenCount": 860,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 860
+          }
+        ],
+        "thoughtsTokenCount": 87,
+        "totalTokenCount": 993,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-466a2cc9-c76e-421a-b057-1aa2be56819a",
+      "author": "orders_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/orders_agent@1"
+      },
+      "longRunningToolIds": [],
+      "id": "49eb8479-82aa-4a40-9de8-6af7d356aafa",
+      "timestamp": 1794453229.832644
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-b1c14fa7-930a-48b6-848c-93b8b0fd9c67",
+              "name": "lookup_order",
+              "response": {
+                "order_id": "ORD-1002",
+                "item": "USB-C dock",
+                "total": 89.0,
+                "status": "processing"
+              }
+            }
+          },
+          {
+            "functionResponse": {
+              "id": "adk-bce99cf4-3b0c-4a94-8b2f-51ff0370ce2a",
+              "name": "get_shipment",
+              "response": {
+                "order_id": "ORD-1002",
+                "carrier": "UPS",
+                "tracking": "1Z3732250214",
+                "eta": "2026-11-15"
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-466a2cc9-c76e-421a-b057-1aa2be56819a",
+      "author": "orders_agent",
+      "actions": {
+        "stateDelta": {
+          "last_order_id": "ORD-1002"
+        },
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/orders_agent@1"
+      },
+      "id": "1246e84d-3372-4d06-a31d-08a19cb5f932",
+      "timestamp": 1794453231.9031992
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "text": "Your order for a USB-C dock is currently processing and is expected to arrive via UPS on 2026-11-15. Your tracking number is 1Z3732250214."
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 49,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 49
+          }
+        ],
+        "promptTokenCount": 1032,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1032
+          }
+        ],
+        "totalTokenCount": 1081,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-466a2cc9-c76e-421a-b057-1aa2be56819a",
+      "author": "orders_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/orders_agent@1"
+      },
+      "id": "876490b0-dc22-44a0-97d8-a93cb8a7de22",
+      "timestamp": 1794453232.2568038
+    }
+  ],
+  "lastUpdateTime": 1794453232.2568038
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-runs-summary.schema.json",
+  "title": "Eval Runs Summary Output (eval-runs-summary/v1)",
+  "description": "Output of `agents-cli eval runs summary --agent A [--agent B ...] --json` (`GET /api/v1/evals/summary`, route 11b in api-v1-routes.md). One `eval-runs-list/v1` document per agent, read in one process, so a fleet view (ACC Home) needs one command instead of one per agent. Each `agents` item validates against eval-runs-list.schema.json. An agent whose read failed is listed under `errors` instead; the command fails when every agent fails. An extension's evals hook that could not answer (a timeout, a bad exit, bad JSON, no time left) is listed once under `unread`, and the hub keeps no such summary (03-hooks.md 3.2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "agents", "errors"],
+  "properties": {
+    "schema": { "const": "eval-runs-summary/v1" },
+    "agents": {
+      "type": "array",
+      "items": {
+        "description": "An eval-runs-list/v1 document (eval-runs-list.schema.json).",
+        "type": "object",
+        "required": ["schema", "agent", "runs", "notes"],
+        "properties": {
+          "schema": { "const": "eval-runs-list/v1" },
+          "agent": { "type": ["string", "null"] },
+          "runs": { "type": "array" },
+          "notes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent", "message"],
+        "properties": {
+          "agent": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "unread": {
+      "description": "The extension evals hooks this read could not read, each once however many agents it was asked about; its note is in the `notes` of the agents it was asked about. Absent when every hook answered. Same shape as `unread` in agents-list/v1, but `label` is the extension's name, not its display name.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "reason"],
+        "properties": {
+          "source": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "fleet": { "type": ["string", "null"] },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

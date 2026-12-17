@@ -1,0 +1,160 @@
+{
+  "id": "policy_agent_tool-1794453233",
+  "appName": "app",
+  "userId": "demo-user",
+  "state": {
+    "refund.window_days": 30
+  },
+  "events": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "What is your refund policy for electronics?"
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-7c7e2cb4-969d-434c-92d3-3c3a4ea74fa1",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "233094e4-9038-4a3c-9645-b5830b5c511c",
+      "timestamp": 1794453233.99069
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-f860398f-2f54-4edf-9ab0-e2b15e570368",
+              "args": {
+                "request": "refund policy for electronics"
+              },
+              "name": "policy_lookup"
+            },
+            "thoughtSignature": "AY89a198eij7KQMugv8t7oYol-i543m8XgdGl_YjNQEUrUsXb8lH1dZMmEpSG452A9bRqhoA0ODfoucKUCoZYT6N0_ygWWKifMv8X_V_gDi7CWfmHwslSDmbWA2gmcbSxQCqjHIO3S1Q8aYfbd96uNtaZeWFq-KtIAnvNYerHMX_8NhTZiJ9il8mWfstOJQ4fo82C_BwLIT1RH6addNMbvmFQpLNFtHiRcE0vz0anrLPliOfcr1918gy3xG6ljz5ljxIlI_R7JxRFxFv7XCzWu1OwjG-aK4StSTbhgXCq88cKmPiOCcy20l6fiu6VV7o96rqfEGRXo2xzZNVjDAh0g4as1kFhv6XPK-ZsTxw3ECyWY0FC_kQ94c3S0PjghjxkgiB_WSKbSeQtUxNWsSzyYrBQcrn4TSOyq9kMfr3zjnSfTvnqm6PLdd6B1g5voI62sV38sGH-oRHlWQiOnJYRTgY5oOTUdfpGHEYtz13UitiJWbU9txctTuK5pvyJTIp4YZKt90v7bxT8sVXe8kZKc5UJPfblffNsH7l"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 17,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 17
+          }
+        ],
+        "promptTokenCount": 371,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 371
+          }
+        ],
+        "thoughtsTokenCount": 70,
+        "totalTokenCount": 458,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-7c7e2cb4-969d-434c-92d3-3c3a4ea74fa1",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "longRunningToolIds": [],
+      "id": "6e583e07-1aff-4706-af8e-e82c77add852",
+      "timestamp": 1794453233.992195
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-f860398f-2f54-4edf-9ab0-e2b15e570368",
+              "name": "policy_lookup",
+              "response": {
+                "result": "The refund window for electronics is 30 days, and there is a 15% restocking fee."
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-7c7e2cb4-969d-434c-92d3-3c3a4ea74fa1",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {
+          "refund.window_days": 30
+        },
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "id": "5438e2d1-e120-4ac5-a102-8caa5bb3b299",
+      "timestamp": 1794453237.7359903
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "text": "The refund window for electronics is 30 days, and there is a 15% restocking fee."
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 22,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 22
+          }
+        ],
+        "promptTokenCount": 475,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 475
+          }
+        ],
+        "totalTokenCount": 497,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-7c7e2cb4-969d-434c-92d3-3c3a4ea74fa1",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "id": "2353b2ab-912f-4f55-ad56-9b1403d664ef",
+      "timestamp": 1794453237.7372048
+    }
+  ],
+  "lastUpdateTime": 1794453237.7372048
+}

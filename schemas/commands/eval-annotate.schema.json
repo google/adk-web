@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-annotate.schema.json",
+  "title": "Eval Annotate Output (eval-annotate/v1)",
+  "description": "Output of `agents-cli eval annotate RUN --case ID ... --json`. Appends one Dreamstore-compatible human `Label` row (`producer.type: \"HUMAN\"`) to `<repo>/artifacts/labels/human/<reviewer>.jsonl` without mutating `runs/<run_id>/scores.jsonl` or `run.json`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "labels_file",
+    "label"
+  ],
+  "properties": {
+    "schema": { "const": "eval-annotate/v1" },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Run ID whose trial trajectory was annotated."
+    },
+    "labels_file": {
+      "type": "string",
+      "pattern": "^artifacts/labels/human/[^/]+\\.jsonl$",
+      "description": "Repo-relative POSIX path of the append-only human labels JSONL file."
+    },
+    "synced_uri": {
+      "type": "string",
+      "pattern": "^gs://.+",
+      "description": "Home-catalog GCS URI when the human labels JSONL file was mirrored synchronously."
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "annotation_id",
+        "trajectory_id",
+        "key",
+        "producer",
+        "data",
+        "references",
+        "create_time"
+      ],
+      "properties": {
+        "annotation_id": {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+          "description": "26-character Crockford Base32 ULID uniquely identifying this human label row."
+        },
+        "trajectory_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target trajectory identifier (`eval:<run_id>:<case_id>:<trial_index>`)."
+        },
+        "trajectory_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Content hash of the target trajectory from `trajectories/index.jsonl`."
+        },
+        "step_number": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "First 1-based ATIF step number covered by this label."
+        },
+        "step_number_end": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Inclusive last 1-based ATIF step number covered by this label."
+        },
+        "action_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ATIF tool call or action identifier targeted by this label."
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^(metric|label|expected)/[a-zA-Z0-9][a-zA-Z0-9._/-]{0,127}$",
+          "description": "Label key (`metric/<name>`, `label/<name>`, or `expected/<field>`)."
+        },
+        "producer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "identifier"],
+          "properties": {
+            "type": { "const": "HUMAN" },
+            "identifier": {
+              "type": "string",
+              "pattern": "^user:.+$"
+            }
+          }
+        },
+        "score": { "type": "number" },
+        "verdict": {
+          "type": "string",
+          "enum": ["POSITIVE", "NEGATIVE", "INFORMATIONAL", "NEEDS_REVIEW"]
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["role", "judge_visible"],
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": ["ANNOTATOR", "ADJUDICATOR"]
+            },
+            "judge_visible": { "type": "boolean" },
+            "child_trajectory_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "references": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["run_id", "case_id"],
+          "properties": {
+            "run_id": { "type": "string", "minLength": 1 },
+            "case_id": { "type": "string", "minLength": 1 },
+            "supersedes": { "type": "string", "minLength": 1 }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "create_time": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

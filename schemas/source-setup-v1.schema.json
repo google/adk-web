@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/source-setup-v1.schema.json",
+  "title": "ACC Data Source Guided Setup Result (source-setup/v1)",
+  "description": "Output of `agents-cli sources setup <source> --json` and result payload of `POST /api/v1/sources/{source}/setup`. Reports free, reversible API-enablement steps applied, any unsatisfied requirements left for manual action, and the refreshed source status entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "source", "project", "status", "applied", "remaining", "entry"],
+  "properties": {
+    "schema": { "const": "source-setup/v1" },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "project": { "type": ["string", "null"] },
+    "status": { "$ref": "#/$defs/status" },
+    "applied": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Service APIs enabled during this setup run."
+    },
+    "remaining": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/requirement" },
+      "description": "Requirements still unsatisfied after re-checking readiness."
+    },
+    "entry": { "$ref": "#/$defs/sourceStatusEntry" }
+  },
+  "$defs": {
+    "sourceKind": {
+      "type": "string",
+      "enum": ["builtin", "extension", "external"]
+    },
+    "metricKind": {
+      "type": "string",
+      "enum": ["count", "ratio", "percentile", "flow", "stock"]
+    },
+    "metricUnit": {
+      "type": "string",
+      "enum": ["count", "ratio", "ms", "seconds", "tokens", "usd", "agents", "bytes", "custom"]
+    },
+    "measureDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "unit", "kind"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "unit": { "$ref": "#/$defs/metricUnit" },
+        "unit_label": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "kind": { "$ref": "#/$defs/metricKind" },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          }
+        },
+        "caveats": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ready", "needs_setup", "no_access", "unavailable", "off"]
+    },
+    "requirementKind": {
+      "type": "string",
+      "enum": ["api", "iam_role", "tier", "billing", "allowlist", "config"]
+    },
+    "who": {
+      "type": "string",
+      "enum": ["self", "project_admin", "org_admin", "billing_admin"]
+    },
+    "how": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "console_url": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 2000 },
+        "docs_url": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 2000 }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "label", "satisfied", "who", "how"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/requirementKind" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "satisfied": { "type": "boolean" },
+        "who": { "$ref": "#/$defs/who" },
+        "self_serve": { "type": "boolean" },
+        "cost_note": { "type": "string", "maxLength": 500 },
+        "how": { "$ref": "#/$defs/how" }
+      }
+    },
+    "sourceStatusEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "category", "status", "feeds", "requirements"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "$ref": "#/$defs/sourceKind" },
+        "category": {
+          "type": "string",
+          "enum": ["reliability", "quality", "cost", "security", "governance", "deploy", "state"]
+        },
+        "status": { "$ref": "#/$defs/status" },
+        "feeds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dynamic_catalog": { "type": "boolean" },
+        "measures": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/measureDef" }
+        },
+        "requirements": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/requirement" }
+        },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    }
+  }
+}

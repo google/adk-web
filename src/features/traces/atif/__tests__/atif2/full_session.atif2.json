@@ -1,0 +1,380 @@
+{
+  "schema_version": "ATIF-v2.0",
+  "schema_kind": "trajectory",
+  "session_id": "sess-full_session",
+  "trajectory_id": "sess-full_session",
+  "trajectory_depth": 0,
+  "ancestor_trajectory_ids": [],
+  "agent": {
+    "name": "coordinator",
+    "version": "unknown",
+    "model": {
+      "name": "fake"
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "source": "user",
+      "start_time": "2026-11-12T13:44:23.253012Z",
+      "end_time": "2026-11-12T13:44:23.253012Z",
+      "content": [
+        {
+          "type": "text",
+          "text": "Weather in Paris?"
+        }
+      ],
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-7caed41d-e255-4db4-b01f-a1803282fbbe"
+        }
+      }
+    },
+    {
+      "step_id": 2,
+      "source": "agent",
+      "start_time": "2026-11-12T13:44:23.303736Z",
+      "end_time": "2026-11-12T13:44:23.312584Z",
+      "model": {
+        "name": "fake"
+      },
+      "content": [
+        {
+          "type": "action",
+          "action_id": "479e6d7d4c9a41b7"
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "479e6d7d4c9a41b7",
+          "type": "tool",
+          "name": "get_weather",
+          "arguments": {
+            "city": "Paris"
+          },
+          "start_time": "2026-11-12T13:44:23.310784Z",
+          "end_time": "2026-11-12T13:44:23.312584Z",
+          "output": [
+            {
+              "type": "text",
+              "text": "{\"city\": \"Paris\", \"forecast\": \"sunny\", \"temp_c\": 21}"
+            }
+          ],
+          "extensions": {
+            "com.google.adk": {
+              "duration_ms": 1
+            }
+          }
+        }
+      ],
+      "stop_reason": "tools",
+      "metrics": {
+        "input_tokens": 100,
+        "output_tokens": 8,
+        "cache_read_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-7caed41d-e255-4db4-b01f-a1803282fbbe",
+          "span": {
+            "agent": "coordinator"
+          },
+          "duration_ms": 2,
+          "request": {
+            "system_ref": "s92c0c49bbe92f961",
+            "tools_ref": "t046e6fb268675784"
+          },
+          "node": "coordinator",
+          "node_path": "coordinator@1",
+          "node_run": 1
+        }
+      }
+    },
+    {
+      "step_id": 3,
+      "source": "agent",
+      "start_time": "2026-11-12T13:44:23.315709Z",
+      "end_time": "2026-11-12T13:44:23.316746Z",
+      "model": {
+        "name": "fake"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "It is sunny in Paris, 21C."
+        }
+      ],
+      "stop_reason": "completed",
+      "metrics": {
+        "input_tokens": 130,
+        "output_tokens": 12,
+        "cache_read_tokens": 64,
+        "reasoning_tokens": 0
+      },
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-7caed41d-e255-4db4-b01f-a1803282fbbe",
+          "span": {
+            "agent": "coordinator"
+          },
+          "duration_ms": 1,
+          "request": {
+            "system_ref": "s92c0c49bbe92f961",
+            "tools_ref": "t046e6fb268675784"
+          },
+          "node": "coordinator",
+          "node_path": "coordinator@1",
+          "node_run": 1
+        }
+      }
+    },
+    {
+      "step_id": 4,
+      "source": "user",
+      "start_time": "2026-11-12T13:44:23.319253Z",
+      "end_time": "2026-11-12T13:44:23.319253Z",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now try the flaky tool."
+        }
+      ],
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-8abb197d-55e3-4f08-bf3b-67c3bdbfabfe"
+        }
+      }
+    },
+    {
+      "step_id": 5,
+      "source": "agent",
+      "start_time": "2026-11-12T13:44:23.322436Z",
+      "end_time": "2026-11-12T13:44:23.328040Z",
+      "model": {
+        "name": "fake"
+      },
+      "content": [
+        {
+          "type": "action",
+          "action_id": "14374be3fa424c69"
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "14374be3fa424c69",
+          "type": "tool",
+          "name": "flaky",
+          "arguments": {
+            "reason": "demo"
+          },
+          "errored": true,
+          "start_time": "2026-11-12T13:44:23.326198Z",
+          "end_time": "2026-11-12T13:44:23.328040Z",
+          "output": [
+            {
+              "type": "text",
+              "text": "backend unavailable: demo"
+            }
+          ],
+          "extensions": {
+            "com.google.adk": {
+              "error": "backend unavailable: demo",
+              "duration_ms": 1
+            }
+          }
+        }
+      ],
+      "stop_reason": "tools",
+      "metrics": {
+        "input_tokens": 150,
+        "output_tokens": 6,
+        "cache_read_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-8abb197d-55e3-4f08-bf3b-67c3bdbfabfe",
+          "span": {
+            "agent": "coordinator"
+          },
+          "duration_ms": 1,
+          "request": {
+            "system_ref": "s92c0c49bbe92f961",
+            "tools_ref": "t046e6fb268675784"
+          },
+          "node": "coordinator",
+          "node_path": "coordinator@1",
+          "node_run": 1
+        }
+      }
+    },
+    {
+      "step_id": 6,
+      "source": "user",
+      "start_time": "2026-11-12T13:44:23.343772Z",
+      "end_time": "2026-11-12T13:44:23.343772Z",
+      "content": [
+        {
+          "type": "text",
+          "text": "I need a refund."
+        }
+      ],
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-53c291de-c8aa-4d22-8892-d58c5a70786c"
+        }
+      }
+    },
+    {
+      "step_id": 7,
+      "source": "agent",
+      "start_time": "2026-11-12T13:44:23.347962Z",
+      "end_time": "2026-11-12T13:44:23.353780Z",
+      "model": {
+        "name": "fake"
+      },
+      "content": [
+        {
+          "type": "action",
+          "action_id": "b31cfff5c99c4563"
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "b31cfff5c99c4563",
+          "type": "tool",
+          "name": "transfer_to_agent",
+          "arguments": {
+            "agent_name": "billing"
+          },
+          "start_time": "2026-11-12T13:44:23.351887Z",
+          "end_time": "2026-11-12T13:44:23.353780Z",
+          "output": [],
+          "extensions": {
+            "com.google.adk": {
+              "duration_ms": 1
+            }
+          }
+        }
+      ],
+      "stop_reason": "tools",
+      "metrics": {
+        "input_tokens": 190,
+        "output_tokens": 5,
+        "cache_read_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-53c291de-c8aa-4d22-8892-d58c5a70786c",
+          "span": {
+            "agent": "coordinator"
+          },
+          "duration_ms": 1,
+          "request": {
+            "system_ref": "s92c0c49bbe92f961",
+            "tools_ref": "t046e6fb268675784"
+          },
+          "transfer": {
+            "from": "coordinator",
+            "to": "billing"
+          },
+          "node": "coordinator",
+          "node_path": "coordinator@1",
+          "node_run": 1
+        }
+      }
+    },
+    {
+      "step_id": 8,
+      "source": "agent",
+      "start_time": "2026-11-12T13:44:23.356899Z",
+      "end_time": "2026-11-12T13:44:23.358273Z",
+      "model": {
+        "name": "fake"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Refund issued."
+        }
+      ],
+      "stop_reason": "completed",
+      "metrics": {
+        "input_tokens": 30,
+        "output_tokens": 4,
+        "cache_read_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-53c291de-c8aa-4d22-8892-d58c5a70786c",
+          "span": {
+            "agent": "billing"
+          },
+          "duration_ms": 1,
+          "request": {
+            "system_ref": "sab5bc392d7365b5a",
+            "tools_ref": "td4834bb891d5aa4c"
+          },
+          "node": "billing",
+          "node_path": "coordinator@1/billing@1",
+          "node_run": 1
+        }
+      }
+    }
+  ],
+  "step_count": 8,
+  "start_time": "2026-11-12T13:44:23.253012Z",
+  "end_time": "2026-11-12T13:44:23.358273Z",
+  "final_metrics": {
+    "total_input_tokens": 600,
+    "total_output_tokens": 35,
+    "total_cache_read_tokens": 64,
+    "total_reasoning_tokens": 0,
+    "total_steps": 8,
+    "total_llm_calls": 5,
+    "total_duration_ms": 105.261,
+    "extensions": {
+      "com.google.adk": {
+        "cost_note": "No cost: agent_events rows carry none and no price was given for fake"
+      }
+    }
+  },
+  "extensions": {
+    "com.harborframework.v1": {
+      "schema_version": "ATIF-v1.8"
+    },
+    "com.google.adk": {
+      "request_shared": {
+        "system": {
+          "s92c0c49bbe92f961": "You are an agent. Your internal name is \"coordinator\".\n\n\nYou have a list of other agents to transfer to:\n\n\nAgent name: billing\nAgent description: Handles refunds.\n\n\nIf you are the best to answer the question according to your description,\nyou can answer it.\n\nIf another agent is better for answering the question according to its\ndescription, call `transfer_to_agent` function to transfer the question to that\nagent. When transferring, do not generate any text other than the function\ncall.\n\n**NOTE**: the only available agents for `transfer_to_agent` function are\n`billing`.\n",
+          "sab5bc392d7365b5a": "You are an agent. Your internal name is \"billing\". The description about you is \"Handles refunds.\".\n\n\nYou have a list of other agents to transfer to:\n\n\nAgent name: coordinator\nAgent description: \n\n\nIf you are the best to answer the question according to your description,\nyou can answer it.\n\nIf another agent is better for answering the question according to its\ndescription, call `transfer_to_agent` function to transfer the question to that\nagent. When transferring, do not generate any text other than the function\ncall.\n\n**NOTE**: the only available agents for `transfer_to_agent` function are\n`coordinator`.\n\nIf neither you nor the other agents are best for the question, transfer to your parent agent coordinator.\n"
+        },
+        "tools": {
+          "t046e6fb268675784": [
+            {
+              "name": "transfer_to_agent",
+              "description": "Transfer the query to another agent.\n\nUse this tool to hand off control to another agent that is more suitable to\nanswer the user's query according to the agent's description.\n\nArgs:\n  agent_name: th\u2026"
+            },
+            {
+              "name": "get_weather",
+              "description": "Return the weather for a city."
+            },
+            {
+              "name": "flaky",
+              "description": "Always fails."
+            }
+          ],
+          "td4834bb891d5aa4c": [
+            {
+              "name": "transfer_to_agent",
+              "description": "Transfer the query to another agent.\n\nUse this tool to hand off control to another agent that is more suitable to\nanswer the user's query according to the agent's description.\n\nArgs:\n  agent_name: th\u2026"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

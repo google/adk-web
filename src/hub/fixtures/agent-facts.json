@@ -1,0 +1,167 @@
+{
+  "$comment": "Agent facts per sample agent, shaped like `agents-cli info --json`, read by the ACC client as its demo fallback. voice_concierge has a kind no archetype module claims (live).",
+  "apps": [
+    {
+      "app": "llm_assistant",
+      "framework": "adk-python",
+      "model": "gemini-3.8-flash",
+      "nodes": [
+        { "name": "llm_assistant", "kind": "llm-agent" }
+      ],
+      "targets": [ "cloud_run" ],
+      "files": [ "agents-cli-manifest.yaml", "channels.yaml" ],
+      "telemetry": [ "cloud_trace", "bigquery" ],
+      "labels": { "env": "prod" },
+      "blocks": {}
+    },
+    {
+      "app": "pr_reviewer",
+      "framework": "claude-code",
+      "model": "claude-sonnet-4-6",
+      "nodes": [
+        { "name": "pr_reviewer", "kind": "harness" }
+      ],
+      "targets": [ "substrate" ],
+      "files": [ "agents-cli-manifest.yaml", "AGENTS.md", ".mcp.json", "policy.yaml" ],
+      "telemetry": [ "otlp" ],
+      "labels": { "env": "prod" },
+      "blocks": {
+        "harness": {
+          "drivers": [ "claude-code", "antigravity" ],
+          "capabilities": [ "workspace", "bash", "compaction", "skills", "approvals", "policy", "mcp" ]
+        }
+      }
+    },
+    {
+      "app": "incident_hybrid",
+      "framework": "adk-hybrid",
+      "model": "gemini-3.8-flash",
+      "nodes": [
+        { "name": "incident_hybrid", "kind": "workflow" },
+        { "name": "coding_assistant", "kind": "harness" },
+        { "name": "triage_analyst", "kind": "llm-agent" }
+      ],
+      "targets": [ "cloud_run" ],
+      "files": [ "agents-cli-manifest.yaml", "policy.yaml" ],
+      "telemetry": [ "cloud_trace", "bigquery" ],
+      "labels": { "env": "prod" },
+      "blocks": {
+        "harness": {
+          "drivers": [ "claude-code" ],
+          "capabilities": [ "workspace", "bash", "compaction", "approvals", "policy" ]
+        }
+      }
+    },
+    {
+      "app": "billing_assistant",
+      "framework": "adk-python",
+      "model": "gemini-3.8-flash",
+      "nodes": [
+        { "name": "billing_assistant", "kind": "llm-agent" }
+      ],
+      "targets": [ "cloud_run" ],
+      "files": [ "agents-cli-manifest.yaml", "channels.yaml" ],
+      "telemetry": [ "cloud_trace", "bigquery" ],
+      "labels": { "env": "prod", "tier": "pci", "oncall": "tier1" },
+      "blocks": {}
+    },
+    {
+      "app": "support_agent",
+      "framework": "adk-python",
+      "model": "gemini-3.8-flash",
+      "nodes": [
+        { "name": "support_agent", "kind": "llm-agent" }
+      ],
+      "targets": [ "cloud_run" ],
+      "files": [ "agents-cli-manifest.yaml", "channels.yaml" ],
+      "telemetry": [ "cloud_trace", "bigquery" ],
+      "labels": { "env": "prod", "tier": "pci", "oncall": "tier1" },
+      "blocks": {}
+    },
+    {
+      "app": "docs_qa_bot",
+      "framework": "adk-python",
+      "model": "gemini-3.8-flash",
+      "nodes": [
+        { "name": "docs_qa_bot", "kind": "llm-agent" }
+      ],
+      "targets": [ "agent_runtime" ],
+      "files": [ "agents-cli-manifest.yaml", "channels.yaml" ],
+      "telemetry": [ "cloud_trace", "bigquery" ],
+      "labels": { "env": "prod" },
+      "blocks": {}
+    },
+    {
+      "app": "inventory_agent",
+      "framework": "adk-python",
+      "model": "gemini-3.8-flash",
+      "nodes": [
+        { "name": "inventory_agent", "kind": "llm-agent" }
+      ],
+      "targets": [ "agent_runtime" ],
+      "files": [ "agents-cli-manifest.yaml" ],
+      "telemetry": [ "cloud_trace", "bigquery" ],
+      "labels": { "env": "prod", "oncall": "tier1" },
+      "blocks": {}
+    },
+    {
+      "app": "gear_advisor",
+      "framework": "adk-python",
+      "model": "gemini-3.5-flash-lite",
+      "nodes": [
+        { "name": "gear_advisor", "kind": "llm-agent" }
+      ],
+      "targets": [ "local" ],
+      "files": [ "agents-cli-manifest.yaml" ],
+      "telemetry": [],
+      "labels": { "env": "local" },
+      "blocks": {}
+    },
+    {
+      "app": "order_workflow",
+      "framework": "adk-workflow",
+      "model": "gemini-3.8-flash",
+      "nodes": [
+        { "name": "order_workflow", "kind": "workflow" }
+      ],
+      "targets": [ "cloud_run" ],
+      "files": [ "agents-cli-manifest.yaml" ],
+      "telemetry": [ "cloud_trace", "bigquery" ],
+      "labels": { "env": "prod" },
+      "blocks": {}
+    },
+    {
+      "app": "incident_responder",
+      "framework": "adk-hybrid",
+      "model": "gemini-3.8-flash",
+      "nodes": [
+        { "name": "incident_responder", "kind": "workflow" },
+        { "name": "coding_assistant", "kind": "harness" },
+        { "name": "triage_analyst", "kind": "llm-agent" }
+      ],
+      "targets": [ "cloud_run" ],
+      "files": [ "agents-cli-manifest.yaml", "policy.yaml" ],
+      "telemetry": [ "cloud_trace", "bigquery" ],
+      "labels": { "env": "prod" },
+      "blocks": {
+        "harness": {
+          "drivers": [ "claude-code" ],
+          "capabilities": [ "workspace", "bash", "compaction", "approvals", "policy" ]
+        }
+      }
+    },
+    {
+      "app": "voice_concierge",
+      "framework": "adk-python",
+      "model": "gemini-3.8-flash-live",
+      "nodes": [
+        { "name": "voice_concierge", "kind": "live" }
+      ],
+      "targets": [ "local" ],
+      "files": [ "agents-cli-manifest.yaml" ],
+      "telemetry": [],
+      "labels": { "env": "local" },
+      "blocks": {}
+    }
+  ]
+}

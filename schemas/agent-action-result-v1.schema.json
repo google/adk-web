@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/agent-action-result-v1.schema.json",
+  "title": "Agent Action Result (agent-action-result)",
+  "description": "Output of `agents-cli hub actions run ACTION --agent A --json`, served by `POST /api/v1/agents/{agent}/actions/{action}` (route 18; on the team instance only for an opted-in extension, on the person's own agent). HTTP 200 carries `outcome: ok`. Any other outcome is sent as `{error: {code, message}, result}` with the status: refused 403, not_found 404, conflict 409, needs_update 409, unknown_action 400, bad_params 400, failed 502, timeout 504.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "agent",
+    "extension",
+    "action",
+    "outcome",
+    "message"
+  ],
+  "properties": {
+    "schema": {
+      "const": "agent-action-result/v1"
+    },
+    "agent": {
+      "type": "string"
+    },
+    "extension": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The extension that ran it; null for an unknown action."
+    },
+    "action": {
+      "type": "string"
+    },
+    "outcome": {
+      "description": "`needs_update`: the agent must move to a newer build first, which the person confirms with another action (such as Move to latest).",
+      "enum": [
+        "ok",
+        "refused",
+        "not_found",
+        "conflict",
+        "needs_update",
+        "unknown_action",
+        "bad_params",
+        "failed",
+        "timeout"
+      ]
+    },
+    "message": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string",
+      "description": "The state the action left the agent in."
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "A link for the UI to open. It may be single use: never log it or cache it."
+    },
+    "one_time": {
+      "type": "boolean",
+      "description": "True when `url` works once."
+    },
+    "same_tab": {
+      "type": "boolean",
+      "description": "Set when the action (or its hook outcome) requested `same_tab: true` on a `url` result: `true` only when `url` has origin `https://accounts.google.com`; `false` otherwise, so ACC opens `url` in a new tab instead."
+    },
+    "notice": {
+      "type": "string",
+      "description": "Something the person should know with an `ok` outcome, shown next to the action's buttons; such as an Open of an agent on an older build saying what an update keeps."
+    },
+    "callback": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional internal callback state emitted with an `https://accounts.google.com` OAuth `url` for the team instance to seal into the flow cookie and pass to `actions finish`; stripped by the hub before returning the HTTP response.",
+      "properties": {
+        "agent": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+          "description": "Target agent for the callback (when different from the row agent, such as New agent)."
+        },
+        "params": {
+          "type": "object",
+          "maxProperties": 8,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "not": {
+              "enum": [
+                "state",
+                "code",
+                "agent"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        }
+      }
+    }
+  }
+}

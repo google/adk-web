@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-run-labels.schema.json",
+  "title": "Eval Run Labels Output (eval-run-labels/v1)",
+  "description": "Output of `agents-cli eval runs tag RUN_ID --json` and `POST /api/v1/agents/{agent}/evals/runs/{run_id}/tags`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "labels"],
+  "properties": {
+    "schema": { "const": "eval-run-labels/v1" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "labels": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

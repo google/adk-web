@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/deployments-list.schema.json",
+  "title": "Deployments List Output (deployments-list/v1)",
+  "description": "Output of `agents-cli deployments list --project <id> [--agent <name>] --json`. Lists live Agent Runtime and Cloud Run deployments in a GCP project as the signed-in person, matched to catalog records and local deployment_metadata.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "project", "deployments", "notes"],
+  "properties": {
+    "schema": { "const": "deployments-list/v1" },
+    "project": { "type": "string", "minLength": 1 },
+    "region": { "type": ["string", "null"] },
+    "agent_filter": { "type": ["string", "null"] },
+    "deployments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/deployment" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target",
+        "project",
+        "region",
+        "resource",
+        "state",
+        "you_can"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "agent": { "type": ["string", "null"] },
+        "env": { "type": ["string", "null"] },
+        "target": {
+          "type": "string",
+          "anyOf": [
+            { "enum": ["agent_runtime", "cloud_run", "gke", "other"] },
+            { "pattern": "^[a-z][a-z0-9_-]{0,62}$", "description": "The target of an extension's record." }
+          ]
+        },
+        "project": { "type": "string", "minLength": 1 },
+        "region": { "type": "string", "minLength": 1 },
+        "resource": { "type": "string", "minLength": 1 },
+        "display_name": { "type": ["string", "null"] },
+        "service_url": { "type": ["string", "null"] },
+        "console_url": { "type": ["string", "null"] },
+        "create_time": { "type": ["string", "null"], "format": "date-time" },
+        "update_time": { "type": ["string", "null"], "format": "date-time" },
+        "state": {
+          "type": "string",
+          "enum": [
+            "serving",
+            "updating",
+            "failed",
+            "missing",
+            "no access",
+            "unlisted",
+            "unknown"
+          ]
+        },
+        "live_state": {
+          "type": ["string", "null"],
+          "enum": ["serving", "updating", "failed", "missing", "no access", "unknown", null]
+        },
+        "you_can": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["view", "chat", "build", "eval", "deploy", "clone"]
+          }
+        },
+        "missing_role_hint": { "type": "string" },
+        "match_source": {
+          "type": ["string", "null"],
+          "enum": ["catalog", "deployment_metadata", "label_or_name", null]
+        },
+        "local_path": { "type": ["string", "null"] },
+        "ref": { "type": ["string", "null"] },
+        "framework": { "type": ["string", "null"] },
+        "identity": {
+          "type": ["string", "null"],
+          "description": "Runtime service account email or identity mode (for example AGENT_IDENTITY)."
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "onboarding_hint": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

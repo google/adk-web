@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/cli-activity-v1.schema.json",
+  "title": "ACC CLI Activity Record (cli-activity/v1)",
+  "description": "One record of the local activity feed: the CLI appends a `start` and an `end` per command to `activity.jsonl` (0600, one line each, under 4 KB); the file only grows and the hub reads only its last 500 lines, tails it and streams the records on `GET /api/v1/stream` (L2) as `event: activity`, `id:` being the byte offset where the line ends. A start whose pid is dead with no end gets no record: the hub sends `event: ended` with `{\"invocation_id\"}` instead. The two records of one command share `invocation_id`. Spec: docs/proposals/local-dev-experience.md.",
+  "type": "object",
+  "required": ["type", "invocation_id", "ts"],
+  "properties": {
+    "type": { "type": "string", "enum": ["start", "end"] },
+    "invocation_id": { "type": "string", "minLength": 1, "description": "Joins a command's start and end. Minted at start for every command (`uuid4().hex`), whether or not telemetry is on." },
+    "ts": { "type": "string", "format": "date-time", "description": "UTC time of the event." }
+  },
+  "oneOf": [
+    {
+      "required": ["command", "command_path", "repo", "cwd", "agent", "extension", "caller", "pid", "agents_cli_version"],
+      "properties": {
+        "type": { "const": "start" },
+        "invocation_id": true,
+        "ts": true,
+        "command": { "type": "string", "maxLength": 1024, "description": "The command path and flag names, without `agents-cli`. A flag keeps its value only when the flag is on the allowlist, whose values are an enum or a resource name (deployment target, agent, region, GCP project, extension, eval set name); positionals are dropped." },
+        "command_path": { "type": ["string", "null"], "minLength": 1, "description": "Dotted subcommand path as telemetry reads it, such as `eval.run`; null when no subcommand resolves. The UI maps it to a landing page." },
+        "repo": { "type": ["string", "null"], "description": "Absolute path of the local repo: the agent folder (the folder with `agents-cli-manifest.yaml`, or the ADK agent folder), not the git root; null outside one." },
+        "cwd": { "type": ["string", "null"], "description": "The command's working folder relative to `repo` (`.` at the root); null when `repo` is null." },
+        "agent": { "type": ["string", "null"], "description": "`project_name` of the agent the repo resolves to; null when none does." },
+        "extension": { "type": ["string", "null"], "description": "The extension that served the command; null for a built-in." },
+        "caller": { "type": "string", "minLength": 1, "description": "`coding_agent_name()`: an agent slug such as `claude-code`, `unknown-agent`, or `person`; `acc` for a command the hub launched (`AGENTS_CLI_CALLER=acc`). A hint: markers leak to child processes." },
+        "pid": { "type": "integer", "minimum": 1, "description": "The CLI's pid, so the hub can tell a killed run from a running one." },
+        "agents_cli_version": { "type": "string", "minLength": 1 },
+        "job_id": { "type": "string", "minLength": 1, "maxLength": 128, "description": "Hub job id from `AGENTS_CLI_JOB_ID` when the hub's `JobManager` launched the command; omitted otherwise." }
+      },
+      "additionalProperties": false
+    },
+    {
+      "required": ["exit_code", "error_class", "duration_ms"],
+      "properties": {
+        "type": { "const": "end" },
+        "invocation_id": true,
+        "ts": true,
+        "exit_code": { "type": "integer" },
+        "error_class": { "type": ["string", "null"], "description": "`error_class_of()` text, such as `ClickException/CalledProcessError`; null on success." },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "affects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["fleet", "lifecycle", "evals", "signals", "fleet_metrics", "session", "traces", "info"]
+          },
+          "description": "Stable cache domains invalidated by the hub when this command ended (attached by the hub on the SSE stream; absent on disk and when nothing was invalidated)."
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

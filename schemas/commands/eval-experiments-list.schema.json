@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-experiments-list.schema.json",
+  "title": "Eval Experiments List Output (eval-experiments-list/v1)",
+  "description": "Output of `agents-cli eval experiment list --json`. Lists saved experiments merged from `<repo>/artifacts/experiments/*.json`, home-catalog `gs://<home>-agents-cli/evals/<agent>/experiments/*.json` (newer `updated_at` wins, ties keep local), and remote GCS `<eval_source_prefix>/experiments/*.json` (local and home-catalog copies win on duplicate `experiment_id`), sorted newest `updated_at` first.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "agent", "experiments", "notes"],
+  "properties": {
+    "schema": { "const": "eval-experiments-list/v1" },
+    "agent": {
+      "type": ["string", "null"],
+      "description": "Agent name when resolved from a local repository or `--agent`."
+    },
+    "experiments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/experimentRecord" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "experimentRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "experiment_id",
+        "display_name",
+        "dataset_id",
+        "dataset_version",
+        "baseline_run_id",
+        "run_ids",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "experiment_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$",
+          "description": "Immutable experiment ID slug. New saves (`save --id`) and Hub `POST /evals/run` `experiment` require 1-64 lowercase ASCII letters, digits, or single hyphens between them (`^[a-z0-9]+(?:-[a-z0-9]+)*$`; CLI `eval run --experiment` slugifies any display name into this form); reads remain permissive (`^[a-z0-9-]{1,64}$`) for legacy files."
+        },
+        "display_name": { "type": ["string", "null"] },
+        "description": { "type": ["string", "null"], "minLength": 1 },
+        "dataset_id": { "type": "string", "minLength": 1 },
+        "dataset_version": { "type": ["string", "null"] },
+        "baseline_run_id": { "type": ["string", "null"] },
+        "run_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "created_at": { "type": ["string", "null"] },
+        "updated_at": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

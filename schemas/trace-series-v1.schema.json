@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/trace-series-v1.schema.json",
+  "title": "ACC Trace Series (trace-series/v1)",
+  "description": "Output of `agents-cli deployments trace-series --json` and response of `GET /api/v1/agents/{agent}/traces/series?env=&since=&until=&bucket=&align=` (route 7b in api-v1-routes.md). One entry per time bucket over `[since, until)`, oldest first, with every bucket present (empty buckets count zero). It reads the same source as route 7: an explicit `bq://[project.]dataset` (aggregated in SQL from `trajectory_summaries`), `gs://` prefix or `file:///` folder (read up to a cap), or Cloud Trace directly when no `trajectories` source is configured (paged up to a cap). Deployed agents, or with `?env=local` the sessions on disk (refused on the team instance, `location.uri` repo-relative): when the catalog knows the agent but has no deployment for the environment, `buckets` is empty and `notes` says so.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "agent", "source", "since", "until", "bucket_seconds", "tokens", "complete", "buckets"],
+  "properties": {
+    "schema": { "const": "trace-series/v1" },
+    "agent": { "type": "string", "minLength": 1, "description": "`project_name` from the manifest." },
+    "env": { "type": "string" },
+    "source": {
+      "type": "string",
+      "anyOf": [
+        { "enum": ["bigquery", "cloud_trace", "gcs", "file", "local"] },
+        { "pattern": "^[a-z][a-z0-9_-]{0,62}$", "description": "The name of the extension whose `hub <name> traces` hook listed the runs." }
+      ],
+      "description": "Where the turns were read. `local` with `location` set means the sessions in `<repo>/artifacts/agent_events` (`?env=local`); `local` without it means no deployment was found and `buckets` is empty; an extension name means the turns were bucketed from its traces hook."
+    },
+    "since": { "type": "string", "format": "date-time", "description": "Requested window start (default: `until` minus 24 hours)." },
+    "until": { "type": "string", "format": "date-time", "description": "Requested window end, exclusive (default: now)." },
+    "bucket_seconds": { "type": "integer", "minimum": 60, "description": "Bucket width. Buckets align to whole multiples of it since the Unix epoch, so the first bucket may start before `since`; with `align=since` (`--align since`) the first bucket starts at `since` and every bucket is `bucket_seconds` after the last." },
+    "tokens": { "type": "boolean", "description": "True when the source reports token counts. When false every bucket's `input_tokens` and `output_tokens` are null." },
+    "complete": { "type": "boolean", "description": "False when a Cloud Trace, GCS or local read stopped at its cap: the newest turns are counted and earlier buckets undercount. BigQuery is always complete." },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "uri"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["bigquery", "cloud_trace", "gcs", "local"] },
+        "uri": { "type": "string", "minLength": 1 }
+      }
+    },
+    "buckets": {
+      "type": "array",
+      "maxItems": 1440,
+      "items": { "$ref": "#/$defs/bucket" }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["p95_ms"],
+      "description": "Window-level rollups across `buckets`, computed by the hub so callers never merge latency histograms client-side.",
+      "properties": {
+        "p95_ms": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Rolled-up p95 turn latency across the window: exact bucket `p95_ms` when one active bucket covers the window, else merged latency histogram p95, or null when no turn has a duration."
+        },
+        "previous_p95_ms": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Rolled-up p95 turn latency across the first half of an even-length bucket series (the prior comparison window when querying two equal windows)."
+        },
+        "current_p95_ms": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Rolled-up p95 turn latency across the second half of an even-length bucket series (the current window when querying two equal windows)."
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["priced_turns", "unpriced_turns"],
+      "description": "Pricing provenance and turn coverage for `buckets[].cost_usd` across the window.",
+      "properties": {
+        "source": { "type": "string" },
+        "snapshot": { "type": "string" },
+        "assumptions": { "type": "string" },
+        "fallback": { "type": "boolean" },
+        "priced_turns": { "type": "integer", "minimum": 0 },
+        "unpriced_turns": { "type": "integer", "minimum": 0 },
+        "unpriced_models": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Sorted distinct model names with token usage in the window that lacked a catalog or override rate."
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "bucket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "turns", "errors", "p50_ms", "p95_ms", "input_tokens", "output_tokens"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "turns": { "type": "integer", "minimum": 0, "description": "Traces (one per agent invocation) that started in the bucket. On BigQuery, user messages of the sessions' day rows that began in the bucket." },
+        "errors": { "type": "integer", "minimum": 0, "description": "Turns whose status is error, the rule route 7 uses for `status`. On BigQuery, error events (LLM, tool, invocation)." },
+        "p50_ms": { "type": ["integer", "null"], "minimum": 0, "description": "Median turn duration. Null when no turn in the bucket has a duration (including on BigQuery when `agent_events` latency data is unavailable)." },
+        "p95_ms": { "type": ["integer", "null"], "minimum": 0 },
+        "input_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Sum of prompt tokens. Null when `tokens` is false." },
+        "output_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Sum of completion tokens. Null when `tokens` is false." },
+        "cached_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Sum of cached prompt tokens (subset of input_tokens). Null when `tokens` is false or cache counts are unavailable." },
+        "cost_usd": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Estimated model-call cost in USD for turns/calls in this bucket. Null when no calls in a non-empty bucket could be priced or when cost is unavailable; 0 for empty buckets when the source reports cost."
+        },
+        "cost_by_model": {
+          "type": "object",
+          "description": "Optional per-model estimated USD cost breakdown for priced calls in this bucket.",
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
+        "tokens_by_model": {
+          "type": "object",
+          "description": "Optional per-model total (input + output) tokens observed in this bucket (includes unpriced models).",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "sessions": { "type": "integer", "minimum": 0, "description": "Sessions with events in the bucket. BigQuery only." },
+        "latency_histogram": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["bounds_ms", "counts"],
+          "description": "Fixed log-scale latency histogram so turn percentiles can be merged across buckets and agents. `counts` has `len(bounds_ms) + 1` entries (the last entry is the overflow bucket above the final bound).",
+          "properties": {
+            "bounds_ms": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "counts": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

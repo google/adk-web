@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/tab-start-v1.schema.json",
+  "title": "Tab Start (tab-start)",
+  "description": "Output of `agents-cli hub tabs start EXTENSION/TAB --agent A --json`, served by `POST /api/v1/agents/{agent}/tabs/{extension}/{tab}/start` (route 14, local only).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tab",
+    "url",
+    "started"
+  ],
+  "properties": {
+    "tab": {
+      "type": "string",
+      "pattern": "^[^/]+/[^/]+$"
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "started": {
+      "type": "boolean",
+      "description": "False when the tab has no start command or its server is already running."
+    }
+  }
+}

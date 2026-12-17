@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-dataset-show.schema.json",
+  "title": "Eval Dataset Show Output (eval-dataset-show/v1)",
+  "description": "Output of `agents-cli eval dataset show <id_or_path> --json`. Normalizes ADK Python `*.evalset.json` (preserving unused ADK fields in `metadata.adk`), stage-1 `EvaluationDataset` files, and Eval RFC datasets into the Eval RFC dataset record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "agent", "dataset", "notes"],
+  "properties": {
+    "schema": { "const": "eval-dataset-show/v1" },
+    "agent": { "type": ["string", "null"] },
+    "dataset": { "$ref": "#/$defs/datasetDetail" },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "datasetDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "format", "path", "version", "case_count", "metadata", "cases"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "format": {
+          "type": "string",
+          "enum": ["adk-evalset", "agents-cli", "eval-rfc"]
+        },
+        "path": { "type": "string", "minLength": 1 },
+        "version": {
+          "type": "string",
+          "pattern": "^(sha256:[0-9a-f]{64}|[0-9a-f]{12})$",
+          "description": "Canonical `sha256:<64-hex>` content hash matching `run.json` `dataset.version` (legacy 12-hex accepted for fixtures/older writers)."
+        },
+        "case_count": { "type": "integer", "minimum": 0 },
+        "aliases": {
+          "type": "array",
+          "description": "Unambiguous historical dataset ids (such as filename stem, declared display name, or legacy explicit id) recorded by earlier runs.",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "format_version": { "type": "integer" },
+            "name": { "type": "string" },
+            "description": { "type": "string" },
+            "owners": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "additionalProperties": true
+        },
+        "cases": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evalCase" }
+        }
+      }
+    },
+    "evalCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eval_case_id", "case_version", "metadata"],
+      "properties": {
+        "eval_case_id": { "type": "string", "minLength": 1 },
+        "case_version": {
+          "type": "string",
+          "pattern": "^(sha256:[0-9a-f]{64}|[0-9a-f]{12})$",
+          "description": "Canonical `sha256:<64-hex>` content hash matching `trajectories/index.jsonl` `case_version` (legacy 12-hex accepted for fixtures/older writers)."
+        },
+        "prompt": { "type": ["string", "null"] },
+        "agent_data": {
+          "type": ["object", "null"],
+          "additionalProperties": true
+        },
+        "reference": { "$ref": "#/$defs/reference" },
+        "rubric_groups": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "session": {
+          "type": ["object", "null"],
+          "additionalProperties": true
+        },
+        "user_scenario": {
+          "type": ["object", "null"],
+          "additionalProperties": true
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "tags": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "split": { "type": "string" },
+            "source": { "type": "string" },
+            "adk": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "response": { "type": ["string", "null"] },
+        "tool_calls": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/toolCall" }
+        },
+        "turns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/referenceTurn" }
+        },
+        "final_state": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "referenceTurn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user"],
+      "properties": {
+        "user": { "type": "string" },
+        "response": { "type": ["string", "null"] },
+        "tool_calls": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/toolCall" }
+        },
+        "rubrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "toolCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "args": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}

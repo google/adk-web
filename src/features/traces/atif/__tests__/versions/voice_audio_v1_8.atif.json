@@ -1,0 +1,54 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "ses_v18_voice",
+  "trajectory_id": "traj_v18_voice",
+  "agent": { "name": "voice_concierge", "version": "1.2.0", "model_name": "gemini-live-2.5-flash" },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-10-28T16:20:00Z",
+      "source": "user",
+      "message": [
+        { "type": "audio", "source": { "media_type": "audio/wav", "path": "audio/turn-1-user.wav", "duration_sec": 3.24 } },
+        { "type": "text", "text": "Book a table for two at 7 tonight." }
+      ]
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-10-28T16:20:02Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-live-2.5-flash",
+      "llm_call_count": 1,
+      "tool_calls": [
+        { "tool_call_id": "call_1", "function_name": "find_table", "arguments": { "party": 2, "time": "19:00" } }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1",
+            "content": [
+              { "type": "text", "text": "{\"slot\": \"19:15\", \"venue\": \"Osteria Nove\"}" },
+              { "type": "image", "source": { "media_type": "image/png", "path": "images/floorplan.png" } }
+            ]
+          }
+        ]
+      },
+      "metrics": { "prompt_tokens": 1200, "completion_tokens": 30, "cached_tokens": 600, "cost_usd": 0.0003 }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-10-28T16:20:04Z",
+      "source": "agent",
+      "message": [
+        { "type": "text", "text": "The closest is 7:15 at Osteria Nove. Shall I book it?" },
+        { "type": "audio", "source": { "media_type": "audio/mpeg", "path": "audio/turn-1-agent.mp3", "duration_sec": 2.9 } },
+        { "type": "video", "source": { "path": "video/unsupported.mp4" } }
+      ],
+      "model_name": "gemini-live-2.5-flash",
+      "llm_call_count": 1,
+      "metrics": { "prompt_tokens": 1300, "completion_tokens": 25, "cached_tokens": 1100, "cost_usd": 0.0002 }
+    }
+  ],
+  "final_metrics": { "total_prompt_tokens": 2500, "total_completion_tokens": 55, "total_cached_tokens": 1700, "total_cost_usd": 0.0005, "total_steps": 3 }
+}

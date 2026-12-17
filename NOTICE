@@ -1,0 +1,31 @@
+Agent Command Center UI
+Copyright 2026 Google LLC
+
+This product includes software developed at Google (https://www.google.com/).
+
+--------------------------------------------------------------------------------
+Brand Features Exclusion (Apache License, Version 2.0, Section 6)
+--------------------------------------------------------------------------------
+The Apache License, Version 2.0 does not grant permission to use the trade
+names, trademarks, service marks, or product names of Google LLC, including
+without limitation "Google", "Google Cloud", "Google Sans", "Google Sans Flex",
+"Google Sans Code", "Agent Development Kit", "ADK", "Agent Command Center",
+or Google product and application artwork (`public/images/logos/adk.svg`
+and `src/platform/brand/BrandMascot.tsx`),
+except as required for reasonable and customary use in describing the origin of
+the Work and reproducing the content of this NOTICE file.
+
+--------------------------------------------------------------------------------
+Third-Party Attributions
+--------------------------------------------------------------------------------
+1. UI SDK (Vercel Labs) — Apache License, Version 2.0
+   https://github.com/vercel-labs/ui
+   The ACC UI SDK (`src/sdk/`) takes its behavior model, helper naming
+   conventions, and accessibility edge-case taxonomy from Vercel Labs' UI SDK
+   (Apache-2.0); all source code under `src/sdk/` is an original React
+   implementation for this repository. See `src/sdk/NOTICE.md` for details.
+
+2. Third-Party Fonts, Icons, and Bundled Dependencies
+   Full license texts and attributions for bundled fonts and open-source
+   dependencies are generated automatically during `vite build` at
+   `dist/THIRD_PARTY_NOTICES.txt`.

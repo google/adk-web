@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-experiment-delete.schema.json",
+  "title": "Eval Experiment Delete Output (eval-experiment-delete/v1)",
+  "description": "Output of `agents-cli eval experiment delete EXPERIMENT_ID --json` and `DELETE /api/v1/agents/{agent}/evals/experiments/{experiment_id}`. Confirms deletion of `<repo>/artifacts/experiments/<experiment_id>.json` without touching Run Bundles or labels.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "experiment_id", "deleted"],
+  "properties": {
+    "schema": { "const": "eval-experiment-delete/v1" },
+    "experiment_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,64}$",
+      "description": "Deleted experiment ID slug. New saves require single-hyphen slugs (`^[a-z0-9]+(?:-[a-z0-9]+)*$`, max 64 chars); deletes remain permissive (`^[a-z0-9-]{1,64}$`) for legacy files."
+    },
+    "deleted": { "const": true }
+  }
+}

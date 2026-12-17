@@ -1,0 +1,173 @@
+{
+  "default_region": "us-east1",
+  "trust_policy": {
+    "rules": [
+      {
+        "match": "github.com/google/*",
+        "tier": "1p"
+      }
+    ]
+  },
+  "targets": [
+    {
+      "id": "local",
+      "label": "Local",
+      "cli_slug": "local",
+      "is_endpoint": false,
+      "catalog_record": false,
+      "user_selectable": false,
+      "deployable": false,
+      "live_status": false,
+      "runtime_proxy": false,
+      "logs": false,
+      "revisions": false,
+      "metrics": false,
+      "alerts": false,
+      "trace_series": false,
+      "artifact_analysis": false,
+      "url_resource": false,
+      "live_streaming": true,
+      "resource_collection": null,
+      "deploy_options": []
+    },
+    {
+      "id": "agent_runtime",
+      "label": "Agent Runtime",
+      "cli_slug": "agent-runtime",
+      "is_endpoint": true,
+      "catalog_record": true,
+      "user_selectable": true,
+      "deployable": true,
+      "live_status": true,
+      "runtime_proxy": true,
+      "logs": true,
+      "revisions": true,
+      "metrics": true,
+      "alerts": true,
+      "trace_series": true,
+      "artifact_analysis": false,
+      "url_resource": false,
+      "live_streaming": false,
+      "resource_collection": "reasoningEngines",
+      "deploy_options": [
+        "service_name",
+        "agent_identity",
+        "update_only"
+      ]
+    },
+    {
+      "id": "cloud_run",
+      "label": "Cloud Run",
+      "cli_slug": "cloud-run",
+      "is_endpoint": true,
+      "catalog_record": true,
+      "user_selectable": true,
+      "deployable": true,
+      "live_status": true,
+      "runtime_proxy": true,
+      "logs": true,
+      "revisions": true,
+      "metrics": true,
+      "alerts": true,
+      "trace_series": true,
+      "artifact_analysis": true,
+      "url_resource": false,
+      "live_streaming": true,
+      "resource_collection": "services",
+      "deploy_options": [
+        "service_name",
+        "ingress",
+        "iap"
+      ]
+    },
+    {
+      "id": "gke",
+      "label": "GKE",
+      "cli_slug": "gke",
+      "is_endpoint": true,
+      "catalog_record": true,
+      "user_selectable": true,
+      "deployable": true,
+      "live_status": false,
+      "runtime_proxy": false,
+      "logs": false,
+      "revisions": false,
+      "metrics": false,
+      "alerts": false,
+      "trace_series": true,
+      "artifact_analysis": false,
+      "url_resource": true,
+      "live_streaming": true,
+      "resource_collection": null,
+      "deploy_options": [
+        "cluster_name"
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "cli_slug": "other",
+      "is_endpoint": true,
+      "catalog_record": true,
+      "user_selectable": true,
+      "deployable": false,
+      "live_status": false,
+      "runtime_proxy": false,
+      "logs": false,
+      "revisions": false,
+      "metrics": false,
+      "alerts": false,
+      "trace_series": false,
+      "artifact_analysis": false,
+      "url_resource": true,
+      "live_streaming": true,
+      "resource_collection": null,
+      "deploy_options": []
+    },
+    {
+      "id": "none",
+      "label": "None",
+      "cli_slug": "none",
+      "is_endpoint": false,
+      "catalog_record": true,
+      "user_selectable": false,
+      "deployable": false,
+      "live_status": false,
+      "runtime_proxy": false,
+      "logs": false,
+      "revisions": false,
+      "metrics": false,
+      "alerts": false,
+      "trace_series": false,
+      "artifact_analysis": false,
+      "url_resource": false,
+      "live_streaming": false,
+      "resource_collection": null,
+      "deploy_options": []
+    }
+  ],
+  "environments": {
+    "tiers": [
+      "dev",
+      "staging",
+      "prod"
+    ],
+    "promotion_order": [
+      "dev",
+      "staging",
+      "prod"
+    ],
+    "serving_order": [
+      "prod",
+      "staging",
+      "dev"
+    ],
+    "aliases": {
+      "development": "dev",
+      "stg": "staging",
+      "stage": "staging",
+      "prd": "prod",
+      "production": "prod"
+    }
+  }
+}

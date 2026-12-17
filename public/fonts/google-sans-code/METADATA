@@ -1,0 +1,15 @@
+name: "Google Sans Code"
+description: "Self-hosted variable monospace font (latin and latin-ext normal/italic WOFF2 slices, v22 / v7.001)."
+third_party {
+  url {
+    type: HOMEPAGE
+    value: "https://github.com/googlefonts/googlesans-code"
+  }
+  url {
+    type: ARCHIVE
+    value: "https://fonts.google.com/specimen/Google+Sans+Code"
+  }
+  version: "7.001 (v22)"
+  license_type: BY_EXCEPTION_ONLY
+  license_note: "SIL Open Font License 1.1 (OFL-1.1); requires Cloud PCounsel / OSPO by_exception_only certification."
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/job-event-v1.schema.json",
+  "title": "ACC Job Event (job-event/v1)",
+  "description": "One line of a job's event log (`artifacts/jobs/<job_id>/events.jsonl`), as `GET /api/v1/jobs/{id}/events?offset=` streams it: one SSE message per line, with the line number as the SSE `id:` and the line as `data:`. Lines are the wrapped command's `--events jsonl` output unchanged, so only `type` is required. The hub writes the last line itself: `{\"type\": \"job_end\", \"state\": ..., \"exit_code\": ...}`.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The command's event type, such as `started`, `progress` or `result`, or `job_end` from the hub. A job action (route 18j) prints `plan`, `step`, `progress`, `handoff` and `result`, in the shapes below; ACC shows any other line as it would `progress`."
+    },
+    "phases": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "`plan`: ordered top-level stages the run expects to execute."
+    },
+    "id": { "type": "string", "description": "`step`: the step's stable id." },
+    "title": { "type": "string", "description": "`step` and `handoff`: one line naming it." },
+    "phase": { "type": "string", "description": "`step`: the stage of the run it belongs to (for a publish: `Check`, `Connect`, `Deploy`, `Try it`), for a stepper." },
+    "state": { "type": "string", "description": "`step`: `running`, `done` or `failed`. A step left `running` before a `handoff` waits for the person." },
+    "message": { "type": "string", "description": "`progress`: one human line. `handoff`: what the person does." },
+    "action": { "type": "string", "description": "`handoff`: the step's id; its `inputs` go back under this key (route 18j)." },
+    "url": { "type": "string", "description": "`handoff`: an https link where the person acts." },
+    "values": { "type": "object", "additionalProperties": { "type": "string" }, "description": "`handoff`: values the person copies, by label." },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "label"],
+        "properties": {
+          "name": { "type": "string" },
+          "label": { "type": "string" },
+          "secret": { "type": "boolean" },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["value", "label"],
+              "properties": {
+                "value": { "type": "string" },
+                "label": { "type": "string" },
+                "detail": { "type": "string" }
+              }
+            },
+            "description": "Optional fixed choices for this field; ACC renders a select field instead of free text."
+          }
+        }
+      },
+      "description": "`handoff`: what the person types; ACC sends them back as route 18j `inputs` and masks a `secret` one."
+    },
+    "resume": { "type": "string", "description": "`handoff`: the terminal command that resumes the run." },
+    "guides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "url": { "type": "string" },
+          "link_label": { "type": "string" }
+        }
+      },
+      "description": "`handoff`: numbered setup steps with optional detail and https link."
+    },
+    "ok": { "type": "boolean", "description": "`result`: whether the run finished (a run that stopped at a `handoff` is not ok)." },
+    "data": { "description": "`result`: the command's own JSON result." }
+  },
+  "if": { "properties": { "type": { "const": "job_end" } } },
+  "then": {
+    "required": ["type", "state"],
+    "properties": {
+      "state": { "type": "string", "enum": ["succeeded", "failed", "cancelled"] },
+      "exit_code": { "type": ["integer", "null"] }
+    }
+  }
+}

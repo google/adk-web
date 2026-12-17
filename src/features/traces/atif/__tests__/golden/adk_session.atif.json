@@ -1,0 +1,36 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "ses_1",
+  "agent": {
+    "name": "adk",
+    "version": "0.1.0",
+    "model_name": "gemini-3.8-flash"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-10-22T00:00:50.042002+00:00",
+      "source": "user",
+      "message": "Reply with the single word pong."
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-10-22T00:00:53.155249+00:00",
+      "source": "agent",
+      "message": "pong",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 6566,
+        "completion_tokens": 61,
+        "cost_usd": 0.0021223
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 6566,
+    "total_completion_tokens": 61,
+    "total_cached_tokens": 0,
+    "total_cost_usd": 0.0021223,
+    "total_steps": 2
+  }
+}

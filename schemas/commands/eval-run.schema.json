@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-run.schema.json",
+  "title": "Eval Run Output and JSONL Event Stream (eval-run/v1)",
+  "description": "Output of `agents-cli eval run --json` (one `eval-run/v1` summary or an error document) and each line of `agents-cli eval run --events jsonl` (`progress` and `log` lines, then exactly one `result` or `error` line). `--json` and `--events jsonl` are mutually exclusive alternatives; with either flag, stdout carries only this contract.",
+  "oneOf": [
+    { "$ref": "#/$defs/evalRunSummary" },
+    { "$ref": "#/$defs/errorDocument" },
+    { "$ref": "#/$defs/progressEvent" },
+    { "$ref": "#/$defs/logEvent" },
+    { "$ref": "#/$defs/resultEvent" },
+    { "$ref": "#/$defs/errorEvent" }
+  ],
+  "$defs": {
+    "evalRunSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "status",
+        "traces_path",
+        "result_path",
+        "run",
+        "cases",
+        "error"
+      ],
+      "properties": {
+        "schema": { "const": "eval-run/v1" },
+        "status": {
+          "type": "string",
+          "enum": ["completed"]
+        },
+        "verdict": {
+          "type": ["string", "null"],
+          "enum": ["PASS", "FAIL", "INCONCLUSIVE", null],
+          "description": "Evaluation outcome across graded cases (`PASS`, `FAIL`, `INCONCLUSIVE`), independent of job execution status."
+        },
+        "traces_path": { "type": ["string", "null"] },
+        "result_path": { "type": ["string", "null"] },
+        "published_uri": {
+          "type": ["string", "null"],
+          "description": "Destination GCS URI for the Run Bundle (`--json` only), or null when not published. Local runs upload in the background, so the upload may still be in progress and any failure is reported on the next `eval run`."
+        },
+        "team_url": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "Optional team-instance ACC deep link for a published Run Bundle (`--json` only) when `AGENTS_CLI_HUB_URL` or manifest `create_params.hub_url` is set; omitted otherwise."
+        },
+        "run": {
+          "oneOf": [{ "$ref": "#/$defs/runRecord" }, { "type": "null" }]
+        },
+        "cases": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/caseResult" }
+        },
+        "error": { "type": "null" }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Standard `_json_output.py` error object: the hub `/api/v1` error shape plus `exit_code` and the last progress `step` when one was reported.",
+      "required": ["code", "message", "exit_code"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "`bad_param` (usage error), `failed` (the run failed), `cancelled` (Ctrl-C, SIGTERM), `internal` (an agents-cli bug), or another snake_case CommandError code."
+        },
+        "message": { "type": "string", "minLength": 1 },
+        "exit_code": { "type": "integer" },
+        "step": { "type": "string", "minLength": 1 }
+      }
+    },
+    "errorDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": { "error": { "$ref": "#/$defs/error" } }
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "progressEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts", "step", "message"],
+      "properties": {
+        "type": { "const": "progress" },
+        "ts": { "$ref": "#/$defs/timestamp" },
+        "step": {
+          "type": "string",
+          "enum": ["generate", "grade"]
+        },
+        "message": { "type": "string" },
+        "current": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "logEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts", "level", "source", "message"],
+      "properties": {
+        "type": { "const": "log" },
+        "ts": { "$ref": "#/$defs/timestamp" },
+        "level": {
+          "type": "string",
+          "enum": ["debug", "info", "warning", "error"]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "`agents-cli` (its log records), `stdout` (what it printed), or a child tool name."
+        },
+        "message": { "type": "string" }
+      }
+    },
+    "resultEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts", "data"],
+      "properties": {
+        "type": { "const": "result" },
+        "ts": { "$ref": "#/$defs/timestamp" },
+        "data": { "$ref": "#/$defs/evalRunSummary" }
+      }
+    },
+    "errorEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts", "error"],
+      "properties": {
+        "type": { "const": "error" },
+        "ts": { "$ref": "#/$defs/timestamp" },
+        "error": { "$ref": "#/$defs/error" }
+      }
+    },
+    "runRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "kind",
+        "state",
+        "engine",
+        "trajectory_format",
+        "agent",
+        "code",
+        "dataset",
+        "metrics",
+        "counts",
+        "usage",
+        "labels"
+      ],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["inference", "inference_and_grade", "grade", "convert"]
+        },
+        "state": {
+          "description": "Run lifecycle state. A run whose runner stopped writing before it finished has state `STOPPED`, never `RUNNING`.",
+          "type": "string",
+          "enum": ["RUNNING", "COMPLETED", "FAILED", "STOPPED"]
+        },
+        "verdict": {
+          "description": "Canonical case-level run verdict matching `eval run` (`PASS`, `FAIL`, or `INCONCLUSIVE`), derived via `google.agent_eval.verdicts.case_verdicts` with the run's `multi_trial_config`.",
+          "type": "string",
+          "enum": ["PASS", "FAIL", "INCONCLUSIVE"]
+        },
+        "engine": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+          "description": "Identifier of the evaluation engine that produced the run (for example `agents-cli`, `harbor`, `vertex-eval-service`, `adk`, or an extension name)."
+        },
+        "engine_version": { "type": ["string", "null"] },
+        "trajectory_format": {
+          "type": "string",
+          "enum": ["atif", "agentdata"]
+        },
+        "experiment": { "type": ["string", "null"] },
+        "batch_id": {
+          "description": "Batch identifier for a multi-run sweep or Harbor job (`batch_id`, with reader fallback `batch_id ?? experiment ?? job`).",
+          "type": ["string", "null"]
+        },
+        "display_name": { "type": ["string", "null"] },
+        "created_at": { "type": ["string", "null"] },
+        "finished_at": { "type": ["string", "null"] },
+        "source_path": { "type": ["string", "null"] },
+        "revision": {
+          "description": "Run Bundle RFC: bumped when an unfinished or errored run is updated in place (retry of errored/missing slots, resume, shard assembly, or first grade of an inference bundle); 1 for a run never revised.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_retries": { "description": "Run Bundle RFC: retries folded into the run in place.", "type": "integer", "minimum": 0 },
+        "updated_at": { "description": "Run Bundle RFC: time of the last revision.", "type": ["string", "null"] },
+        "error_rate": {
+          "description": "Run Bundle RFC: agent_errors / (scheduled - infra_excluded), shown beside the metrics, which count OK trials only.",
+          "type": ["number", "null"]
+        },
+        "error": {
+          "description": "Run-level failure message recorded on run.json (for example when all trials end in AGENT_ERROR).",
+          "type": ["string", "null"]
+        },
+        "inference": {
+          "description": "Run Bundle RFC: how the run was executed.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "model": { "type": ["string", "null"] },
+            "configured_model": { "type": ["string", "null"] },
+            "trials_per_case": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "agent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string" },
+            "framework": { "type": ["string", "null"] },
+            "model": { "type": ["string", "null"] },
+            "definition_version": { "type": ["string", "null"] },
+            "definition_scope": { "type": ["object", "null"] },
+            "config": { "type": ["object", "null"] }
+          }
+        },
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit", "dirty"],
+          "properties": {
+            "repository": { "type": ["string", "null"] },
+            "commit": { "type": ["string", "null"] },
+            "branch": { "type": ["string", "null"] },
+            "dirty": { "type": ["boolean", "null"] },
+            "changed_files": {
+              "type": ["array", "null"],
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "dataset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name"],
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "version": { "type": ["string", "null"] },
+            "case_count": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "description": "Distinct evaluation cases in the dataset for this run (not multiplied by trials_per_case), or null when unknown (e.g. a running job without a planned task list)."
+            }
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/metricSummary" }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "passed", "failed", "errored", "infra_excluded"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "passed": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 },
+            "errored": { "type": "integer", "minimum": 0 },
+            "infra_excluded": { "type": "integer", "minimum": 0 },
+            "scored": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Graded cases: a score with no pass or fail. Present only for graded runs."
+            },
+            "scheduled": { "description": "Run Bundle RFC: trials scheduled (cases x trials_per_case).", "type": "integer", "minimum": 0 },
+            "trajectories": { "description": "Run Bundle RFC: trials that wrote a trajectory.", "type": "integer", "minimum": 0 },
+            "agent_errors": { "description": "Run Bundle RFC: trials that crashed (AGENT_ERROR).", "type": "integer", "minimum": 0 },
+            "graded": { "description": "Run Bundle RFC: trials the metrics scored.", "type": "integer", "minimum": 0 },
+            "judge_errors": { "description": "Run Bundle RFC: trials a judge failed to score (JUDGE_ERROR).", "type": "integer", "minimum": 0 },
+            "cases_total": { "description": "Case-level count derived via `case_verdicts` across trials.", "type": "integer", "minimum": 0 },
+            "cases_passed": { "description": "Cases passing `case_verdicts` across trials.", "type": "integer", "minimum": 0 },
+            "cases_failed": { "description": "Cases failing `case_verdicts` across trials.", "type": "integer", "minimum": 0 }
+          }
+        },
+        "usage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input_tokens": { "type": ["integer", "null"], "description": "Total input tokens across all attempts (includes `retry_input_tokens`)." },
+            "cache_tokens": { "type": ["integer", "null"], "description": "Total cached tokens across all attempts (includes `retry_cache_tokens`)." },
+            "output_tokens": { "type": ["integer", "null"], "description": "Total output tokens across all attempts (includes `retry_output_tokens`)." },
+            "retry_input_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Input tokens spent on abandoned retry attempts (included in `input_tokens`)." },
+            "retry_cache_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Cached tokens reported on abandoned retry attempts (included in `cache_tokens`)." },
+            "retry_output_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Output tokens spent on abandoned retry attempts (included in `output_tokens`)." },
+            "retry_seconds": { "type": ["number", "null"], "minimum": 0, "description": "Wall-clock seconds spent in abandoned retry attempts (separate from `duration_seconds`)." },
+            "cost_usd": { "type": ["number", "null"] },
+            "duration_seconds": { "type": ["number", "null"], "description": "Sum of final-attempt trial durations (matching the stored ATIF trajectories and `invocation_duration`)." },
+            "timed_trials": { "type": ["integer", "null"], "minimum": 0 }
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "metricSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "producer"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "producer": {
+          "type": "string",
+          "enum": ["EVALUATOR_MODEL", "DETERMINISTIC_RULE", "BENCHMARK_ORACLE"]
+        },
+        "threshold": { "type": ["number", "null"] },
+        "mean": { "type": ["number", "null"] },
+        "pass_rate": { "type": ["number", "null"] },
+        "kind": { "description": "Run Bundle RFC: `code`, `llm_judge`, or `custom`.", "type": "string" },
+        "version": { "description": "Run Bundle RFC: the metric's implementation version.", "type": "string" },
+        "direction": { "description": "Run Bundle RFC: which way is better.", "type": "string", "enum": ["higher", "lower"] },
+        "unit": { "description": "Unit of the metric score when non-dimensionless (e.g. `s`, `calls`, `tokens`).", "type": "string" },
+        "scale": {
+          "description": "Run Bundle RFC: `[min, max]` of the score when bounded.",
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "config": {
+          "description": "Run Bundle RFC: run-time settings (`threshold`, and `judge_model` for a judge).",
+          "type": ["object", "null"]
+        }
+      }
+    },
+    "caseResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "sample_index",
+        "outcome",
+        "status",
+        "trajectory_id",
+        "annotations"
+      ],
+      "properties": {
+        "case_id": { "type": "string", "minLength": 1 },
+        "sample_index": { "type": "integer", "minimum": 0 },
+        "outcome": {
+          "type": "string",
+          "enum": ["pass", "fail", "error", "infra", "scored"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OK", "AGENT_ERROR", "JUDGE_ERROR", "INFRA_EXCLUDED"]
+        },
+        "trajectory_id": { "type": "string", "minLength": 1 },
+        "excluded_reason": { "type": ["string", "null"] },
+        "error": { "type": ["string", "null"] },
+        "duration_seconds": { "type": ["number", "null"], "description": "Wall-clock seconds of the final attempt of the trial (matching the stored ATIF trajectory)." },
+        "n_attempts": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "description": "Number of attempts executed for this trial slot across read-timeout retries."
+        },
+        "usage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input_tokens": { "type": ["integer", "null"], "description": "Total input tokens across all attempts (includes `retry_input_tokens`; `trajectory = input_tokens - retry_input_tokens`)." },
+            "cache_tokens": { "type": ["integer", "null"], "description": "Total cached tokens across all attempts (includes `retry_cache_tokens`)." },
+            "output_tokens": { "type": ["integer", "null"], "description": "Total output tokens across all attempts (includes `retry_output_tokens`)." },
+            "retry_input_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Input tokens spent on abandoned retry attempts (included in `input_tokens`)." },
+            "retry_cache_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Cached tokens reported on abandoned retry attempts (included in `cache_tokens`)." },
+            "retry_output_tokens": { "type": ["integer", "null"], "minimum": 0, "description": "Output tokens spent on abandoned retry attempts (included in `output_tokens`)." },
+            "retry_seconds": { "type": ["number", "null"], "minimum": 0, "description": "Wall-clock seconds spent in abandoned retry attempts (separate from `duration_seconds`)." },
+            "cost_usd": { "type": ["number", "null"] },
+            "cost_split": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": ["uncached", "cached", "output"],
+              "description": "Catalog-priced USD breakdown by token bucket (computed server-side from input_tokens, cache_tokens, and output_tokens).",
+              "properties": {
+                "uncached": { "type": "number" },
+                "cached": { "type": "number" },
+                "output": { "type": "number" }
+              }
+            },
+            "calls": { "type": ["integer", "null"], "description": "Model calls, from the trajectory." },
+            "reasoning_tokens": { "type": ["integer", "null"], "description": "Thinking tokens, a part of output_tokens." }
+          }
+        },
+        "annotations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/annotation" }
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "producer", "verdict"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "producer": {
+          "type": "string",
+          "enum": [
+            "EVALUATOR_MODEL",
+            "DETERMINISTIC_RULE",
+            "BENCHMARK_ORACLE",
+            "HUMAN",
+            "EXTERNAL"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["POSITIVE", "NEGATIVE", "INFORMATIONAL", "NEEDS_REVIEW"]
+        },
+        "score": { "type": ["number", "null"] },
+        "threshold": { "type": ["number", "null"] },
+        "passed": { "type": ["boolean", "null"] },
+        "comment": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

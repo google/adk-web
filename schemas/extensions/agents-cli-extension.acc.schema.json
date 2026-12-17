@@ -1,0 +1,534 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acc.example/contracts/agents-cli-extension.acc.schema.json",
+  "title": "agents-cli extension manifest (agents-cli-extension/v1alpha1) with ACC's draft acc: block",
+  "description": "Draft. agents-cli's v1alpha1 manifest (schemas/agents-cli-extension-v1alpha1.schema.json in agents-cli, generated from extension/_spec.py) plus the typed acc: block ACC proposes (docs/decisions/0002-extension-model.md) and the per-command effects, timeout and inputs proposed for agents-cli. Stricter than the agents-cli loader where the loader warns and skips: extension names follow validate_extension_name, and a dotted commands.add name must extend a built-in agents-cli command group. ACC's TypeScript types mirror it in adk/extensions/manifest.ts, and a test keeps the two in step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "name"
+  ],
+  "properties": {
+    "schema": {
+      "const": "agents-cli-extension/v1alpha1"
+    },
+    "name": {
+      "description": "The extension's name: a single path component (agents-cli validate_extension_name), and the namespace for its command and tab ids. No npm-style @scope (@ is a YAML indicator).",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._-]+$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "requires": {
+      "$ref": "#/$defs/Requires"
+    },
+    "commands": {
+      "$ref": "#/$defs/Commands"
+    },
+    "skills": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "maxLength": 64
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/SkillEntry"
+      }
+    },
+    "acc": {
+      "$ref": "#/$defs/Acc"
+    }
+  },
+  "$defs": {
+    "Requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agents_cli": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "on_incompatible": {
+          "enum": [
+            "warn",
+            "error"
+          ]
+        },
+        "acc": {
+          "description": "Proposed: the ACC versions the acc: block is written for, e.g. \">=0.3\".",
+          "type": "string"
+        }
+      }
+    },
+    "Commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "override": {
+          "description": "Built-in commands the extension replaces (deploy). agents-cli runs one override per command (extension/_loader.py load_extension_set): a project-scope extension's wins over a user-scope one, and at one scope the first installed wins and later ones are ignored.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/CommandEntry"
+          }
+        },
+        "add": {
+          "description": "Flat names (aqua-insights), or group.sub under a built-in agents-cli group: agents-cli skips any other dotted name.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(?:(?:scaffold|eval|publish|infra|extension)\\.)?[a-z0-9][a-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CommandEntry"
+          }
+        }
+      }
+    },
+    "CommandEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run"
+      ],
+      "properties": {
+        "run": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string"
+        },
+        "effects": {
+          "description": "Proposed: read, or write (the default: ACC asks first, and it is off when ACC is deployed). Precedent: MCP readOnlyHint.",
+          "enum": [
+            "read",
+            "write"
+          ]
+        },
+        "timeout": {
+          "description": "Proposed: seconds before the run is stopped.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "inputs": {
+          "description": "Proposed: named inputs; ACC fills agent and environment from the page and renders the rest as a form.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CommandInput"
+          }
+        }
+      }
+    },
+    "CommandInput": {
+      "description": "Proposed. ACC passes an input as --<name>, snake_case as kebab-case (deploy_aqua as --deploy-aqua): a true boolean as the bare flag, anything else as --<name>=<value>.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "string",
+            "number",
+            "boolean",
+            "select",
+            "agent",
+            "environment",
+            "dataset"
+          ]
+        },
+        "title": {
+          "description": "The form label (ACC adds the flag), e.g. \"AQuA sweep schedule\".",
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "default": {},
+        "description": {
+          "description": "Help under the field.",
+          "type": "string"
+        },
+        "options": {
+          "description": "The choices of a select input.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/InputOption"
+          }
+        }
+      }
+    },
+    "InputOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "description": "A Google Symbols ligature.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        }
+      }
+    },
+    "SkillEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "Acc": {
+      "description": "Proposed, typed in agents-cli: what the extension adds to ACC. Installed means active.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {
+          "description": "The name ACC shows (the Hub, page titles).",
+          "type": "string",
+          "minLength": 1
+        },
+        "serves": {
+          "$ref": "#/$defs/Serves"
+        },
+        "entries": {
+          "description": "The extension's Builder and Manager nav entries, at most one per mode: ACC draws them as soon as it loads, from the hub's session (`extension_entries`), with no hook read. The entry's pages come from the panels hook when it opens. An invalid entry is dropped with a note.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          }
+        },
+        "tabs": {
+          "description": "Pages the extension adds, keyed by id. Each is routed at /ext/<name>/<id>, and on an agent at /agents/<app>/ext/<name>/<id>.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Tab"
+          }
+        },
+        "fleet": {
+          "$ref": "#/$defs/Fleet"
+        },
+        "traces": {
+          "$ref": "#/$defs/Traces"
+        }
+      }
+    },
+    "Serves": {
+      "description": "As in the agreed manifest schema (`acc.serves`): the catalog targets and drivers whose agents the extension serves. ACC reads it to tell which extension a row's `target` belongs to; it never names an extension itself.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "drivers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "Entry": {
+      "description": "One nav entry of the extension.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "placement"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "builder",
+            "manager"
+          ]
+        },
+        "placement": {
+          "$ref": "#/$defs/EntryPlacement"
+        }
+      }
+    },
+    "EntryPlacement": {
+      "description": "Where the entry sits in its mode's nav: a group of the mode (Builder `home`, `build`, `evaluate`, `ship`, `operate`, `govern`; Manager `home`, `operate`, `quality`, `govern`; ACC puts an unknown group in its Extensions group), after one of the group's core entries (Builder's `home` entries follow Search; Manager's `home` has Fleet health and Fleet).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "group"
+      ],
+      "properties": {
+        "group": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 40
+        },
+        "after": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 40
+        }
+      }
+    },
+    "Fleet": {
+      "description": "What the extension reports about each agent for the fleet view.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facts"
+      ],
+      "properties": {
+        "facts": {
+          "description": "A declared command, optionally followed by subcommand argv (\"channels facts\"), that prints one agent's facts as a flat JSON object ({\"quality_score\": 76}). ACC passes --agent=<app> --json.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*(?: [a-z0-9][a-z0-9._-]*)*$"
+        }
+      }
+    },
+    "Traces": {
+      "description": "Proposed: what the extension adds to Traces, for any kind of agent. Each slot is data a declared command prints (a command, optionally followed by subcommand argv, as fleet.facts); ACC runs it with --agent=<app> --json, adds --runs=<JSON list of {id, started_at, attrs}> for the per-run slots, and draws the answer. Nothing here is code.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/TraceSource"
+        },
+        "run_facts": {
+          "description": "Per run: {\"runs\": {<run id>: {\"facts\": [{label, value, href?}], \"cells\": {<column id>: text}, \"filters\": [<filter id>], \"links\": {<action id>: url}}}}. The facts fill the run page's rail and header; cells, filters and links are the values list_columns, list_filters and actions read.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*(?: [a-z0-9][a-z0-9._-]*)*$"
+        },
+        "timeline_marks": {
+          "description": "Per run: {\"runs\": {<run id>: {\"marks\": [{id, label, kind?, at?, until?, step?}]}}}, epoch milliseconds.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*(?: [a-z0-9][a-z0-9._-]*)*$"
+        },
+        "patterns": {
+          "description": "Across runs: {\"patterns\": [{id, label, count, run_ids, detail?}]}, the list's \"What went wrong\".",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*(?: [a-z0-9][a-z0-9._-]*)*$"
+        },
+        "list_columns": {
+          "description": "Columns the Traces list adds; each run's text is run_facts' cells[<id>].",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TraceItem"
+          }
+        },
+        "list_filters": {
+          "description": "Count filters the Traces list adds (title with {count}); a run passes when run_facts' filters lists the id.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TraceItem"
+          }
+        },
+        "actions": {
+          "description": "Header links on the run page (never mutations); each run's URL is run_facts' links[<id>]: https, or an ACC route.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TraceItem"
+          }
+        }
+      }
+    },
+    "TraceSource": {
+      "description": "Where the platform's runs come from (its actor store, its telemetry).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "command"
+      ],
+      "properties": {
+        "title": {
+          "description": "The source's name in ACC.",
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "description": "Prints the agent's runs for --environment: {\"runs\": [{run_id, started_at, env?, format?, attrs?}]}.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*(?: [a-z0-9][a-z0-9._-]*)*$"
+        }
+      }
+    },
+    "TraceItem": {
+      "description": "A list column, list filter or header action.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "description": "A Google Symbols ligature.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "Tab": {
+      "description": "A view drawn in ACC, or a link to a hosted console: exactly one of view and link.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "group"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "view"
+          ]
+        },
+        {
+          "required": [
+            "link"
+          ]
+        }
+      ],
+      "properties": {
+        "title": {
+          "description": "The nav label.",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "description": "What the page is for (the nav tooltip's second line).",
+          "type": "string"
+        },
+        "group": {
+          "enum": [
+            "build",
+            "evaluate",
+            "ship",
+            "operate"
+          ]
+        },
+        "icon": {
+          "description": "A Google Symbols ligature.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "view": {
+          "$ref": "#/$defs/View"
+        },
+        "link": {
+          "$ref": "#/$defs/Link"
+        }
+      }
+    },
+    "View": {
+      "description": "An A2UI surface: a declared command (ACC generates the view), or a static surface file plus a data command; actions map A2UI action names to declared commands, gated by their effects.",
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "command"
+          ]
+        },
+        {
+          "required": [
+            "surface"
+          ]
+        }
+      ],
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface": {
+          "description": "A path in the extension (ui/insights.a2ui.json), or dynamic.",
+          "type": "string",
+          "minLength": 1
+        },
+        "data": {
+          "description": "The command that streams the surface's data model.",
+          "type": "string",
+          "minLength": 1
+        },
+        "actions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "Link": {
+      "description": "A hosted app opened in a new browser tab: a static https URL, or a command that returns {\"url\": ...} per environment.",
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "command"
+          ]
+        }
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

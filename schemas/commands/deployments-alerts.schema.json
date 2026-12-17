@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/deployments-alerts.schema.json",
+  "title": "agents-cli deployments alerts Output (deployments-alerts/v1)",
+  "description": "JSON output of `agents-cli deployments alerts list|create|sync --agent A --json`. Lists Cloud Monitoring alert policies covering an agent's deployment and manages `managed-by=agents-cli` presets (`error-rate`, `latency-p95`) without modifying unmanaged policies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "action", "agent", "policies", "notes"],
+  "properties": {
+    "schema": { "const": "deployments-alerts/v1" },
+    "action": {
+      "type": "string",
+      "enum": ["list", "create", "sync"]
+    },
+    "agent": { "type": "string", "minLength": 1 },
+    "env": { "type": ["string", "null"] },
+    "project": { "type": ["string", "null"] },
+    "region": { "type": ["string", "null"] },
+    "target": {
+      "type": ["string", "null"],
+      "enum": ["cloud_run", "agent_runtime", "gke", "other", null]
+    },
+    "console_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "policies": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/policy" }
+    },
+    "changes": {
+      "type": "array",
+      "description": "Present for `create` and `sync` actions.",
+      "items": { "$ref": "#/$defs/change" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "preset": {
+      "type": ["string", "null"],
+      "enum": ["error-rate", "latency-p95", null]
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "display_name", "managed", "enabled"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full Cloud Monitoring alert policy resource name (`projects/{p}/alertPolicies/{id}`)."
+        },
+        "display_name": { "type": "string", "minLength": 1 },
+        "preset": { "$ref": "#/$defs/preset" },
+        "managed": {
+          "type": "boolean",
+          "description": "True when the policy carries userLabel `managed-by=agents-cli`."
+        },
+        "enabled": { "type": "boolean" },
+        "threshold": { "type": ["number", "null"] },
+        "unit": { "type": ["string", "null"] },
+        "console_url": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "open_alerts": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy_name", "operation"],
+      "properties": {
+        "policy_name": { "type": "string", "minLength": 1 },
+        "preset": { "$ref": "#/$defs/preset" },
+        "operation": {
+          "type": "string",
+          "enum": ["created", "updated", "unchanged", "skipped_unmanaged"]
+        },
+        "reason": { "type": "string", "maxLength": 500 }
+      }
+    }
+  }
+}

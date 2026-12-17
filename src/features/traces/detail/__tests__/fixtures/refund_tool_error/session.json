@@ -1,0 +1,484 @@
+{
+  "id": "refund_tool_error-1794453239",
+  "appName": "app",
+  "userId": "demo-user",
+  "state": {},
+  "events": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "Please refund charge ch_declined for $40."
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-d272fe40-bf04-4a3f-9c1b-07afd3afbc03",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "bb53b829-8431-49cc-81c3-8ea56f2fc296",
+      "timestamp": 1794453239.5185318
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-080f2b3b-b312-475b-8b5e-c09bd885cd7f",
+              "args": {
+                "agent_name": "billing_agent"
+              },
+              "name": "transfer_to_agent"
+            },
+            "thoughtSignature": "AY89a1-TMuuo_wIes8neVGgmar5sKCU_uu-Np7qQgNJfWbkeSrBgEShdWVLC-uacHGd04Y9k57-5H1b3Dri6PQXv3UVr5US8Vjf3TrLuuM1vzG2Iz4QfSdSlBTHF44jfSIEKGkWf16DWriB85V1Lgq18EIshniKSQfXmpwvj_zcQNpTfc2BDZFNO5_ku6M8n-_2qH3QbAHoRtUSYtXsk2VF2cyMFeRlqQIaDoQH729GXq5u2LLvpk2mi0P1NzdQInGr7uJGKI1iiLZrv9EOsx5gnSYz8iEG3xnxQ61doBVpU40Oh2oNir0B4ImZPQ1o2ynLKqOg8pK7-U9hd_n4Xu1SFy2fXLO7U3E_Nl3mxfpnBlcdeK4iW1Pm9J4RZ5NdAvOtAd5kzq_JXJH7tsi5v_BIMsYA-gzuadXzqDvo="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 20,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 20
+          }
+        ],
+        "promptTokenCount": 375,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 375
+          }
+        ],
+        "thoughtsTokenCount": 51,
+        "totalTokenCount": 446,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-d272fe40-bf04-4a3f-9c1b-07afd3afbc03",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "longRunningToolIds": [],
+      "id": "dcffdc5b-a303-40c2-a761-42e85b99b16d",
+      "timestamp": 1794453239.519896
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-080f2b3b-b312-475b-8b5e-c09bd885cd7f",
+              "name": "transfer_to_agent",
+              "response": {
+                "result": null
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-d272fe40-bf04-4a3f-9c1b-07afd3afbc03",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "transferToAgent": "billing_agent",
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "id": "9d10833d-dead-4850-8aef-c854000377e7",
+      "timestamp": 1794453240.2493398
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-267e1d9f-5eaa-4d00-96cb-55b29f114fb4",
+              "args": {
+                "amount": 40,
+                "charge_id": "ch_declined"
+              },
+              "name": "refund_charge"
+            },
+            "thoughtSignature": "AY89a1-03aeQEd8RgyMSc5m7ZMsAqD7z5p3QNDUut9FEOw3SZKOVinpGQwFewzl6taK-zFw2n8reRq9jUOwUURuweh7pbX07ZZsczTC2nMv7fPDgrezySxOZaBm51EnVfCujKIVi7FgwviZ3FEMGrr5kiOq_UN6ta4QDlfbcXMEL6yGuJrBAYnDodjuTfgwQHLtRpQbEYJAMslHVx7b7lvnrRmuqhHIZ6RxrkL-dpZrxHrbYsEtbFTqjoUjoF-AGPMe7p4JC6hAMCRAHeoNXSxTi-TPInA21rpcXNueQfJ9e0yxTFkWd8CzcsUoKZ9JUZNJkosUkVwuXqtmz09Np8H9_xTjqRGGulrMxIzPi9EPmmkopACml0ugVbXMpc3dtFjtX4ba28p-xUAC8"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 26,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 26
+          }
+        ],
+        "promptTokenCount": 811,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 811
+          }
+        ],
+        "thoughtsTokenCount": 53,
+        "totalTokenCount": 890,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-d272fe40-bf04-4a3f-9c1b-07afd3afbc03",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "longRunningToolIds": [],
+      "id": "1a23bc1e-431a-4d2e-a250-bd410cbc41d9",
+      "timestamp": 1794453240.2547653
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-267e1d9f-5eaa-4d00-96cb-55b29f114fb4",
+              "name": "refund_charge",
+              "response": {
+                "status": "error",
+                "error": "card_declined",
+                "charge_id": "ch_declined"
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-d272fe40-bf04-4a3f-9c1b-07afd3afbc03",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "818a29c3-77d4-40b8-a4fa-d6847636ea09",
+      "timestamp": 1794453243.0027723
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "text": "I'm sorry, but I was unable to refund the charge because the card was declined."
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 19,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 19
+          }
+        ],
+        "promptTokenCount": 893,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 893
+          }
+        ],
+        "totalTokenCount": 912,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-d272fe40-bf04-4a3f-9c1b-07afd3afbc03",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "26541318-c5ab-4f96-9b22-3d7155f1d1c5",
+      "timestamp": 1794453243.0054536
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "Then refund charge ch_fail for $40 instead."
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-56e7f013-e7dd-42c3-8fdf-20b146444bed",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "b1072d57-6e60-4589-a9d5-ef3ed86c9d1f",
+      "timestamp": 1794453243.7069662
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-9bb1a802-a436-400b-9ee2-0b597c421a40",
+              "args": {
+                "amount": 40,
+                "charge_id": "ch_fail"
+              },
+              "name": "refund_charge"
+            },
+            "thoughtSignature": "AY89a1_31gLxceg-J2wkIbs18ZBTsA7oCqd6X089DwnOPOlVMEuqnOpZeWISig7v6uSRRaYLfD950N9AbDRGO0zCKAYJI3r-YJN6C8gPPbIVSPYYcc2TbXHfe3duWdeQRawgGhwAZ4rLTZRLS7AduqOBefRGzNf3ZXthZYAOQ8XIbZFevF0BefRQqF8iuC0WQwg_5kViReZXNwqgxvKt5bMl_UDmqysl6zrqsl7i_6fh0k7M0hfhIYS4uPbh3118mrMRgWU2nowrZg2COSiXB-nlrU9oWYUxQ_chA_VBXPmk9Wx9AI3bur3R3hQP1agFcp5qKcFXi1OGYeXa5t0Ni8C6r-ILIyv0qc50qAt6JmE4eeX690Zyfp8G0Fj_rvGpm467LSRmOiAaJv7-3ztLkdec15j_j1iMpk8LR4aHz8YedokQT_3-USjl4EMGjUiULmz6TEcT2RncDFG-cEJTF7fzU_G0B13LEblR8sR51kVOeMA0cIS7jCf7-nIcgpQdPF8AsmI6wnSox93GeRyXCH0pbl61uQ=="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 25,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 25
+          }
+        ],
+        "promptTokenCount": 871,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 871
+          }
+        ],
+        "thoughtsTokenCount": 75,
+        "totalTokenCount": 971,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-56e7f013-e7dd-42c3-8fdf-20b146444bed",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "longRunningToolIds": [],
+      "id": "b7436356-bac3-4ff8-b6c4-efd76e1d496b",
+      "timestamp": 1794453243.7089338
+    },
+    {
+      "errorCode": "RuntimeError",
+      "errorMessage": "payment processor rejected refund for ch_fail: upstream 502",
+      "invocationId": "e-56e7f013-e7dd-42c3-8fdf-20b146444bed",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "eac7815c-1635-4293-a155-e44cacf1c773",
+      "timestamp": 1794453245.836552
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "OK, refund charge ch_1002 for $40 then."
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-28864f0d-d462-4616-a297-d484d84b6f26",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "3316a70d-90fc-4b8b-8231-a8a6179d585e",
+      "timestamp": 1794453245.8533204
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-432cab34-0529-4685-b8b4-2d2f2c35f190",
+              "args": {
+                "amount": 40,
+                "charge_id": "ch_1002"
+              },
+              "name": "refund_charge"
+            },
+            "thoughtSignature": "AY89a1_dMLayV5iQbGe9i94MAH5KAr1SgLjq2abeyt2BcvYF55wG5fv5FGQV5WDpVxFC9PJj7fqHIGusy6zByxOT9gzXCySgAl1fpzrKk5wuLFKiM9_SRNTNhTW_mvsRZ6xMgvIVP_DixJpkBV5Gz4m0ZaHEJcPR377LCmIiZrIJ431ufiVWKKP90m57d8O7UDqhh0YBlvwj2ADIihuxBnz-2Y8m_Z-E4Nt2Gz43mi48Q-e27M7kklUSmwprF72MD9BEZXgtOd2kB_CEkuzrIlkvnoWy8fEBSq-1GfneyM7RyclT8jSG_7PN6AC0Er3JddfRZ1HLiLs3zu_o6hIu6Ms6qcqJM8QtCjetnqbqt-flSlbkI3t_23wnXk8Jt63K_1CtLeChz8iRmtyHvEZ5_BBi9AOdK5waqnyOE4K1QoKh_xU="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 28,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 28
+          }
+        ],
+        "promptTokenCount": 887,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 887
+          }
+        ],
+        "thoughtsTokenCount": 59,
+        "totalTokenCount": 974,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-28864f0d-d462-4616-a297-d484d84b6f26",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "longRunningToolIds": [],
+      "id": "f74a3bfc-b707-4382-b6d2-0d71bb0517ec",
+      "timestamp": 1794453245.8552687
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-432cab34-0529-4685-b8b4-2d2f2c35f190",
+              "name": "refund_charge",
+              "response": {
+                "status": "refunded",
+                "charge_id": "ch_1002",
+                "amount": 40
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-28864f0d-d462-4616-a297-d484d84b6f26",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "55edc530-e55c-4a87-945f-183f46f6f686",
+      "timestamp": 1794453247.8710203
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "text": "I have refunded charge ch_1002 for $40."
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 15,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 15
+          }
+        ],
+        "promptTokenCount": 977,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 977
+          }
+        ],
+        "totalTokenCount": 992,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-28864f0d-d462-4616-a297-d484d84b6f26",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "1ac3f283-8052-4dc0-905f-176fbf4f640c",
+      "timestamp": 1794453247.873337
+    }
+  ],
+  "lastUpdateTime": 1794453247.873337
+}

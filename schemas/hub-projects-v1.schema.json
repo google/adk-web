@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/hub-projects-v1.schema.json",
+  "title": "ACC Choosable Projects (hub-projects/v1)",
+  "description": "GET /api/v1/projects (agents-cli hub projects --json): the Google Cloud projects the signed-in person can choose. hub.yaml's active, pinned, recent, and workspace-suggested projects that match the query come first, then the active projects Cloud Resource Manager's projects:search returns for the person's own credentials. A failed search adds a note and still sends saved/suggested projects. PUT /api/v1/settings/projects updates active or pinned projects in hub.yaml and answers hub-session/v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "query", "projects", "truncated", "notes"],
+  "properties": {
+    "schema": { "const": "hub-projects/v1" },
+    "query": {
+      "description": "The text the projects were matched against (id or display name); empty lists the first page.",
+      "type": "string"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["project_id", "name", "saved"],
+        "properties": {
+          "project_id": { "type": "string" },
+          "name": { "description": "The display name, or the id when the project has none.", "type": "string" },
+          "saved": { "description": "One of hub.yaml's active, pinned, or recent projects.", "type": "boolean" },
+          "pinned": { "description": "Whether the project is pinned in hub.yaml.", "type": "boolean" },
+          "recent": { "description": "Whether the project is in hub.yaml's recent projects list.", "type": "boolean" },
+          "suggested": { "description": "Whether the project was discovered from local workspace manifests or deployment metadata.", "type": "boolean" }
+        }
+      }
+    },
+    "truncated": { "description": "More projects match than were sent: narrow the query.", "type": "boolean" },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

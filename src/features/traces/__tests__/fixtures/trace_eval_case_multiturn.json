@@ -1,0 +1,89 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "where-is-order-42",
+      "agent_data": {
+        "turns": [
+          {
+            "turn_index": 0,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "Where is order 42?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "turn_index": 1,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "And order 7?"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reference": {
+        "turns": [
+          {
+            "response": {
+              "role": "model",
+              "parts": [
+                {
+                  "text": "It ships tomorrow."
+                }
+              ]
+            },
+            "tool_calls": [
+              {
+                "name": "lookup_order",
+                "args": {
+                  "order_id": "42"
+                }
+              },
+              {
+                "name": "get_shipment",
+                "args": {
+                  "order_id": "42"
+                }
+              }
+            ]
+          },
+          {
+            "response": {
+              "role": "model",
+              "parts": [
+                {
+                  "text": "Delivered."
+                }
+              ]
+            },
+            "tool_calls": []
+          }
+        ]
+      },
+      "metadata": {
+        "source": "trace",
+        "trace_id": "trace-multi",
+        "tags": [
+          "from-trace"
+        ]
+      }
+    }
+  ]
+}

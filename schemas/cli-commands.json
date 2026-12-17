@@ -1,0 +1,1975 @@
+{
+  "commands": {
+    "build": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--output",
+        "-C",
+        "-o"
+      ]
+    },
+    "create": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--adk",
+        "--agent-directory",
+        "--agent-garden",
+        "--agent-gateway",
+        "--agent-guidance-filename",
+        "--agent-runtime-identity-default",
+        "--auto-approve",
+        "--base-template",
+        "--cicd-runner",
+        "--cloud-run-identity-default",
+        "--debug",
+        "--deployment-target",
+        "--help",
+        "--interactive",
+        "--locked",
+        "--memory-bank",
+        "--no-agent-gateway",
+        "--no-skills",
+        "--output-dir",
+        "--prototype",
+        "--quiet",
+        "--region",
+        "--root-agent-name",
+        "--session-type",
+        "--skip-checks",
+        "--skip-deps",
+        "--skip-welcome",
+        "--template",
+        "--yes",
+        "-ag",
+        "-bt",
+        "-d",
+        "-dir",
+        "-i",
+        "-o",
+        "-p",
+        "-s",
+        "-t",
+        "-y"
+      ]
+    },
+    "data-ingestion": {
+      "deprecated": true,
+      "invocable": true,
+      "options": [
+        "--help"
+      ]
+    },
+    "deploy": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--agent-gateway-egress",
+        "--agent-gateway-ingress",
+        "--agent-identity",
+        "--auto-approve",
+        "--build-args",
+        "--catalog-project",
+        "--clear-env-vars",
+        "--clear-labels",
+        "--clear-secrets",
+        "--cluster-name",
+        "--concurrency",
+        "--cpu",
+        "--deployment-target",
+        "--directory",
+        "--dns-peering-domain",
+        "--dns-peering-network",
+        "--dns-peering-project",
+        "--dry-run",
+        "--dryrun",
+        "--env-vars",
+        "--environment",
+        "--events",
+        "--framework",
+        "--help",
+        "--iap",
+        "--image",
+        "--ingress",
+        "--interactive",
+        "--json",
+        "--key",
+        "--labels",
+        "--list",
+        "--max-instances",
+        "--memory",
+        "--min-instances",
+        "--network-attachment",
+        "--no-agent-identity",
+        "--no-confirm-project",
+        "--no-wait",
+        "--port",
+        "--project",
+        "--region",
+        "--remove-env-vars",
+        "--remove-labels",
+        "--remove-secrets",
+        "--secrets",
+        "--service-account",
+        "--service-name",
+        "--skip-preflight",
+        "--status",
+        "--timeout",
+        "--update-env-vars",
+        "--update-labels",
+        "--update-only",
+        "--update-secrets",
+        "--yes",
+        "-C",
+        "-d",
+        "-i",
+        "-y"
+      ]
+    },
+    "deployments": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "deployments alerts": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "deployments alerts create": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--preset",
+        "--project",
+        "--region",
+        "--resource",
+        "--target",
+        "-C"
+      ]
+    },
+    "deployments alerts list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--preset",
+        "--project",
+        "--region",
+        "--resource",
+        "--target",
+        "-C"
+      ]
+    },
+    "deployments alerts sync": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--events",
+        "--help",
+        "--json",
+        "--preset",
+        "--project",
+        "--region",
+        "--resource",
+        "--target",
+        "-C"
+      ]
+    },
+    "deployments list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--help",
+        "--json",
+        "--project",
+        "--region",
+        "-C"
+      ]
+    },
+    "deployments logs": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--limit",
+        "--page-token",
+        "--project",
+        "--query",
+        "--region",
+        "--resource",
+        "--revision",
+        "--severity",
+        "--since",
+        "--target",
+        "--until",
+        "-C"
+      ]
+    },
+    "deployments metrics": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--project",
+        "--range",
+        "--region",
+        "--resource",
+        "--revision",
+        "--target",
+        "-C"
+      ]
+    },
+    "deployments revisions": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--project",
+        "--region",
+        "--resource",
+        "--target",
+        "-C"
+      ]
+    },
+    "deployments trace": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--atif",
+        "--billing-project",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--outline",
+        "--project",
+        "--refresh",
+        "--region",
+        "--resource",
+        "--steps",
+        "--target",
+        "--trajectories",
+        "--trajectory",
+        "-C"
+      ]
+    },
+    "deployments trace-series": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--align",
+        "--billing-project",
+        "--bucket",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--fleet",
+        "--help",
+        "--json",
+        "--project",
+        "--region",
+        "--resource",
+        "--since",
+        "--target",
+        "--trajectories",
+        "--until",
+        "-C"
+      ]
+    },
+    "deployments traces": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--atif",
+        "--billing-project",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--limit",
+        "--page-token",
+        "--project",
+        "--region",
+        "--resource",
+        "--search",
+        "--session",
+        "--since",
+        "--target",
+        "--trajectories",
+        "--until",
+        "-C"
+      ]
+    },
+    "eval": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "eval analyze": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--eval-result",
+        "--help",
+        "--metric",
+        "--output",
+        "--output-format",
+        "--project",
+        "--top-k",
+        "-C",
+        "-o"
+      ]
+    },
+    "eval annotate": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--action",
+        "--agent",
+        "--blind",
+        "--case",
+        "--catalog-project",
+        "--child-trajectory",
+        "--directory",
+        "--help",
+        "--json",
+        "--key",
+        "--metric",
+        "--no-publish",
+        "--path",
+        "--project",
+        "--reason",
+        "--reviewer",
+        "--role",
+        "--score",
+        "--step",
+        "--step-end",
+        "--supersedes",
+        "--tag",
+        "--trial",
+        "--verdict",
+        "-C"
+      ]
+    },
+    "eval compare": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--json",
+        "-C"
+      ]
+    },
+    "eval dataset": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "eval dataset add-case": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--app",
+        "--case-id",
+        "--create",
+        "--directory",
+        "--expected-response",
+        "--format",
+        "--help",
+        "--json",
+        "--log-level",
+        "--overwrite",
+        "--path",
+        "--prompt",
+        "--scenarios-file",
+        "--session",
+        "--session-db",
+        "--session-file",
+        "--session-input-file",
+        "--tag",
+        "--turn",
+        "--url",
+        "--user-id",
+        "-C"
+      ]
+    },
+    "eval dataset create": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--description",
+        "--directory",
+        "--format",
+        "--help",
+        "--json",
+        "--log-level",
+        "--name",
+        "--overwrite",
+        "--path",
+        "-C"
+      ]
+    },
+    "eval dataset generate-cases": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--app",
+        "--config-file",
+        "--count",
+        "--directory",
+        "--environment-context",
+        "--format",
+        "--header",
+        "--help",
+        "--instruction",
+        "--json",
+        "--log-level",
+        "--model",
+        "--overwrite",
+        "--path",
+        "--project",
+        "--region",
+        "--session-input-file",
+        "--tag",
+        "--url",
+        "--user-id",
+        "--user-simulation-config-file",
+        "-C",
+        "-H",
+        "-n"
+      ]
+    },
+    "eval dataset list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--directory",
+        "--help",
+        "--json",
+        "--log-level",
+        "--path",
+        "-C"
+      ]
+    },
+    "eval dataset remove-case": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--directory",
+        "--help",
+        "--json",
+        "--log-level",
+        "--path",
+        "-C"
+      ]
+    },
+    "eval dataset show": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--directory",
+        "--help",
+        "--json",
+        "--log-level",
+        "--path",
+        "-C"
+      ]
+    },
+    "eval dataset synthesize": {
+      "deprecated": true,
+      "invocable": true,
+      "options": [
+        "--count",
+        "--directory",
+        "--environment-context",
+        "--help",
+        "--instruction",
+        "--max-turns",
+        "--model",
+        "--output",
+        "-C",
+        "-n",
+        "-o"
+      ]
+    },
+    "eval experiment": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "eval experiment add-run": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--directory",
+        "--help",
+        "--json",
+        "--path",
+        "--run",
+        "-C"
+      ]
+    },
+    "eval experiment delete": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--auto-approve",
+        "--directory",
+        "--help",
+        "--interactive",
+        "--json",
+        "--path",
+        "--yes",
+        "-C",
+        "-i",
+        "-y"
+      ]
+    },
+    "eval experiment list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--help",
+        "--json",
+        "--path",
+        "--project",
+        "-C"
+      ]
+    },
+    "eval experiment remove-run": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--directory",
+        "--help",
+        "--json",
+        "--path",
+        "--run",
+        "-C"
+      ]
+    },
+    "eval experiment save": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--baseline",
+        "--description",
+        "--directory",
+        "--force",
+        "--help",
+        "--id",
+        "--json",
+        "--name",
+        "--path",
+        "--run",
+        "-C"
+      ]
+    },
+    "eval experiment set-baseline": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--clear",
+        "--directory",
+        "--help",
+        "--json",
+        "--path",
+        "-C"
+      ]
+    },
+    "eval experiment show": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--help",
+        "--json",
+        "--path",
+        "--project",
+        "-C"
+      ]
+    },
+    "eval experiment update": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--baseline",
+        "--clear-baseline",
+        "--clear-description",
+        "--description",
+        "--directory",
+        "--help",
+        "--json",
+        "--name",
+        "--path",
+        "--run",
+        "-C"
+      ]
+    },
+    "eval export": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--catalog-project",
+        "--directory",
+        "--help",
+        "--json",
+        "--pending",
+        "-C"
+      ]
+    },
+    "eval generate": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--app-name",
+        "--case",
+        "--concurrency",
+        "--dataset",
+        "--directory",
+        "--format",
+        "--header",
+        "--help",
+        "--json",
+        "--label",
+        "--link",
+        "--log-level",
+        "--mode",
+        "--output",
+        "--replay",
+        "--retries",
+        "--samples",
+        "--tag",
+        "--timeout",
+        "--trials",
+        "--url",
+        "-C",
+        "-H",
+        "-d",
+        "-o"
+      ]
+    },
+    "eval grade": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--config",
+        "--dataset",
+        "--directory",
+        "--fail-under",
+        "--help",
+        "--json",
+        "--metrics",
+        "--no-fail-exit",
+        "--no-publish",
+        "--output",
+        "--output-run",
+        "--project",
+        "--qps",
+        "--region",
+        "--traces",
+        "-C",
+        "-c",
+        "-o"
+      ]
+    },
+    "eval labels": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "eval labels list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--case",
+        "--catalog-project",
+        "--directory",
+        "--help",
+        "--include-superseded",
+        "--json",
+        "--path",
+        "--project",
+        "--trial",
+        "-C"
+      ]
+    },
+    "eval metric": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "eval metric list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--config",
+        "--directory",
+        "--help",
+        "--json",
+        "--path",
+        "-C"
+      ]
+    },
+    "eval optimize": {
+      "deprecated": true,
+      "invocable": true,
+      "options": [
+        "--config",
+        "--dataset",
+        "--directory",
+        "--help",
+        "--target-metric",
+        "-C"
+      ]
+    },
+    "eval results": {
+      "deprecated": true,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--output",
+        "--project",
+        "--region",
+        "--run-id",
+        "-C",
+        "-o"
+      ]
+    },
+    "eval run": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--app-name",
+        "--case",
+        "--catalog-project",
+        "--concurrency",
+        "--config",
+        "--dataset",
+        "--directory",
+        "--events",
+        "--experiment",
+        "--fail-under",
+        "--format",
+        "--header",
+        "--help",
+        "--json",
+        "--label",
+        "--link",
+        "--log-level",
+        "--metrics",
+        "--mode",
+        "--no-fail-exit",
+        "--no-publish",
+        "--output",
+        "--print-detailed-results",
+        "--project",
+        "--qps",
+        "--region",
+        "--retries",
+        "--retry-errors",
+        "--samples",
+        "--tag",
+        "--timeout",
+        "--trials",
+        "--url",
+        "-C",
+        "-H",
+        "-c",
+        "-d",
+        "-o"
+      ]
+    },
+    "eval runs": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "eval runs list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--cases",
+        "--catalog-project",
+        "--directory",
+        "--harbor-results",
+        "--help",
+        "--json",
+        "--path",
+        "--project",
+        "-C"
+      ]
+    },
+    "eval runs show": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--harbor-results",
+        "--help",
+        "--json",
+        "--path",
+        "--project",
+        "-C"
+      ]
+    },
+    "eval runs summary": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--help",
+        "--json",
+        "--project"
+      ]
+    },
+    "eval runs tag": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--json",
+        "--label",
+        "--link",
+        "--path",
+        "--remove",
+        "--tag",
+        "-C"
+      ]
+    },
+    "eval runs trajectory": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--events",
+        "--harbor-results",
+        "--help",
+        "--json",
+        "--path",
+        "--project",
+        "-C"
+      ]
+    },
+    "eval submit": {
+      "deprecated": true,
+      "invocable": true,
+      "options": [
+        "--config",
+        "--dataset",
+        "--dest",
+        "--directory",
+        "--display-name",
+        "--experiment",
+        "--help",
+        "--metrics",
+        "--project",
+        "--region",
+        "--resource-name",
+        "-C"
+      ]
+    },
+    "extension": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "extension add": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--auto-approve",
+        "--directory",
+        "--global",
+        "--help",
+        "--interactive",
+        "--ref",
+        "--version",
+        "--yes",
+        "-C",
+        "-i",
+        "-y"
+      ]
+    },
+    "extension check": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--help",
+        "--json",
+        "--run-hooks",
+        "--timeout"
+      ]
+    },
+    "extension config": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "extension config get": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--directory",
+        "--fleet",
+        "--help",
+        "--json",
+        "-C"
+      ]
+    },
+    "extension config list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--directory",
+        "--fleet",
+        "--help",
+        "--json",
+        "-C"
+      ]
+    },
+    "extension config set": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--directory",
+        "--fleet",
+        "--help",
+        "--json",
+        "--project",
+        "--scope",
+        "--unset",
+        "--value-json",
+        "-C"
+      ]
+    },
+    "extension list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--json",
+        "-C"
+      ]
+    },
+    "extension remove": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--auto-approve",
+        "--directory",
+        "--global",
+        "--help",
+        "--interactive",
+        "--yes",
+        "-C",
+        "-i",
+        "-y"
+      ]
+    },
+    "extension update": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--auto-approve",
+        "--directory",
+        "--help",
+        "--interactive",
+        "--to",
+        "--yes",
+        "-C",
+        "-i",
+        "-y"
+      ]
+    },
+    "hub": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "hub actions": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--extension",
+        "--fleet",
+        "--help",
+        "--json",
+        "--target"
+      ]
+    },
+    "hub actions finish": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--extension",
+        "--fleet",
+        "--help",
+        "--json",
+        "--param"
+      ]
+    },
+    "hub actions run": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--confirmed",
+        "--events",
+        "--extension",
+        "--fleet",
+        "--help",
+        "--json",
+        "--param",
+        "--target"
+      ]
+    },
+    "hub add": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--auto-approve",
+        "--catalog-project",
+        "--deployed-by",
+        "--deployed-project",
+        "--directory",
+        "--dry-run",
+        "--environment",
+        "--eval-source",
+        "--exclude",
+        "--fleet",
+        "--framework",
+        "--framework-version",
+        "--harness",
+        "--help",
+        "--interactive",
+        "--json",
+        "--language",
+        "--local",
+        "--manifest-path",
+        "--offline",
+        "--owner",
+        "--protocol",
+        "--ref",
+        "--region",
+        "--replace",
+        "--repo",
+        "--run-url",
+        "--scan",
+        "--target",
+        "--telemetry-dataset",
+        "--tier",
+        "--trajectories",
+        "--url",
+        "--yes",
+        "-C",
+        "-i",
+        "-y"
+      ]
+    },
+    "hub agents": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "hub agents list": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--all",
+        "--directory",
+        "--events",
+        "--extensions",
+        "--help",
+        "--json",
+        "--lifecycle",
+        "--no-extensions",
+        "--no-lifecycle",
+        "--project",
+        "--refresh",
+        "--unlisted",
+        "-C"
+      ]
+    },
+    "hub agents path": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--json",
+        "-C"
+      ]
+    },
+    "hub agents search": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--json",
+        "-C"
+      ]
+    },
+    "hub fleet-metrics": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--help",
+        "--json",
+        "--no-turns",
+        "--project",
+        "--range",
+        "--turns",
+        "-C"
+      ]
+    },
+    "hub link": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--auto-approve",
+        "--catalog-project",
+        "--directory",
+        "--environment",
+        "--help",
+        "--interactive",
+        "--region",
+        "--target",
+        "--yes",
+        "-C",
+        "-i",
+        "-y"
+      ]
+    },
+    "hub logs": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--follow",
+        "--help",
+        "-f"
+      ]
+    },
+    "hub metrics": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--json",
+        "--window",
+        "-C"
+      ]
+    },
+    "hub migrate-registry": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--auto-approve",
+        "--catalog-project",
+        "--directory",
+        "--dry-run",
+        "--help",
+        "--interactive",
+        "--yes",
+        "-C",
+        "-i",
+        "-y"
+      ]
+    },
+    "hub panels": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--extension",
+        "--fleet",
+        "--help",
+        "--item",
+        "--json",
+        "--panel",
+        "--target"
+      ]
+    },
+    "hub projects": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--json",
+        "--limit",
+        "--query",
+        "-C"
+      ]
+    },
+    "hub projects set": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--clear-pinned",
+        "--help",
+        "--json",
+        "--pinned",
+        "--project"
+      ]
+    },
+    "hub remove": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--auto-approve",
+        "--catalog-project",
+        "--deployment-id",
+        "--directory",
+        "--environment",
+        "--help",
+        "--interactive",
+        "--local",
+        "--resource",
+        "--yes",
+        "-C",
+        "-i",
+        "-y"
+      ]
+    },
+    "hub restart": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--help"
+      ]
+    },
+    "hub serve": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--host",
+        "--logo",
+        "--open",
+        "--port",
+        "--port-fallback",
+        "--ui-dir",
+        "-C"
+      ]
+    },
+    "hub session": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--help",
+        "--json"
+      ]
+    },
+    "hub signals": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--category",
+        "--directory",
+        "--help",
+        "--json",
+        "--project",
+        "--state",
+        "--view",
+        "-C"
+      ]
+    },
+    "hub signals show": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--directory",
+        "--help",
+        "--json",
+        "--project",
+        "-C"
+      ]
+    },
+    "hub start": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--help"
+      ]
+    },
+    "hub status": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--extension",
+        "--fleet",
+        "--help",
+        "--json"
+      ]
+    },
+    "hub stop": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--help"
+      ]
+    },
+    "hub tabs": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--driver",
+        "--fleet",
+        "--help",
+        "--json",
+        "--target"
+      ]
+    },
+    "hub tabs start": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--driver",
+        "--help",
+        "--json",
+        "--target"
+      ]
+    },
+    "hub traces": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--atif",
+        "--fleet",
+        "--help",
+        "--json",
+        "--limit",
+        "--since",
+        "--target",
+        "--trace-id",
+        "--until"
+      ]
+    },
+    "info": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--json",
+        "-C"
+      ]
+    },
+    "infra": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "infra cicd": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--apply",
+        "--cicd-project",
+        "--cicd-runner",
+        "--create",
+        "--debug",
+        "--dev-project",
+        "--directory",
+        "--force",
+        "--force-bucket",
+        "--github-app-installation-id",
+        "--github-pat",
+        "--help",
+        "--host-connection-name",
+        "--interactive",
+        "--local-state",
+        "--prod-project",
+        "--region",
+        "--repository-name",
+        "--repository-owner",
+        "--staging-project",
+        "-C",
+        "-i"
+      ]
+    },
+    "infra datastore": {
+      "deprecated": true,
+      "invocable": true,
+      "options": [
+        "--help"
+      ]
+    },
+    "infra show": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--help",
+        "--include-sensitive",
+        "--json",
+        "-C"
+      ]
+    },
+    "infra single-project": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--apply",
+        "--directory",
+        "--help",
+        "--project",
+        "-C"
+      ]
+    },
+    "install": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--clean",
+        "--directory",
+        "--help",
+        "--locked",
+        "-C"
+      ]
+    },
+    "lint": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--directory",
+        "--fix",
+        "--help",
+        "--mypy",
+        "--skip-codespell",
+        "--skip-ty",
+        "-C"
+      ]
+    },
+    "login": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--help",
+        "--interactive",
+        "--status",
+        "-i"
+      ]
+    },
+    "observability": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "observability disable": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--backend",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--project",
+        "--region",
+        "--service-name",
+        "-C",
+        "-e"
+      ]
+    },
+    "observability enable": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--auto-approve",
+        "--backend",
+        "--dataset",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--project",
+        "--provision-only",
+        "--region",
+        "--service-name",
+        "--writer",
+        "--yes",
+        "-C",
+        "-e",
+        "-y"
+      ]
+    },
+    "observability status": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--directory",
+        "--environment",
+        "--help",
+        "--json",
+        "--project",
+        "--region",
+        "--service-name",
+        "-C",
+        "-e"
+      ]
+    },
+    "playground": {
+      "deprecated": true,
+      "invocable": true,
+      "options": [
+        "--browser",
+        "--directory",
+        "--entry",
+        "--fallback",
+        "--help",
+        "--host",
+        "--legacy",
+        "--no-browser",
+        "--no-open",
+        "--no-reload-agents",
+        "--open",
+        "--otel-to-cloud",
+        "--port",
+        "--reload-agents",
+        "-C"
+      ]
+    },
+    "publish": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "publish gemini": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent-card-url",
+        "--agent-runtime-id",
+        "--authorization-id",
+        "--auto-approve",
+        "--deployment-target",
+        "--description",
+        "--directory",
+        "--display-name",
+        "--events",
+        "--gemini-app-id",
+        "--gemini-enterprise-app-id",
+        "--help",
+        "--interactive",
+        "--json",
+        "--list",
+        "--metadata-file",
+        "--project",
+        "--project-id",
+        "--project-number",
+        "--registration-type",
+        "--tool-description",
+        "--yes",
+        "-C",
+        "-d",
+        "-i",
+        "-y"
+      ]
+    },
+    "run": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--app-name",
+        "--directory",
+        "--file",
+        "--header",
+        "--help",
+        "--mode",
+        "--otel-to-cloud",
+        "--session-id",
+        "--start-server",
+        "--stop-server",
+        "--url",
+        "--verbose",
+        "-C",
+        "-H",
+        "-f",
+        "-v"
+      ]
+    },
+    "scaffold": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "scaffold create": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--adk",
+        "--agent-directory",
+        "--agent-garden",
+        "--agent-gateway",
+        "--agent-guidance-filename",
+        "--agent-runtime-identity-default",
+        "--auto-approve",
+        "--base-template",
+        "--cicd-runner",
+        "--cloud-run-identity-default",
+        "--debug",
+        "--deployment-target",
+        "--help",
+        "--interactive",
+        "--locked",
+        "--memory-bank",
+        "--no-agent-gateway",
+        "--no-skills",
+        "--output-dir",
+        "--prototype",
+        "--quiet",
+        "--region",
+        "--root-agent-name",
+        "--session-type",
+        "--skip-checks",
+        "--skip-deps",
+        "--skip-welcome",
+        "--template",
+        "--yes",
+        "-ag",
+        "-bt",
+        "-d",
+        "-dir",
+        "-i",
+        "-o",
+        "-p",
+        "-s",
+        "-t",
+        "-y"
+      ]
+    },
+    "scaffold enhance": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--adk",
+        "--agent-directory",
+        "--agent-garden",
+        "--agent-gateway",
+        "--agent-guidance-filename",
+        "--agent-runtime-identity-default",
+        "--auto-approve",
+        "--base-template",
+        "--cicd-runner",
+        "--cloud-run-identity-default",
+        "--debug",
+        "--deployment-target",
+        "--directory",
+        "--dry-run",
+        "--dryrun",
+        "--force",
+        "--from-adk-project",
+        "--help",
+        "--interactive",
+        "--memory-bank",
+        "--name",
+        "--no-agent-gateway",
+        "--prefer-new",
+        "--prototype",
+        "--region",
+        "--session-type",
+        "--skip-checks",
+        "--skip-deps",
+        "--skip-welcome",
+        "--yes",
+        "-C",
+        "-ag",
+        "-bt",
+        "-d",
+        "-dir",
+        "-i",
+        "-p",
+        "-s",
+        "-y"
+      ]
+    },
+    "scaffold upgrade": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--auto-approve",
+        "--debug",
+        "--directory",
+        "--dry-run",
+        "--dryrun",
+        "--force",
+        "--help",
+        "--interactive",
+        "--yes",
+        "-C",
+        "-i",
+        "-y"
+      ]
+    },
+    "setup": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--coding-agent",
+        "--dev",
+        "--dry-run",
+        "--dryrun",
+        "--help",
+        "--interactive",
+        "--skills-source",
+        "--skip-auth",
+        "--workspace",
+        "-i"
+      ]
+    },
+    "sources": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "sources catalog": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--catalog-project",
+        "--help",
+        "--json",
+        "--project",
+        "--source"
+      ]
+    },
+    "sources query": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--agent",
+        "--catalog-project",
+        "--env",
+        "--group-by",
+        "--help",
+        "--json",
+        "--measure",
+        "--project",
+        "--range",
+        "--source"
+      ]
+    },
+    "sources setup": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--auto-approve",
+        "--events",
+        "--help",
+        "--json",
+        "--project",
+        "--yes",
+        "-y"
+      ]
+    },
+    "sources status": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--catalog-project",
+        "--help",
+        "--json",
+        "--project"
+      ]
+    },
+    "telemetry": {
+      "deprecated": false,
+      "invocable": false,
+      "options": [
+        "--help"
+      ]
+    },
+    "telemetry disable": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--help",
+        "--json"
+      ]
+    },
+    "telemetry enable": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--help",
+        "--json"
+      ]
+    },
+    "telemetry status": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--help",
+        "--json"
+      ]
+    },
+    "ui": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--browser",
+        "--directory",
+        "--entry",
+        "--fallback",
+        "--help",
+        "--host",
+        "--legacy",
+        "--no-browser",
+        "--no-open",
+        "--no-reload-agents",
+        "--open",
+        "--otel-to-cloud",
+        "--playground",
+        "--port",
+        "--reload-agents",
+        "-C"
+      ]
+    },
+    "update": {
+      "deprecated": false,
+      "invocable": true,
+      "options": [
+        "--auto-approve",
+        "--help",
+        "--interactive",
+        "--workspace",
+        "--yes",
+        "-i",
+        "-y"
+      ]
+    }
+  },
+  "generated_by": "uv run --frozen python tools/schemas/dump_cli_commands.py",
+  "schema": "cli-commands/v1"
+}

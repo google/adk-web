@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/trace-outline-v1.schema.json",
+  "title": "trace-outline/v1 and trace-steps/v1",
+  "description": "Routes 8b and 8c of api-v1-routes.md (Q12): `GET /agents/{agent}/traces/{trace_id}/outline` (`agents-cli deployments trace ID --outline --json`; the hub runs route 8's command and derives the view) returns every step of one trajectory with light fields only, plus the envelope of route 8's document (everything but `steps`, kept as is: session_id, agent, final_metrics, extra with reader_notes). `GET .../steps/N-M` (`--steps N-M`) returns the full ATIF steps of that range. Additive: route 8 is unchanged. Both views are derived from route 8's document, so they read what route 8 reads.",
+  "oneOf": [{ "$ref": "#/$defs/outline" }, { "$ref": "#/$defs/steps" }],
+  "$defs": {
+    "outline": {
+      "type": "object",
+      "required": ["schema", "schema_version", "session_id", "agent", "steps"],
+      "properties": {
+        "schema": { "const": "trace-outline/v1" },
+        "schema_version": { "type": "string", "pattern": "^ATIF-v(1\\.\\d+|2\\.\\d+)$", "description": "What the steps are. For ATIF-v2.0 the rows have the same keys; `metrics` has the 2.0 names (input_tokens, output_tokens, ...) and the envelope is the chosen trajectory's (`extensions`, not `extra`)." },
+        "trajectories": { "type": "array", "description": "ATIF 2.0 bundle only: one line per trajectory (`trajectory_id`, `parent_trajectory_id`, `parent_action_id`, `parent_step_id`, `agent_name`, `step_count`). The steps are the root's unless `?trajectory=<id>` (`--trajectory`) names another.", "items": { "type": "object", "required": ["trajectory_id"] } },
+        "session_id": { "type": "string", "minLength": 1 },
+        "agent": { "type": "object" },
+        "final_metrics": { "type": "object" },
+        "extra": { "type": "object" },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["step_id", "source", "tool_names", "error", "preview"],
+            "additionalProperties": false,
+            "properties": {
+              "step_id": { "type": "integer", "minimum": 1 },
+              "source": { "type": "string", "enum": ["system", "user", "agent"] },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "model_name": { "type": "string" },
+              "tool_names": { "type": "array", "items": { "type": "string" } },
+              "error": { "type": "boolean", "description": "The step, or one of its tool results, failed." },
+              "metrics": { "type": "object" },
+              "node": { "type": "string", "description": "The ADK 2.0 workflow node the step ran in (`extra.node`); absent outside a workflow or when the name is ambiguous in its invocation." },
+              "node_path": { "type": "string", "description": "The node's full path, e.g. `flow@1/billing@1`." },
+              "node_run": { "type": "integer", "minimum": 0, "description": "The `@N` of the node path: 1 for its first run, 2 for the second (a loop)." },
+              "invocation_id": { "type": "string" },
+              "content_chars": { "type": "integer", "minimum": 0, "description": "Characters the step adds to the context window: message, reasoning, tool arguments and results. The viewer's context series reads it, so a run opened from the outline draws the whole document's figures." },
+              "out_chars": { "type": "integer", "minimum": 0, "description": "Characters the model wrote: message, reasoning and tool arguments." },
+              "span_archetype": { "type": "string", "maxLength": 200, "description": "`extra.span.archetype`, which lenses are resolved by." },
+              "span_driver": { "type": "string", "maxLength": 200, "description": "`extra.span.driver` (a harness's driver)." },
+              "span_agent": { "type": "string", "maxLength": 200, "description": "The agent that ran the step (`extra.span.agent`; 2.0: the same in the ADK extension), which the viewer groups a multi-agent run by." },
+              "started_at": { "type": "string", "format": "date-time", "description": "When the step's model call started (`extra.started_at`)." },
+              "ended_at": { "type": "string", "format": "date-time", "description": "ATIF 2.0: when the step ended (`end_time`: its last action), which is later than `started_at` plus `duration_ms` when tools ran." },
+              "duration_ms": { "type": "integer", "minimum": 0, "description": "Length of the step's model call (`extra.duration_ms`)." },
+              "stop_reason": { "type": "string", "description": "ATIF 2.0: the step's stop reason (completed, tools, max_tokens, refused, errored)." },
+              "subagent_trajectory_ids": { "type": "array", "items": { "type": "string" }, "description": "ATIF 2.0 bundle: the child trajectories the step's calls ran." },
+              "route": { "type": "object", "required": ["from", "to"], "description": "A workflow route decision (`extra.route`): `from` the node name, `to` the route value as recorded (string, number, boolean or list)." },
+              "tool_times": { "type": "array", "description": "One entry per name in `tool_names`, in order: that call's own `started_at`, `ended_at` and `duration_ms` (1.x: its result's `extra`; 2.0: the action's `start_time` and `end_time`), each only when present. Absent when no call has a time. The waterfall draws parallel calls by them.", "items": { "type": "object", "properties": { "started_at": { "type": "string" }, "ended_at": { "type": "string" }, "duration_ms": { "type": "integer", "minimum": 0 } } } },
+              "has_message": { "const": true, "description": "Present when the step has message text: `preview` then starts with it. Absent when `preview` is a tool result or the tool names (the viewer tells narration from a result by it)." },
+              "preview": { "type": "string", "maxLength": 200, "description": "First 200 characters of the message, else of the first tool result, else the tool names after an arrow." }
+            }
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "object",
+      "required": ["schema", "session_id", "total_steps", "steps"],
+      "properties": {
+        "schema": { "const": "trace-steps/v1" },
+        "schema_version": { "type": "string", "pattern": "^ATIF-v(1\\.\\d+|2\\.\\d+)$", "description": "What the steps are." },
+        "trajectory_id": { "type": "string", "description": "ATIF 2.0: the trajectory the range was read from (a bundle's root unless `?trajectory=<id>`)." },
+        "session_id": { "type": "string" },
+        "total_steps": { "type": "integer", "minimum": 0, "description": "Steps in the document, not in the range." },
+        "request_shared": { "type": "object", "description": "Entries of the document's `extra.request_shared` (ATIF 2.0: `extensions[\"com.google.adk\"].request_shared`) that the returned steps refer to by `extra.request.system_ref` / `tools_ref` (2.0: in `extensions[\"com.google.adk\"].request`): `{system: {ref: text}, tools: {ref: [{name, description}]}}`." },
+        "steps": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "type": "object", "required": ["step_id", "source"], "description": "A step as in commands/deployments-trace.schema.json (1.x, with `message`; or ATIF 2.0, with `content` and `actions`)." }
+        }
+      }
+    }
+  }
+}

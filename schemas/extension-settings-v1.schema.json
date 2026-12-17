@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/extension-settings-v1.schema.json",
+  "title": "Extension Settings (extension-settings/v1)",
+  "description": "Output of `GET` and `PUT /api/v1/extensions/{extension}/settings` (`agents-cli extension config`): typed, scoped per-extension client preferences (`user < project < agent`, plus `fleet`) backed by `hub.<ext>.settings` declarations and CLI-owned config storage. `secret_ref` holds Secret Manager references only, never literal secrets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "extension", "settings", "notes"],
+  "properties": {
+    "schema": {
+      "const": "extension-settings/v1"
+    },
+    "extension": {
+      "type": "string",
+      "minLength": 1
+    },
+    "settings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/settingSpec"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Validation notes, skipped declarations, or scope notes as sentences."
+    }
+  },
+  "$defs": {
+    "settingScope": {
+      "type": "string",
+      "enum": ["user", "project", "agent", "fleet"]
+    },
+    "settingSource": {
+      "type": "string",
+      "enum": ["default", "user", "project", "agent", "fleet"]
+    },
+    "settingValue": {
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        { "type": "null" }
+      ],
+      "description": "Typed setting value matching `type`, or null when unset or reset to fallback."
+    },
+    "settingOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label"],
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "settingSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "type", "scope"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+          "description": "Stable setting key within the extension."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "type": {
+          "type": "string",
+          "enum": ["enum", "bool", "number", "string", "agents", "secret_ref"],
+          "description": "Input control type. `secret_ref` accepts Secret Manager references only (never literal secrets)."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/settingOption"
+          },
+          "description": "Selectable choices when `type` is `enum`."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Optional unit label for `number` settings (for example `minutes`, `usd`)."
+        },
+        "default": {
+          "$ref": "#/$defs/settingValue"
+        },
+        "scope": {
+          "$ref": "#/$defs/settingScope",
+          "description": "Primary scope where this setting applies."
+        },
+        "quick": {
+          "type": "boolean",
+          "description": "True when eligible to appear in the toolbar popup's quick settings (up to 3 `enum` or `bool` controls)."
+        },
+        "value": {
+          "$ref": "#/$defs/settingValue",
+          "description": "Resolved effective value for the requested context."
+        },
+        "effective_from": {
+          "$ref": "#/$defs/settingSource",
+          "description": "Which precedence layer supplied `value` (`default`, `user`, `project`, `agent`, or `fleet`)."
+        }
+      }
+    },
+    "settingWrite": {
+      "title": "Extension Setting Write (PUT body)",
+      "description": "Request body for `PUT /api/v1/extensions/{extension}/settings`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value", "scope"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+        },
+        "value": {
+          "$ref": "#/$defs/settingValue"
+        },
+        "scope": {
+          "$ref": "#/$defs/settingScope"
+        },
+        "agent": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target agent name when `scope` is `agent`."
+        }
+      }
+    }
+  }
+}

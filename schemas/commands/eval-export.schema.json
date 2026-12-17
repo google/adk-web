@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-export.schema.json",
+  "title": "Eval Export Output (eval-export/v1)",
+  "description": "Output of `agents-cli eval export --pending --json`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "home_project", "published", "failed", "notes"],
+  "properties": {
+    "schema": { "const": "eval-export/v1" },
+    "home_project": { "type": "string", "minLength": 1 },
+    "published": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run_id", "agent", "uri", "skipped", "unpushed_commit"],
+        "properties": {
+          "run_id": { "type": "string", "minLength": 1 },
+          "agent": { "type": "string", "minLength": 1 },
+          "uri": { "type": "string", "minLength": 1 },
+          "skipped": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "unpushed_commit": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "failed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run_id", "bundle_dir", "error"],
+        "properties": {
+          "run_id": { "type": "string", "minLength": 1 },
+          "bundle_dir": { "type": "string", "minLength": 1 },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "labels_synced": {
+      "type": "array",
+      "description": "Local human label JSONL files mirrored to the home catalog bucket.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "agent", "uri", "appended_count"],
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "agent": { "type": "string", "minLength": 1 },
+          "uri": { "type": "string", "pattern": "^gs://.+" },
+          "appended_count": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "labels_failed": {
+      "type": "array",
+      "description": "Local human label JSONL files that failed to mirror to the home catalog bucket.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "error"],
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

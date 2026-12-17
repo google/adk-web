@@ -1,0 +1,96 @@
+{
+ "schema_version": "ATIF-v1.8",
+ "session_id": "s-1",
+ "agent": {
+  "name": "claude-code",
+  "version": "2.1.308",
+  "model_name": "claude-sonnet-4-5-20250929"
+ },
+ "final_metrics": {
+  "total_prompt_tokens": 48804,
+  "total_completion_tokens": 217,
+  "total_cached_tokens": 44069,
+  "total_cost_usd": 0.022814300000000003,
+  "total_steps": 4
+ },
+ "schema": "trace-outline/v1",
+ "steps": [
+  {
+   "step_id": 1,
+   "source": "user",
+   "tool_names": [],
+   "error": false,
+   "preview": "Create hello.txt containing hi, then list the directory.",
+   "content_chars": 56,
+   "out_chars": 56,
+   "has_message": true,
+   "timestamp": "2026-10-24T09:14:02.120Z"
+  },
+  {
+   "step_id": 2,
+   "source": "agent",
+   "tool_names": [
+    "Write"
+   ],
+   "error": false,
+   "preview": "I'll create the file.",
+   "content_chars": 206,
+   "out_chars": 151,
+   "has_message": true,
+   "timestamp": "2026-10-24T09:14:04.512Z",
+   "model_name": "claude-sonnet-4-5-20250929",
+   "metrics": {
+    "prompt_tokens": 15996,
+    "completion_tokens": 118,
+    "cached_tokens": 11873,
+    "cost_usd": 0.0138606,
+    "extra": {
+     "cache_creation_input_tokens": 4120
+    }
+   }
+  },
+  {
+   "step_id": 3,
+   "source": "agent",
+   "tool_names": [
+    "Bash"
+   ],
+   "error": false,
+   "preview": "total 12\ndrwxr-xr-x 2 runner runner 4096 Oct 24 09:14 .\ndrwxr-xr-x 5 runner runner 4096 Oct 24 09:10 ..\n-rw-r--r-- 1 runner runner    3 Oct 24 09:14 hello.txt",
+   "content_chars": 222,
+   "out_chars": 64,
+   "timestamp": "2026-10-24T09:14:07.004Z",
+   "model_name": "claude-sonnet-4-5-20250929",
+   "metrics": {
+    "prompt_tokens": 16209,
+    "completion_tokens": 74,
+    "cached_tokens": 15993,
+    "cost_usd": 0.004475600000000001,
+    "extra": {
+     "cache_creation_input_tokens": 210
+    }
+   }
+  },
+  {
+   "step_id": 4,
+   "source": "agent",
+   "tool_names": [],
+   "error": false,
+   "preview": "Created `hello.txt` with `hi`. The directory now holds only that file.",
+   "content_chars": 70,
+   "out_chars": 70,
+   "has_message": true,
+   "timestamp": "2026-10-24T09:14:08.640Z",
+   "model_name": "claude-sonnet-4-5-20250929",
+   "metrics": {
+    "prompt_tokens": 16599,
+    "completion_tokens": 25,
+    "cached_tokens": 16203,
+    "cost_usd": 0.0044781000000000005,
+    "extra": {
+     "cache_creation_input_tokens": 391
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/source-status-v1.schema.json",
+  "title": "ACC Data Source Readiness (source-status/v1)",
+  "description": "Output of `agents-cli sources status --json` and response of `GET /api/v1/sources`. Reports every metric source and signal producer's readiness as checked for the signed-in person, along with declared setup requirements so cards show actionable onboarding instead of a dash or 0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "sources", "notes"],
+  "properties": {
+    "schema": { "const": "source-status/v1" },
+    "project": { "type": ["string", "null"] },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sourceStatusEntry" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": ["ready", "needs_setup", "no_access", "unavailable", "off"]
+    },
+    "requirementKind": {
+      "type": "string",
+      "enum": ["api", "iam_role", "tier", "billing", "allowlist", "config"]
+    },
+    "who": {
+      "type": "string",
+      "enum": ["self", "project_admin", "org_admin", "billing_admin"]
+    },
+    "how": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "console_url": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 2000 },
+        "docs_url": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 2000 }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "label", "satisfied", "who", "how"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/requirementKind" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "satisfied": { "type": "boolean" },
+        "who": { "$ref": "#/$defs/who" },
+        "self_serve": {
+          "type": "boolean",
+          "description": "True only for free, reversible steps (such as enabling an API with no fee) that `agents-cli sources setup` may run after user confirmation."
+        },
+        "cost_note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Pricing note quoted from the product's pricing page."
+        },
+        "how": { "$ref": "#/$defs/how" }
+      }
+    },
+    "sourceKind": {
+      "type": "string",
+      "enum": ["builtin", "extension", "external"]
+    },
+    "metricKind": {
+      "type": "string",
+      "enum": ["count", "ratio", "percentile", "flow", "stock"]
+    },
+    "metricUnit": {
+      "type": "string",
+      "enum": ["count", "ratio", "ms", "seconds", "tokens", "usd", "agents", "bytes", "custom"]
+    },
+    "measureDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "unit", "kind"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "unit": { "$ref": "#/$defs/metricUnit" },
+        "unit_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Display unit suffix when `unit` is `custom` or needs refinement (for example `req/s`)."
+        },
+        "kind": { "$ref": "#/$defs/metricKind" },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          },
+          "description": "Supported group-by dimensions (for example `agent`, `env`, `model`, `service`, `region`)."
+        },
+        "caveats": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "sourceStatusEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "category", "status", "feeds", "requirements"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": {
+          "$ref": "#/$defs/sourceKind",
+          "description": "Origin of the source (`builtin`, `extension`, or `external`)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["reliability", "quality", "cost", "security", "governance", "deploy", "state"]
+        },
+        "status": { "$ref": "#/$defs/status" },
+        "feeds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Surface or metric ids this source feeds (for example `security_incidents`, `vulnerable_agents`, `alerts`, `latency_p95`)."
+        },
+        "dynamic_catalog": {
+          "type": "boolean",
+          "description": "True when additional workspace-defined measures are discovered lazily via `GET /api/v1/sources/{source}/catalog` instead of boot-time subprocess reads."
+        },
+        "measures": {
+          "type": "array",
+          "description": "Static or in-process measure definitions advertised by this source with zero subprocess work.",
+          "items": { "$ref": "#/$defs/measureDef" }
+        },
+        "requirements": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/requirement" }
+        },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    }
+  }
+}

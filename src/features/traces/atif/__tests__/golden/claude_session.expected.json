@@ -1,0 +1,218 @@
+{
+ "steps": [
+  {
+   "kind": "user",
+   "phase": "user",
+   "error": false,
+   "files": [],
+   "chars": 56,
+   "outChars": 56,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "agent",
+   "phase": "edit",
+   "error": false,
+   "files": [
+    "/data/workspace/hello.txt"
+   ],
+   "chars": 206,
+   "outChars": 151,
+   "compaction": false,
+   "calls": [
+    [
+     "Write",
+     "edit",
+     false
+    ]
+   ]
+  },
+  {
+   "kind": "tool",
+   "phase": "explore",
+   "error": false,
+   "files": [],
+   "chars": 222,
+   "outChars": 64,
+   "compaction": false,
+   "calls": [
+    [
+     "Bash",
+     "run",
+     false
+    ]
+   ]
+  },
+  {
+   "kind": "agent",
+   "phase": "respond",
+   "error": false,
+   "files": [],
+   "chars": 70,
+   "outChars": 70,
+   "compaction": false,
+   "calls": []
+  }
+ ],
+ "series": {
+  "context": [
+   15996,
+   16128,
+   16323,
+   16624
+  ],
+  "ctxLevel": [
+   0,
+   2,
+   2,
+   2
+  ],
+  "prompt": [
+   0,
+   15996,
+   16209,
+   16599
+  ],
+  "completion": [
+   0,
+   118,
+   74,
+   25
+  ],
+  "cached": [
+   0,
+   11873,
+   15993,
+   16203
+  ],
+  "cost": [
+   0,
+   0.0207909,
+   0.0067134,
+   0.00671715
+  ],
+  "tokLevel": [
+   0,
+   2,
+   2,
+   2
+  ],
+  "cumTokens": [
+   0,
+   16114,
+   32397,
+   49021
+  ],
+  "cumCost": [
+   0,
+   0.0207909,
+   0.027504300000000002,
+   0.03422145
+  ],
+  "peak": 16624
+ },
+ "compactions": [],
+ "episodes": [
+  {
+   "n": 1,
+   "start": 0,
+   "end": 3,
+   "turn": 0,
+   "phase": "edit",
+   "title": "Create the file",
+   "status": "success",
+   "tokens": 49021,
+   "cost": 0.03422145,
+   "errors": 0,
+   "startTs": 1792833242120,
+   "endTs": 1792833248640,
+   "userTurn": true
+  }
+ ],
+ "episodeOf": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "turns": [
+  {
+   "n": 1,
+   "start": 0,
+   "end": 3,
+   "prompt": "Create hello.txt containing hi, then list the directory.",
+   "promptLine": "Create hello.txt containing hi, then list the directory.",
+   "ask": "Create hello.txt containing hi, then list the directory",
+   "ended": "Created hello.txt with hi. The directory now holds only that file.",
+   "epFirst": 0,
+   "epLast": 0,
+   "tokens": 49021,
+   "cost": 0.03422145,
+   "errors": 0,
+   "startTs": 1792833242120,
+   "endTs": 1792833248640,
+   "status": "success",
+   "edited": [
+    "/data/workspace/hello.txt"
+   ],
+   "tests": {
+    "passed": 0,
+    "failed": 0
+   },
+   "lastTest": null
+  }
+ ],
+ "turnOf": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "tools": [
+  {
+   "name": "Bash",
+   "calls": 1,
+   "errors": 0
+  },
+  {
+   "name": "Write",
+   "calls": 1,
+   "errors": 0
+  }
+ ],
+ "files": [
+  {
+   "path": "/data/workspace/hello.txt",
+   "short": "/data/workspace/hello.txt",
+   "touches": 1,
+   "edits": 1,
+   "steps": [
+    1
+   ]
+  }
+ ],
+ "errors": [],
+ "summary": {
+  "steps": 4,
+  "tokens": 49021,
+  "prompt": 48804,
+  "completion": 217,
+  "cached": 44069,
+  "cachedShare": 0.9029792639947545,
+  "measured": true,
+  "estimatedTokens": 0,
+  "calls": 3,
+  "cost": 0.03422145,
+  "estimatedCost": 0,
+  "start": 1792833242120,
+  "end": 1792833248640,
+  "duration": 6520,
+  "agentName": "claude-code",
+  "agentVersion": "2.1.308",
+  "model": "claude-sonnet-4-5-20250929",
+  "sessionId": "s-1",
+  "schema": "ATIF-v1.8",
+  "peak": 16624
+ }
+}

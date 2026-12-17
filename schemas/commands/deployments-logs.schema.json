@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/deployments-logs.schema.json",
+  "title": "Deployments Logs Output (deployments-logs/v1)",
+  "description": "Output of `agents-cli deployments logs --json`. Calls Cloud Logging `entries:list` as the signed-in person for Cloud Run and Agent Runtime deployments and returns `LogsResponse` fields (`entries`, `nextPageToken`, `filter`, `consoleUrl`). When the catalog knows the agent but has no deployment for the environment, the command exits 0 with empty lists, no coordinates and a note saying so.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "entries"],
+  "if": { "required": ["project"] },
+  "then": { "required": ["schema", "project", "target", "resource", "entries", "filter", "consoleUrl"] },
+  "else": {
+    "required": ["notes"],
+    "properties": { "entries": { "maxItems": 0 } }
+  },
+  "properties": {
+    "schema": { "const": "deployments-logs/v1" },
+    "project": { "type": "string", "minLength": 1 },
+    "agent": { "type": ["string", "null"] },
+    "env": { "type": ["string", "null"] },
+    "target": {
+      "type": "string",
+      "enum": ["agent_runtime", "cloud_run"]
+    },
+    "resource": { "type": "string", "minLength": 1 },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "nextPageToken": { "type": "string" },
+    "next_page_token": { "type": "string" },
+    "filter": { "type": "string", "minLength": 1 },
+    "consoleUrl": { "type": "string", "format": "uri" },
+    "telemetry": { "$ref": "#/$defs/telemetry" },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["enabled", "off", "unknown"]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "none",
+            "api_disabled",
+            "agent_telemetry_disabled",
+            "otel_sdk_disabled",
+            "unknown"
+          ]
+        },
+        "api": { "type": "string", "minLength": 1 },
+        "project": { "type": "string", "minLength": 1 },
+        "enable_command": { "type": "string", "minLength": 1 }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "timestamp", "severity", "message", "log"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "severity": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" },
+        "log": { "type": "string" },
+        "revision": { "type": "string" },
+        "instance": { "type": "string" },
+        "trace": { "type": "string" },
+        "httpRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "method": { "type": "string" },
+            "path": { "type": "string" },
+            "status": { "type": "integer" },
+            "latencyMs": { "type": "number" }
+          }
+        },
+        "payload": { "type": "object" },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    }
+  }
+}

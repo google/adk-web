@@ -1,0 +1,183 @@
+{
+  "$about": "Sites of acc/no-hand-rolled-behavior that existed when the rule landed, as counts per file and check. A count may fall, never rise; a file that is not listed fails on its first use. Never add a file or raise a count to pass: src/sdk/docs/guards.md. Deliberate updates run: node eslint-rules/no-hand-rolled-behavior.cjs --write-ratchet.",
+  "$writtenBy": {
+    "author": "maintainers",
+    "date": "2026-12-12"
+  },
+  "files": {
+    "src/features/agent/overview/lifecycle/LifecycleMini.tsx": {
+      "global-listener": 1
+    },
+    "src/features/ask/CommandBar.tsx": {
+      "arrow-keys": 2,
+      "role-listbox": 3
+    },
+    "src/features/ask/askHistory.ts": {
+      "web-storage": 3
+    },
+    "src/features/deployments/DeploymentRevisions.tsx": {
+      "raw-table": 1
+    },
+    "src/features/deployments/DeploymentsTable.tsx": {
+      "raw-table": 1
+    },
+    "src/features/deployments/logs/logRows.tsx": {
+      "raw-table": 1
+    },
+    "src/features/evals/datasets/AllAgentsDatasets.tsx": {
+      "raw-table": 1
+    },
+    "src/features/evals/datasets/DatasetDetail.tsx": {
+      "raw-table": 1
+    },
+    "src/features/evals/datasets/DatasetsView.tsx": {
+      "raw-table": 1
+    },
+    "src/features/evals/dialogs/evalRunJobStore.ts": {
+      "web-storage": 3
+    },
+    "src/features/evals/experiments/ExperimentResults.tsx": {
+      "raw-table": 2
+    },
+    "src/features/evals/experiments/ExperimentTask.tsx": {
+      "raw-table": 1
+    },
+    "src/features/evals/experiments/ExperimentsList.tsx": {
+      "raw-table": 1
+    },
+    "src/features/evals/experiments/SavedExperiments.tsx": {
+      "raw-table": 1
+    },
+    "src/features/evals/runs/AllAgentsRuns.tsx": {
+      "raw-table": 1
+    },
+    "src/features/extensions/entries/entryFirstPage.ts": {
+      "web-storage": 3
+    },
+    "src/features/fleet/FleetMatrix.tsx": {
+      "raw-table": 1
+    },
+    "src/features/fleet/extensionRows/FleetBulk.tsx": {
+      "role-toolbar": 1
+    },
+    "src/features/fleet/extensionRows/FleetExtensionRows.tsx": {
+      "raw-table": 2
+    },
+    "src/features/fleet/home/HomeTickRail.tsx": {
+      "arrow-keys": 4,
+      "global-listener": 1,
+      "role-tooltip": 1
+    },
+    "src/features/fleet/home/detail/HomeFactTable.tsx": {
+      "raw-table": 1
+    },
+    "src/features/fleet/map/FleetMap.tsx": {
+      "arrow-keys": 2,
+      "global-listener": 1
+    },
+    "src/features/fleet/tables/AllAgentsTable.tsx": {
+      "raw-table": 1
+    },
+    "src/features/fleet/tables/allAgentsColumnsStore.ts": {
+      "web-storage": 1
+    },
+    "src/features/navigation/AgentPickPage.tsx": {
+      "raw-table": 1
+    },
+    "src/features/onboarding/mesh/WelcomeShader.tsx": {
+      "global-listener": 2
+    },
+    "src/features/playground/canvas/EventsTab.tsx": {
+      "role-table": 8
+    },
+    "src/features/playground/live/liveAgents.ts": {
+      "web-storage": 4
+    },
+    "src/features/playground/useCanvasTabs.ts": {
+      "web-storage": 2
+    },
+    "src/features/traces/TracesTable.tsx": {
+      "raw-table": 1
+    },
+    "src/features/traces/list/TracesListParts.tsx": {
+      "raw-table": 1
+    },
+    "src/features/traces/run/TracesRoute.tsx": {
+      "web-storage": 2
+    },
+    "src/features/traces/trajectory/TrajectoryBand.tsx": {
+      "arrow-keys": 7,
+      "role-slider": 1
+    },
+    "src/features/traces/trajectory/TrajectoryTree.tsx": {
+      "arrow-keys": 6,
+      "role-grid": 1,
+      "role-table": 11
+    },
+    "src/features/traces/trajectory/TrajectoryView.tsx": {
+      "focusable-separator": 1
+    },
+    "src/hub/lastGoodRows.ts": {
+      "web-storage": 3
+    },
+    "src/platform/cloud/quietSignIn.ts": {
+      "web-storage": 3
+    },
+    "src/platform/extensions/AgentPanelBlocks.tsx": {
+      "raw-table": 1
+    },
+    "src/platform/extensions/ExtensionHostProvider.tsx": {
+      "web-storage": 2
+    },
+    "src/platform/extensions/declaredHooks.ts": {
+      "web-storage": 2
+    },
+    "src/platform/fleet/useFleetEvals.tsx": {
+      "web-storage": 2
+    },
+    "src/platform/navigation/followPin.ts": {
+      "web-storage": 1
+    },
+    "src/platform/shared/keyMetricsStore.ts": {
+      "web-storage": 1
+    },
+    "src/sdk/gallery/demos/gestureSound.demo.tsx": {
+      "arrow-keys": 2,
+      "global-listener": 3
+    },
+    "src/sdk/gallery/demos/listbox.demo.tsx": {
+      "arrow-keys": 2
+    },
+    "src/sdk/gallery/demos/menuButton.ts": {
+      "arrow-keys": 3,
+      "role-menu": 2
+    },
+    "src/sdk/gallery/demos/popover.demo.tsx": {
+      "arrow-keys": 1,
+      "role-menu": 2
+    },
+    "src/ui/foundation/Scrollbar.tsx": {
+      "global-listener": 2
+    },
+    "src/ui/navigation-rail/NavRailListItem.tsx": {
+      "global-listener": 1
+    },
+    "src/ui/navigation-rail/NavRailPopoutRow.tsx": {
+      "arrow-keys": 6,
+      "focus-trap": 1,
+      "global-listener": 2
+    },
+    "src/ui/shared/calm/StatusMenu.tsx": {
+      "arrow-keys": 2
+    },
+    "src/ui/shared/calm/hoverCard.tsx": {
+      "global-listener": 2
+    },
+    "src/ui/shared/table/SelectionRow.tsx": {
+      "role-toolbar": 1
+    },
+    "src/ui/shared/table/useTableColumns.ts": {
+      "web-storage": 3
+    }
+  }
+}

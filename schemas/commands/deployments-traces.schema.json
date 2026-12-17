@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/deployments-traces.schema.json",
+  "title": "Deployments Trace List Output (trace-list/v1)",
+  "description": "Output of `agents-cli deployments traces --json` (Route 7 in api-v1-routes.md). Reads the explicit `trajectories` source (`gs://`, `file:///`, or `bq://[project.]dataset`, where BigQuery reads `trajectory_summaries` with `maximum_bytes_billed = 2 GiB`, keyset paging, and optional `--search`), or reads Cloud Trace OpenTelemetry spans directly when no `trajectories` source is configured. For an agent that an extension serves, `source` is the extension's name and its `hub <name> traces` hook supplies the rows. When the catalog knows the agent but has no deployment for the environment, the list is empty and `notes` says so. With `--environment local` the command reads `<repo>/artifacts/agent_events/*.jsonl` of the agent's local repo instead (`source` is `local`, `location.uri` is repo-relative): `--search` is ignored, `--since` and `--until` filter on file modification time, and `--page-token` is `<mtime_ns>:<file name>`. `local` is therefore a reserved environment name. It is refused on the team instance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "agent",
+    "source",
+    "content_captured",
+    "bigquery_provisioned",
+    "traces"
+  ],
+  "properties": {
+    "schema": { "const": "trace-list/v1" },
+    "agent": { "type": "string", "minLength": 1 },
+    "env": { "type": "string" },
+    "source": {
+      "type": "string",
+      "anyOf": [
+        { "enum": ["cloud_trace", "bigquery", "gcs", "file", "local"] },
+        { "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$", "description": "The name of the extension whose `hub <name> traces` hook listed the runs." }
+      ]
+    },
+    "content_captured": { "type": "boolean" },
+    "bigquery_provisioned": { "type": "boolean" },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "uri"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["cloud_trace", "bigquery", "gcs", "local"]
+        },
+        "uri": { "type": "string", "minLength": 1 }
+      }
+    },
+    "traces": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/trace" }
+    },
+    "next_page_token": { "type": "string" },
+    "telemetry": { "$ref": "#/$defs/telemetry" },
+    "observability": { "$ref": "#/$defs/observability" },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["enabled", "off", "unknown"]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "none",
+            "api_disabled",
+            "agent_telemetry_disabled",
+            "otel_sdk_disabled",
+            "unknown"
+          ]
+        },
+        "api": { "type": "string", "minLength": 1 },
+        "project": { "type": "string", "minLength": 1 },
+        "enable_command": { "type": "string", "minLength": 1 }
+      }
+    },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["off", "waiting", "on"]
+        },
+        "backend": { "type": "string", "minLength": 1 },
+        "dataset": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "action_command": { "type": "string", "minLength": 1 }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "start", "status", "source"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "start": { "type": "string", "format": "date-time" },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "status": { "type": "string", "enum": ["ok", "error", "unknown"] },
+        "source": {
+          "type": "string",
+          "enum": ["deployed", "eval", "local"]
+        },
+        "title": { "type": "string" },
+        "session_id": {
+          "type": "string",
+          "description": "Conversation / session identifier (`session.id` in ADK, `agent_events.session_id` in BigQuery, and `gcp.vertex.agent.session_id` or `gen_ai.conversation.id` in Cloud Trace spans). Passing this id as `trace_id` on Route 8 opens the session's full trajectory."
+        },
+        "steps": { "type": "integer", "minimum": 0 },
+        "turns": { "type": "integer", "minimum": 0, "description": "User messages in the session. BigQuery and local." },
+        "errors": { "type": "integer", "minimum": 0, "description": "LLM, tool and invocation error events. BigQuery and local." },
+        "input_tokens": { "type": "integer", "minimum": 0, "description": "Prompt tokens. BigQuery and local, and a GCS 2.0 document (its `final_metrics`)." },
+        "output_tokens": { "type": "integer", "minimum": 0, "description": "Completion tokens, thoughts included. BigQuery and local, and a GCS 2.0 document." },
+        "cost_usd": { "type": "number", "minimum": 0, "description": "A 2.0 document's `final_metrics.total_cost_usd` (GCS). Absent when the document has none." },
+        "model": { "type": "string", "description": "Model of the session's first LLM request. BigQuery and local." },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^ATIF-v(1\\.\\d+|2\\.\\d+)$"
+        }
+      }
+    }
+  }
+}

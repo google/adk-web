@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/deployments-revisions.schema.json",
+  "title": "Deployments Revisions Output (revisions/v1)",
+  "description": "Output of `agents-cli deployments revisions --json`, matching `contracts/proposed-cli/revisions-v1.schema.json` (Route 5 in api-v1-routes.md). Cloud Run reads `services.get` and `revisions.list`; Agent Runtime reads `reasoningEngines.get` and v1beta1 `runtimeRevisions`. When the catalog knows the agent but has no deployment for the environment, the command exits 0 with empty lists, no coordinates and a note saying so.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "agent", "env", "traffic", "revisions"],
+  "dependentRequired": { "resource": ["target"], "target": ["resource"] },
+  "if": { "required": ["resource"] },
+  "then": { "required": ["schema", "agent", "env", "target", "resource", "traffic", "revisions"] },
+  "else": {
+    "required": ["notes"],
+    "properties": {
+      "traffic": { "maxItems": 0 },
+      "revisions": { "maxItems": 0 }
+    }
+  },
+  "properties": {
+    "schema": { "const": "revisions/v1" },
+    "agent": { "type": "string", "minLength": 1 },
+    "env": { "type": "string", "minLength": 1 },
+    "target": {
+      "type": "string",
+      "enum": ["agent_runtime", "cloud_run", "gke", "other"]
+    },
+    "resource": { "type": "string", "minLength": 1 },
+    "endpoint": { "type": "string" },
+    "endpoint_source": { "enum": ["service_uri", "record"] },
+    "protocols": {
+      "description": "What the deployment serves, from its catalog record or the local manifest; absent when unknown.",
+      "type": "array",
+      "items": { "enum": ["adk", "a2a"] }
+    },
+    "app_name": {
+      "description": "The ADK app name (agent directory), when a local checkout says.",
+      "type": "string"
+    },
+    "current": { "type": "string" },
+    "traffic": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "percent"],
+        "properties": {
+          "revision": { "type": "string", "minLength": 1 },
+          "percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "tag": { "type": "string" }
+        }
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "maxItems": 10,
+      "items": { "$ref": "#/$defs/revision" }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "created", "state"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "created": { "type": "string", "format": "date-time" },
+        "state": {
+          "type": "string",
+          "enum": ["serving", "ready", "pending", "failed", "retired", "unknown"]
+        },
+        "ref": { "type": "string" },
+        "image": { "type": "string" },
+        "deployed_by": { "type": "string" },
+        "cpu": { "type": "string" },
+        "memory": { "type": "string" },
+        "min_instances": { "type": "integer", "minimum": 0 },
+        "max_instances": { "type": "integer", "minimum": 0 },
+        "concurrency": { "type": "integer", "minimum": 1 },
+        "timeout": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "service_account": { "type": "string" },
+        "identity_type": { "type": "string" },
+        "ingress": { "type": "string" },
+        "framework": { "type": "string" },
+        "env_keys": { "type": "array", "items": { "type": "string" } },
+        "secret_keys": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

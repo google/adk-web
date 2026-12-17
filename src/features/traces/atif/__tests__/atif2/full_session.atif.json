@@ -1,0 +1,310 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "sess-full_session",
+  "agent": {
+    "name": "coordinator",
+    "version": "unknown",
+    "model_name": "fake"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-11-12T13:44:23.253012+00:00",
+      "source": "user",
+      "message": "Weather in Paris?",
+      "extra": {
+        "invocation_id": "e-7caed41d-e255-4db4-b01f-a1803282fbbe"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-11-12T13:44:23.306106+00:00",
+      "source": "agent",
+      "message": "",
+      "extra": {
+        "invocation_id": "e-7caed41d-e255-4db4-b01f-a1803282fbbe",
+        "span": {
+          "agent": "coordinator"
+        },
+        "started_at": "2026-11-12T13:44:23.303736+00:00",
+        "ended_at": "2026-11-12T13:44:23.306106+00:00",
+        "duration_ms": 2,
+        "request": {
+          "system_ref": "s92c0c49bbe92f961",
+          "tools_ref": "t046e6fb268675784"
+        },
+        "node": "coordinator",
+        "node_path": "coordinator@1",
+        "node_run": 1,
+        "stop_reason": "tool_use"
+      },
+      "model_name": "fake",
+      "metrics": {
+        "prompt_tokens": 100,
+        "completion_tokens": 8,
+        "cached_tokens": 0,
+        "extra": {
+          "reasoning_tokens": 0
+        }
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "479e6d7d4c9a41b7",
+          "function_name": "get_weather",
+          "arguments": {
+            "city": "Paris"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "479e6d7d4c9a41b7",
+            "content": "{\"city\": \"Paris\", \"forecast\": \"sunny\", \"temp_c\": 21}",
+            "extra": {
+              "started_at": "2026-11-12T13:44:23.310784+00:00",
+              "ended_at": "2026-11-12T13:44:23.312584+00:00",
+              "duration_ms": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-11-12T13:44:23.316746+00:00",
+      "source": "agent",
+      "message": "It is sunny in Paris, 21C.",
+      "extra": {
+        "invocation_id": "e-7caed41d-e255-4db4-b01f-a1803282fbbe",
+        "span": {
+          "agent": "coordinator"
+        },
+        "started_at": "2026-11-12T13:44:23.315709+00:00",
+        "ended_at": "2026-11-12T13:44:23.316746+00:00",
+        "duration_ms": 1,
+        "request": {
+          "system_ref": "s92c0c49bbe92f961",
+          "tools_ref": "t046e6fb268675784"
+        },
+        "node": "coordinator",
+        "node_path": "coordinator@1",
+        "node_run": 1,
+        "stop_reason": "end_turn"
+      },
+      "model_name": "fake",
+      "metrics": {
+        "prompt_tokens": 130,
+        "completion_tokens": 12,
+        "cached_tokens": 64,
+        "extra": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-11-12T13:44:23.319253+00:00",
+      "source": "user",
+      "message": "Now try the flaky tool.",
+      "extra": {
+        "invocation_id": "e-8abb197d-55e3-4f08-bf3b-67c3bdbfabfe"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-11-12T13:44:23.323645+00:00",
+      "source": "agent",
+      "message": "",
+      "extra": {
+        "invocation_id": "e-8abb197d-55e3-4f08-bf3b-67c3bdbfabfe",
+        "span": {
+          "agent": "coordinator"
+        },
+        "started_at": "2026-11-12T13:44:23.322436+00:00",
+        "ended_at": "2026-11-12T13:44:23.323645+00:00",
+        "duration_ms": 1,
+        "request": {
+          "system_ref": "s92c0c49bbe92f961",
+          "tools_ref": "t046e6fb268675784"
+        },
+        "node": "coordinator",
+        "node_path": "coordinator@1",
+        "node_run": 1,
+        "stop_reason": "tool_use"
+      },
+      "model_name": "fake",
+      "metrics": {
+        "prompt_tokens": 150,
+        "completion_tokens": 6,
+        "cached_tokens": 0,
+        "extra": {
+          "reasoning_tokens": 0
+        }
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "14374be3fa424c69",
+          "function_name": "flaky",
+          "arguments": {
+            "reason": "demo"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "14374be3fa424c69",
+            "content": "backend unavailable: demo",
+            "extra": {
+              "error": "backend unavailable: demo",
+              "is_error": true,
+              "started_at": "2026-11-12T13:44:23.326198+00:00",
+              "ended_at": "2026-11-12T13:44:23.328040+00:00",
+              "duration_ms": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-11-12T13:44:23.343772+00:00",
+      "source": "user",
+      "message": "I need a refund.",
+      "extra": {
+        "invocation_id": "e-53c291de-c8aa-4d22-8892-d58c5a70786c"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-11-12T13:44:23.349053+00:00",
+      "source": "agent",
+      "message": "",
+      "extra": {
+        "invocation_id": "e-53c291de-c8aa-4d22-8892-d58c5a70786c",
+        "span": {
+          "agent": "coordinator"
+        },
+        "started_at": "2026-11-12T13:44:23.347962+00:00",
+        "ended_at": "2026-11-12T13:44:23.349053+00:00",
+        "duration_ms": 1,
+        "request": {
+          "system_ref": "s92c0c49bbe92f961",
+          "tools_ref": "t046e6fb268675784"
+        },
+        "transfer": {
+          "from": "coordinator",
+          "to": "billing"
+        },
+        "node": "coordinator",
+        "node_path": "coordinator@1",
+        "node_run": 1,
+        "stop_reason": "tool_use"
+      },
+      "model_name": "fake",
+      "metrics": {
+        "prompt_tokens": 190,
+        "completion_tokens": 5,
+        "cached_tokens": 0,
+        "extra": {
+          "reasoning_tokens": 0
+        }
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "b31cfff5c99c4563",
+          "function_name": "transfer_to_agent",
+          "arguments": {
+            "agent_name": "billing"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "b31cfff5c99c4563",
+            "content": "",
+            "extra": {
+              "started_at": "2026-11-12T13:44:23.351887+00:00",
+              "ended_at": "2026-11-12T13:44:23.353780+00:00",
+              "duration_ms": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-11-12T13:44:23.358273+00:00",
+      "source": "agent",
+      "message": "Refund issued.",
+      "extra": {
+        "invocation_id": "e-53c291de-c8aa-4d22-8892-d58c5a70786c",
+        "span": {
+          "agent": "billing"
+        },
+        "started_at": "2026-11-12T13:44:23.356899+00:00",
+        "ended_at": "2026-11-12T13:44:23.358273+00:00",
+        "duration_ms": 1,
+        "request": {
+          "system_ref": "sab5bc392d7365b5a",
+          "tools_ref": "td4834bb891d5aa4c"
+        },
+        "node": "billing",
+        "node_path": "coordinator@1/billing@1",
+        "node_run": 1,
+        "stop_reason": "end_turn"
+      },
+      "model_name": "fake",
+      "metrics": {
+        "prompt_tokens": 30,
+        "completion_tokens": 4,
+        "cached_tokens": 0,
+        "extra": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 600,
+    "total_completion_tokens": 35,
+    "total_cached_tokens": 64,
+    "total_steps": 8,
+    "extra": {
+      "total_reasoning_tokens": 0,
+      "cost_note": "No cost: agent_events rows carry none and no price was given for fake"
+    }
+  },
+  "extra": {
+    "request_shared": {
+      "system": {
+        "s92c0c49bbe92f961": "You are an agent. Your internal name is \"coordinator\".\n\n\nYou have a list of other agents to transfer to:\n\n\nAgent name: billing\nAgent description: Handles refunds.\n\n\nIf you are the best to answer the question according to your description,\nyou can answer it.\n\nIf another agent is better for answering the question according to its\ndescription, call `transfer_to_agent` function to transfer the question to that\nagent. When transferring, do not generate any text other than the function\ncall.\n\n**NOTE**: the only available agents for `transfer_to_agent` function are\n`billing`.\n",
+        "sab5bc392d7365b5a": "You are an agent. Your internal name is \"billing\". The description about you is \"Handles refunds.\".\n\n\nYou have a list of other agents to transfer to:\n\n\nAgent name: coordinator\nAgent description: \n\n\nIf you are the best to answer the question according to your description,\nyou can answer it.\n\nIf another agent is better for answering the question according to its\ndescription, call `transfer_to_agent` function to transfer the question to that\nagent. When transferring, do not generate any text other than the function\ncall.\n\n**NOTE**: the only available agents for `transfer_to_agent` function are\n`coordinator`.\n\nIf neither you nor the other agents are best for the question, transfer to your parent agent coordinator.\n"
+      },
+      "tools": {
+        "t046e6fb268675784": [
+          {
+            "name": "transfer_to_agent",
+            "description": "Transfer the query to another agent.\n\nUse this tool to hand off control to another agent that is more suitable to\nanswer the user's query according to the agent's description.\n\nArgs:\n  agent_name: th\u2026"
+          },
+          {
+            "name": "get_weather",
+            "description": "Return the weather for a city."
+          },
+          {
+            "name": "flaky",
+            "description": "Always fails."
+          }
+        ],
+        "td4834bb891d5aa4c": [
+          {
+            "name": "transfer_to_agent",
+            "description": "Transfer the query to another agent.\n\nUse this tool to hand off control to another agent that is more suitable to\nanswer the user's query according to the agent's description.\n\nArgs:\n  agent_name: th\u2026"
+          }
+        ]
+      }
+    }
+  }
+}

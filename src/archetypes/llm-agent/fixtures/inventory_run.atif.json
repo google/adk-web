@@ -1,0 +1,74 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "ses_inv_4410",
+  "agent": {
+    "name": "inventory_agent",
+    "version": "1.0.0",
+    "model_name": "gemini-3.8-flash",
+    "extra": {
+      "span": {
+        "archetype": "llm-agent",
+        "agent": "inventory_agent"
+      }
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-10-30T13:40:00Z",
+      "source": "user",
+      "message": "Do we have the Summit GTX boots in size 10 at the Denver store?"
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-10-30T13:40:02Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 1460,
+        "completion_tokens": 22,
+        "cached_tokens": 0,
+        "cost_usd": 0.000493
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "c-stock",
+          "function_name": "check_stock",
+          "arguments": {
+            "sku": "SGTX-10",
+            "store": "denver"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "c-stock",
+            "content": "{\"sku\": \"SGTX-10\", \"store\": \"denver\", \"on_hand\": 3, \"reserved\": 1}"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-10-30T13:40:03Z",
+      "source": "agent",
+      "message": "Yes: 3 pairs of Summit GTX in size 10 at Denver, 1 of them reserved, so 2 are free to sell.",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 1590,
+        "completion_tokens": 31,
+        "cached_tokens": 1024,
+        "cost_usd": 0.000324
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 3050,
+    "total_completion_tokens": 53,
+    "total_cached_tokens": 1024,
+    "total_cost_usd": 0.000817,
+    "total_steps": 3
+  }
+}

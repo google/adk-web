@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-generate.schema.json",
+  "title": "Eval Generate Output (eval-generate/v1)",
+  "description": "Output schema for `agents-cli eval generate --json` (`eval-generate/v1`) or standard error envelope on non-zero exit. In Run Bundle mode (`atif` or `agentdata`), `runs` holds one entry per dataset (sharing `batch_id` when multiple `-d/--dataset` flags are passed). In legacy mode (`--format legacy`), `traces_path` names the written traces file and `runs` is empty.",
+  "oneOf": [
+    { "$ref": "#/$defs/generateResult" },
+    { "$ref": "#/$defs/errorDocument" }
+  ],
+  "$defs": {
+    "generateResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "format", "replay", "batch_id", "runs", "traces_path"],
+      "properties": {
+        "schema": { "const": "eval-generate/v1" },
+        "format": {
+          "type": "string",
+          "enum": ["atif", "agentdata", "legacy"]
+        },
+        "replay": {
+          "type": "string",
+          "enum": ["turns", "history"]
+        },
+        "batch_id": {
+          "type": ["string", "null"],
+          "description": "Shared batch identifier when multiple `-d/--dataset` flags are generated together; null for a single dataset or legacy mode."
+        },
+        "runs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/generatedRun" }
+        },
+        "traces_path": {
+          "type": ["string", "null"],
+          "description": "Written traces JSON path in `--format legacy` mode; null in Run Bundle mode."
+        }
+      }
+    },
+    "generatedRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "bundle_dir",
+        "dataset_id",
+        "dataset_path",
+        "trajectory_format",
+        "replay",
+        "total_trials",
+        "ok_trials",
+        "agent_errors"
+      ],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "bundle_dir": { "type": "string", "minLength": 1 },
+        "dataset_id": { "type": "string", "minLength": 1 },
+        "dataset_path": { "type": "string", "minLength": 1 },
+        "trajectory_format": {
+          "type": "string",
+          "enum": ["atif", "agentdata"]
+        },
+        "replay": {
+          "type": "string",
+          "enum": ["turns", "history"]
+        },
+        "total_trials": { "type": "integer", "minimum": 0 },
+        "ok_trials": { "type": "integer", "minimum": 0 },
+        "agent_errors": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "exit_code"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "message": { "type": "string", "minLength": 1 },
+        "exit_code": { "type": "integer" },
+        "step": { "type": "string", "minLength": 1 }
+      }
+    },
+    "errorDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": {
+        "error": { "$ref": "#/$defs/error" }
+      }
+    }
+  }
+}

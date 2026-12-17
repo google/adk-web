@@ -1,0 +1,270 @@
+[
+  {
+    "name": "generate_content gemini-2.5-flash",
+    "span_id": 17330903352000987281,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453233992453891,
+    "end_time": 1794453234792464798,
+    "attributes": {
+      "gen_ai.system": "vertex_ai",
+      "gen_ai.operation.name": "generate_content",
+      "gen_ai.request.model": "gemini-2.5-flash",
+      "gen_ai.agent.name": "support_router",
+      "gen_ai.conversation.id": "policy_agent_tool-1794453233",
+      "gcp.vertex.agent.event_id": "6e583e07-1aff-4706-af8e-e82c77add852",
+      "gcp.vertex.agent.invocation_id": "e-7c7e2cb4-969d-434c-92d3-3c3a4ea74fa1",
+      "gen_ai.response.finish_reasons": [
+        "stop"
+      ],
+      "gen_ai.usage.input_tokens": 371,
+      "gen_ai.usage.output_tokens": 87,
+      "gen_ai.usage.reasoning.output_tokens": 70
+    },
+    "parent_span_id": 3111043027656251015
+  },
+  {
+    "name": "generate_content gemini-2.5-flash",
+    "span_id": 3196499981643425490,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453234797045008,
+    "end_time": 1794453236606788881,
+    "attributes": {
+      "gen_ai.system": "vertex_ai",
+      "gen_ai.operation.name": "generate_content",
+      "gen_ai.request.model": "gemini-2.5-flash",
+      "gen_ai.agent.name": "policy_lookup",
+      "gen_ai.conversation.id": "f0d8aa36-8e98-4a7c-bc7d-d44e4d2460f4",
+      "gcp.vertex.agent.event_id": "323c98a0-1123-42b1-b1ae-618c3119b5d2",
+      "gcp.vertex.agent.invocation_id": "e-e9d9b45a-ff45-4f92-ba2c-0f0e6d911b9b",
+      "gen_ai.response.finish_reasons": [
+        "stop"
+      ],
+      "gen_ai.usage.input_tokens": 100,
+      "gen_ai.usage.output_tokens": 87,
+      "gen_ai.usage.reasoning.output_tokens": 73
+    },
+    "parent_span_id": 3358536456536469172
+  },
+  {
+    "name": "execute_tool get_policy",
+    "span_id": 7108528543546853547,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453236607778610,
+    "end_time": 1794453237008687599,
+    "attributes": {
+      "gen_ai.operation.name": "execute_tool",
+      "gen_ai.tool.description": "Returns the refund policy for a product category.\n\nArgs:\n    category: Product category, e.g. \"electronics\" or \"apparel\".",
+      "gen_ai.tool.name": "get_policy",
+      "gen_ai.tool.type": "FunctionTool",
+      "gen_ai.agent.name": "policy_lookup",
+      "gcp.vertex.agent.llm_request": "{}",
+      "gcp.vertex.agent.llm_response": "{}",
+      "gcp.vertex.agent.tool_call_args": "{\"category\": \"electronics\"}",
+      "gen_ai.tool.call.id": "adk-79c9af11-a6f8-40b3-b6cb-4f642e3aa82c",
+      "gcp.vertex.agent.event_id": "66ad2026-c7d1-4724-861d-34179730fb18",
+      "gcp.vertex.agent.tool_response": "{\"category\": \"electronics\", \"window_days\": 30, \"restocking_fee_pct\": 15}"
+    },
+    "parent_span_id": 12361216106471800437
+  },
+  {
+    "name": "call_llm",
+    "span_id": 3358536456536469172,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453234796786248,
+    "end_time": 1794453237009380399,
+    "attributes": {
+      "gen_ai.system": "gcp.vertex.agent",
+      "gen_ai.request.model": "gemini-2.5-flash",
+      "gcp.vertex.agent.invocation_id": "e-e9d9b45a-ff45-4f92-ba2c-0f0e6d911b9b",
+      "gcp.vertex.agent.session_id": "f0d8aa36-8e98-4a7c-bc7d-d44e4d2460f4",
+      "gcp.vertex.agent.event_id": "323c98a0-1123-42b1-b1ae-618c3119b5d2",
+      "gcp.vertex.agent.llm_request": "{\"model\": \"gemini-2.5-flash\", \"config\": {\"http_options\": {}, \"system_instruction\": \"Call get_policy exactly once for the category in the request, then answer in one sentence with the refund window and restocking fee.\\n\\nYou are an agent. Your internal name is \\\"policy_lookup\\\". The description about you is \\\"Looks up the store's refund and return policy for a product category.\\\".\", \"temperature\": 0.0, \"tools\": [{\"function_declarations\": [{\"description\": \"Returns the refund policy for a product category.\\n\\nArgs:\\n    category: Product category, e.g. \\\"electronics\\\" or \\\"apparel\\\".\", \"name\": \"get_policy\", \"parameters_json_schema\": {\"properties\": {\"category\": {\"title\": \"Category\", \"type\": \"string\"}}, \"required\": [\"category\"], \"title\": \"get_policyParams\", \"type\": \"object\"}, \"response_json_schema\": {\"additionalProperties\": true, \"type\": \"object\"}}]}], \"labels\": {\"adk_agent_name\": \"policy_lookup\"}}, \"contents\": [{\"parts\": [{\"text\": \"refund policy for electronics\"}], \"role\": \"user\"}]}",
+      "gcp.vertex.agent.llm_response": "{\"model_version\":\"gemini-2.5-flash\",\"content\":{\"parts\":[{\"function_call\":{\"args\":{\"category\":\"electronics\"},\"name\":\"get_policy\"}}],\"role\":\"model\"},\"finish_reason\":\"STOP\",\"usage_metadata\":{\"candidates_token_count\":14,\"candidates_tokens_details\":[{\"modality\":\"TEXT\",\"token_count\":14}],\"prompt_token_count\":100,\"prompt_tokens_details\":[{\"modality\":\"TEXT\",\"token_count\":100}],\"thoughts_token_count\":73,\"total_token_count\":187,\"traffic_type\":\"ON_DEMAND\"}}",
+      "gen_ai.usage.input_tokens": 100,
+      "gen_ai.usage.output_tokens": 87,
+      "gen_ai.usage.reasoning.output_tokens": 73,
+      "gen_ai.response.finish_reasons": [
+        "stop"
+      ]
+    },
+    "parent_span_id": 12361216106471800437
+  },
+  {
+    "name": "generate_content gemini-2.5-flash",
+    "span_id": 11498572553999572932,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453237011464809,
+    "end_time": 1794453237734530921,
+    "attributes": {
+      "gen_ai.system": "vertex_ai",
+      "gen_ai.operation.name": "generate_content",
+      "gen_ai.request.model": "gemini-2.5-flash",
+      "gen_ai.agent.name": "policy_lookup",
+      "gen_ai.conversation.id": "f0d8aa36-8e98-4a7c-bc7d-d44e4d2460f4",
+      "gcp.vertex.agent.event_id": "0cb9aa6c-2144-46a3-b2f1-abb896ec2de9",
+      "gcp.vertex.agent.invocation_id": "e-e9d9b45a-ff45-4f92-ba2c-0f0e6d911b9b",
+      "gen_ai.response.finish_reasons": [
+        "stop"
+      ],
+      "gen_ai.usage.input_tokens": 194,
+      "gen_ai.usage.output_tokens": 22
+    },
+    "parent_span_id": 14997122633109267456
+  },
+  {
+    "name": "call_llm",
+    "span_id": 14997122633109267456,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453237010478919,
+    "end_time": 1794453237735422432,
+    "attributes": {
+      "gen_ai.system": "gcp.vertex.agent",
+      "gen_ai.request.model": "gemini-2.5-flash",
+      "gcp.vertex.agent.invocation_id": "e-e9d9b45a-ff45-4f92-ba2c-0f0e6d911b9b",
+      "gcp.vertex.agent.session_id": "f0d8aa36-8e98-4a7c-bc7d-d44e4d2460f4",
+      "gcp.vertex.agent.event_id": "0cb9aa6c-2144-46a3-b2f1-abb896ec2de9",
+      "gcp.vertex.agent.llm_request": "{\"model\": \"gemini-2.5-flash\", \"config\": {\"http_options\": {}, \"system_instruction\": \"Call get_policy exactly once for the category in the request, then answer in one sentence with the refund window and restocking fee.\\n\\nYou are an agent. Your internal name is \\\"policy_lookup\\\". The description about you is \\\"Looks up the store's refund and return policy for a product category.\\\".\", \"temperature\": 0.0, \"tools\": [{\"function_declarations\": [{\"description\": \"Returns the refund policy for a product category.\\n\\nArgs:\\n    category: Product category, e.g. \\\"electronics\\\" or \\\"apparel\\\".\", \"name\": \"get_policy\", \"parameters_json_schema\": {\"properties\": {\"category\": {\"title\": \"Category\", \"type\": \"string\"}}, \"required\": [\"category\"], \"title\": \"get_policyParams\", \"type\": \"object\"}, \"response_json_schema\": {\"additionalProperties\": true, \"type\": \"object\"}}]}], \"labels\": {\"adk_agent_name\": \"policy_lookup\"}}, \"contents\": [{\"parts\": [{\"text\": \"refund policy for electronics\"}], \"role\": \"user\"}, {\"parts\": [{\"function_call\": {\"args\": {\"category\": \"electronics\"}, \"name\": \"get_policy\"}}], \"role\": \"model\"}, {\"parts\": [{\"function_response\": {\"name\": \"get_policy\", \"response\": {\"category\": \"electronics\", \"window_days\": 30, \"restocking_fee_pct\": 15}}}], \"role\": \"user\"}]}",
+      "gcp.vertex.agent.llm_response": "{\"model_version\":\"gemini-2.5-flash\",\"content\":{\"parts\":[{\"text\":\"The refund window for electronics is 30 days, and there is a 15% restocking fee.\"}],\"role\":\"model\"},\"finish_reason\":\"STOP\",\"usage_metadata\":{\"candidates_token_count\":22,\"candidates_tokens_details\":[{\"modality\":\"TEXT\",\"token_count\":22}],\"prompt_token_count\":194,\"prompt_tokens_details\":[{\"modality\":\"TEXT\",\"token_count\":194}],\"total_token_count\":216,\"traffic_type\":\"ON_DEMAND\"}}",
+      "gen_ai.usage.input_tokens": 194,
+      "gen_ai.usage.output_tokens": 22,
+      "gen_ai.response.finish_reasons": [
+        "stop"
+      ]
+    },
+    "parent_span_id": 12361216106471800437
+  },
+  {
+    "name": "invoke_agent policy_lookup",
+    "span_id": 12361216106471800437,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453234794534928,
+    "end_time": 1794453237735529132,
+    "attributes": {
+      "gen_ai.operation.name": "invoke_agent",
+      "gen_ai.agent.description": "Looks up the store's refund and return policy for a product category.",
+      "gen_ai.agent.name": "policy_lookup",
+      "gen_ai.conversation.id": "f0d8aa36-8e98-4a7c-bc7d-d44e4d2460f4"
+    },
+    "parent_span_id": 5059007928860343878
+  },
+  {
+    "name": "invocation",
+    "span_id": 5059007928860343878,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453234793919228,
+    "end_time": 1794453237735756652,
+    "attributes": {},
+    "parent_span_id": 17768886279600217299
+  },
+  {
+    "name": "execute_tool policy_lookup",
+    "span_id": 17768886279600217299,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453234793519038,
+    "end_time": 1794453237736100422,
+    "attributes": {
+      "gen_ai.operation.name": "execute_tool",
+      "gen_ai.tool.description": "Looks up the store's refund and return policy for a product category.",
+      "gen_ai.tool.name": "policy_lookup",
+      "gen_ai.tool.type": "AgentTool",
+      "gen_ai.agent.name": "support_router",
+      "gcp.vertex.agent.llm_request": "{}",
+      "gcp.vertex.agent.llm_response": "{}",
+      "gcp.vertex.agent.tool_call_args": "{\"request\": \"refund policy for electronics\"}",
+      "gen_ai.tool.call.id": "adk-f860398f-2f54-4edf-9ab0-e2b15e570368",
+      "gcp.vertex.agent.event_id": "5438e2d1-e120-4ac5-a102-8caa5bb3b299",
+      "gcp.vertex.agent.tool_response": "{\"result\": \"The refund window for electronics is 30 days, and there is a 15% restocking fee.\"}"
+    },
+    "parent_span_id": 16921413807420048608
+  },
+  {
+    "name": "call_llm",
+    "span_id": 3111043027656251015,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453233992255951,
+    "end_time": 1794453237736422042,
+    "attributes": {
+      "gen_ai.system": "gcp.vertex.agent",
+      "gen_ai.request.model": "gemini-2.5-flash",
+      "gcp.vertex.agent.invocation_id": "e-7c7e2cb4-969d-434c-92d3-3c3a4ea74fa1",
+      "gcp.vertex.agent.session_id": "policy_agent_tool-1794453233",
+      "gcp.vertex.agent.event_id": "6e583e07-1aff-4706-af8e-e82c77add852",
+      "gcp.vertex.agent.llm_request": "{\"model\": \"gemini-2.5-flash\", \"config\": {\"http_options\": {}, \"system_instruction\": \"You route customer-support requests. Transfer order and shipping questions to orders_agent; refunds, charges, store credit and requests for a human to billing_agent; requests to write a complaint letter to complaint_writer. For refund or return POLICY questions, call the policy_lookup tool yourself and relay its answer. Never answer order or billing questions yourself.\\n\\nYou are an agent. Your internal name is \\\"support_router\\\". The description about you is \\\"Front desk for a customer-support team.\\\".\\n\\n\\nYou have a list of other agents to transfer to:\\n\\n\\nAgent name: orders_agent\\nAgent description: Handles order status, shipping and delivery questions.\\n\\n\\nAgent name: billing_agent\\nAgent description: Handles refunds, card charges, store credit and escalations to a human.\\n\\n\\nAgent name: complaint_writer\\nAgent description: Drafts long formal complaint letters for the customer.\\n\\n\\nIf you are the best to answer the question according to your description,\\nyou can answer it.\\n\\nIf another agent is better for answering the question according to its\\ndescription, call `transfer_to_agent` function to transfer the question to that\\nagent. When transferring, do not generate any text other than the function\\ncall.\\n\\n**NOTE**: the only available agents for `transfer_to_agent` function are\\n`billing_agent`, `complaint_writer`, `orders_agent`.\\n\", \"temperature\": 0.0, \"tools\": [{\"function_declarations\": [{\"description\": \"Transfer the query to another agent.\\n\\nUse this tool to hand off control to another agent that is more suitable to\\nanswer the user's query according to the agent's description.\\n\\nArgs:\\n  agent_name: the agent name to transfer to.\", \"name\": \"transfer_to_agent\", \"parameters_json_schema\": {\"properties\": {\"agent_name\": {\"title\": \"Agent Name\", \"type\": \"string\", \"enum\": [\"orders_agent\", \"billing_agent\", \"complaint_writer\"]}}, \"required\": [\"agent_name\"], \"title\": \"transfer_to_agentParams\", \"type\": \"object\"}, \"response_json_schema\": {\"type\": \"null\"}}, {\"description\": \"Looks up the store's refund and return policy for a product category.\", \"name\": \"policy_lookup\", \"parameters_json_schema\": {\"type\": \"object\", \"properties\": {\"request\": {\"type\": \"string\"}}, \"required\": [\"request\"]}, \"response_json_schema\": {\"type\": \"string\"}}]}], \"labels\": {\"adk_agent_name\": \"support_router\"}}, \"contents\": [{\"parts\": [{\"text\": \"What is your refund policy for electronics?\"}], \"role\": \"user\"}]}",
+      "gcp.vertex.agent.llm_response": "{\"model_version\":\"gemini-2.5-flash\",\"content\":{\"parts\":[{\"function_call\":{\"args\":{\"request\":\"refund policy for electronics\"},\"name\":\"policy_lookup\"}}],\"role\":\"model\"},\"finish_reason\":\"STOP\",\"usage_metadata\":{\"candidates_token_count\":17,\"candidates_tokens_details\":[{\"modality\":\"TEXT\",\"token_count\":17}],\"prompt_token_count\":371,\"prompt_tokens_details\":[{\"modality\":\"TEXT\",\"token_count\":371}],\"thoughts_token_count\":70,\"total_token_count\":458,\"traffic_type\":\"ON_DEMAND\"}}",
+      "gen_ai.usage.input_tokens": 371,
+      "gen_ai.usage.output_tokens": 87,
+      "gen_ai.usage.reasoning.output_tokens": 70,
+      "gen_ai.response.finish_reasons": [
+        "stop"
+      ]
+    },
+    "parent_span_id": 16921413807420048608
+  },
+  {
+    "name": "generate_content gemini-2.5-flash",
+    "span_id": 9426326255823135222,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453237737430902,
+    "end_time": 1794453238508171737,
+    "attributes": {
+      "gen_ai.system": "vertex_ai",
+      "gen_ai.operation.name": "generate_content",
+      "gen_ai.request.model": "gemini-2.5-flash",
+      "gen_ai.agent.name": "support_router",
+      "gen_ai.conversation.id": "policy_agent_tool-1794453233",
+      "gcp.vertex.agent.event_id": "2353b2ab-912f-4f55-ad56-9b1403d664ef",
+      "gcp.vertex.agent.invocation_id": "e-7c7e2cb4-969d-434c-92d3-3c3a4ea74fa1",
+      "gen_ai.response.finish_reasons": [
+        "stop"
+      ],
+      "gen_ai.usage.input_tokens": 475,
+      "gen_ai.usage.output_tokens": 22
+    },
+    "parent_span_id": 14384894195563195611
+  },
+  {
+    "name": "call_llm",
+    "span_id": 14384894195563195611,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453237737275532,
+    "end_time": 1794453238509081147,
+    "attributes": {
+      "gen_ai.system": "gcp.vertex.agent",
+      "gen_ai.request.model": "gemini-2.5-flash",
+      "gcp.vertex.agent.invocation_id": "e-7c7e2cb4-969d-434c-92d3-3c3a4ea74fa1",
+      "gcp.vertex.agent.session_id": "policy_agent_tool-1794453233",
+      "gcp.vertex.agent.event_id": "2353b2ab-912f-4f55-ad56-9b1403d664ef",
+      "gcp.vertex.agent.llm_request": "{\"model\": \"gemini-2.5-flash\", \"config\": {\"http_options\": {}, \"system_instruction\": \"You route customer-support requests. Transfer order and shipping questions to orders_agent; refunds, charges, store credit and requests for a human to billing_agent; requests to write a complaint letter to complaint_writer. For refund or return POLICY questions, call the policy_lookup tool yourself and relay its answer. Never answer order or billing questions yourself.\\n\\nYou are an agent. Your internal name is \\\"support_router\\\". The description about you is \\\"Front desk for a customer-support team.\\\".\\n\\n\\nYou have a list of other agents to transfer to:\\n\\n\\nAgent name: orders_agent\\nAgent description: Handles order status, shipping and delivery questions.\\n\\n\\nAgent name: billing_agent\\nAgent description: Handles refunds, card charges, store credit and escalations to a human.\\n\\n\\nAgent name: complaint_writer\\nAgent description: Drafts long formal complaint letters for the customer.\\n\\n\\nIf you are the best to answer the question according to your description,\\nyou can answer it.\\n\\nIf another agent is better for answering the question according to its\\ndescription, call `transfer_to_agent` function to transfer the question to that\\nagent. When transferring, do not generate any text other than the function\\ncall.\\n\\n**NOTE**: the only available agents for `transfer_to_agent` function are\\n`billing_agent`, `complaint_writer`, `orders_agent`.\\n\", \"temperature\": 0.0, \"tools\": [{\"function_declarations\": [{\"description\": \"Transfer the query to another agent.\\n\\nUse this tool to hand off control to another agent that is more suitable to\\nanswer the user's query according to the agent's description.\\n\\nArgs:\\n  agent_name: the agent name to transfer to.\", \"name\": \"transfer_to_agent\", \"parameters_json_schema\": {\"properties\": {\"agent_name\": {\"title\": \"Agent Name\", \"type\": \"string\", \"enum\": [\"orders_agent\", \"billing_agent\", \"complaint_writer\"]}}, \"required\": [\"agent_name\"], \"title\": \"transfer_to_agentParams\", \"type\": \"object\"}, \"response_json_schema\": {\"type\": \"null\"}}, {\"description\": \"Looks up the store's refund and return policy for a product category.\", \"name\": \"policy_lookup\", \"parameters_json_schema\": {\"type\": \"object\", \"properties\": {\"request\": {\"type\": \"string\"}}, \"required\": [\"request\"]}, \"response_json_schema\": {\"type\": \"string\"}}]}], \"labels\": {\"adk_agent_name\": \"support_router\"}}, \"contents\": [{\"parts\": [{\"text\": \"What is your refund policy for electronics?\"}], \"role\": \"user\"}, {\"parts\": [{\"function_call\": {\"args\": {\"request\": \"refund policy for electronics\"}, \"name\": \"policy_lookup\"}}], \"role\": \"model\"}, {\"parts\": [{\"function_response\": {\"name\": \"policy_lookup\", \"response\": {\"result\": \"The refund window for electronics is 30 days, and there is a 15% restocking fee.\"}}}], \"role\": \"user\"}]}",
+      "gcp.vertex.agent.llm_response": "{\"model_version\":\"gemini-2.5-flash\",\"content\":{\"parts\":[{\"text\":\"The refund window for electronics is 30 days, and there is a 15% restocking fee.\"}],\"role\":\"model\"},\"finish_reason\":\"STOP\",\"usage_metadata\":{\"candidates_token_count\":22,\"candidates_tokens_details\":[{\"modality\":\"TEXT\",\"token_count\":22}],\"prompt_token_count\":475,\"prompt_tokens_details\":[{\"modality\":\"TEXT\",\"token_count\":475}],\"total_token_count\":497,\"traffic_type\":\"ON_DEMAND\"}}",
+      "gen_ai.usage.input_tokens": 475,
+      "gen_ai.usage.output_tokens": 22,
+      "gen_ai.response.finish_reasons": [
+        "stop"
+      ]
+    },
+    "parent_span_id": 16921413807420048608
+  },
+  {
+    "name": "invoke_agent support_router",
+    "span_id": 16921413807420048608,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453233991344501,
+    "end_time": 1794453238509233457,
+    "attributes": {
+      "gen_ai.operation.name": "invoke_agent",
+      "gen_ai.agent.description": "Front desk for a customer-support team.",
+      "gen_ai.agent.name": "support_router",
+      "gen_ai.conversation.id": "policy_agent_tool-1794453233"
+    },
+    "parent_span_id": 18058454598226576502
+  },
+  {
+    "name": "invocation",
+    "span_id": 18058454598226576502,
+    "trace_id": 243310644594445869866629762472532884611,
+    "start_time": 1794453233990466621,
+    "end_time": 1794453238509505387,
+    "attributes": {},
+    "parent_span_id": null
+  }
+]

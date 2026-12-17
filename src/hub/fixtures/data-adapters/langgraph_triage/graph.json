@@ -1,0 +1,44 @@
+{
+  "app": "langgraph_triage",
+  "description": "Triages support tickets: classifies each one, gathers account or docs context, then drafts a reply or escalates to a person.",
+  "entry": "classify",
+  "nodes": [
+    {
+      "id": "classify",
+      "kind": "langgraph-node",
+      "description": "Labels the ticket billing, technical or urgent.",
+      "model": "gemini-3.8-flash"
+    },
+    {
+      "id": "lookup_account",
+      "kind": "langgraph-node",
+      "description": "Reads the customer's plan, invoices and open tickets.",
+      "tools": [{ "name": "get_account", "description": "Reads one customer account by email." }]
+    },
+    {
+      "id": "search_kb",
+      "kind": "langgraph-node",
+      "description": "Finds help-center articles that match the ticket.",
+      "tools": [{ "name": "search_docs", "description": "Full-text search over the help center." }]
+    },
+    {
+      "id": "draft_reply",
+      "kind": "langgraph-node",
+      "description": "Writes the reply from the gathered context.",
+      "model": "gemini-3.8-flash"
+    },
+    {
+      "id": "escalate",
+      "kind": "langgraph-node",
+      "description": "Hands the ticket to the on-call support lead.",
+      "tools": [{ "name": "page_oncall", "description": "Pages the support on-call rotation." }]
+    }
+  ],
+  "edges": [
+    { "source": "classify", "target": "lookup_account", "kind": "conditional", "label": "billing" },
+    { "source": "classify", "target": "search_kb", "kind": "conditional", "label": "technical" },
+    { "source": "classify", "target": "escalate", "kind": "conditional", "label": "urgent" },
+    { "source": "lookup_account", "target": "draft_reply", "kind": "direct" },
+    { "source": "search_kb", "target": "draft_reply", "kind": "direct" }
+  ]
+}

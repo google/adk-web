@@ -1,0 +1,109 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "s-1",
+  "agent": {
+    "name": "claude-code",
+    "version": "2.1.308",
+    "model_name": "claude-sonnet-4-5-20250929"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-10-24T09:14:02.120Z",
+      "source": "user",
+      "message": "Create hello.txt containing hi, then list the directory."
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-10-24T09:14:04.512Z",
+      "source": "agent",
+      "message": "I'll create the file.",
+      "model_name": "claude-sonnet-4-5-20250929",
+      "reasoning_content": "The user wants a file and a listing. I'll write the file first.",
+      "metrics": {
+        "prompt_tokens": 15996,
+        "completion_tokens": 118,
+        "cached_tokens": 11873,
+        "cost_usd": 0.0207909,
+        "extra": {
+          "cache_creation_input_tokens": 4120
+        }
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "toolu_vrtx_01Write",
+          "function_name": "Write",
+          "arguments": {
+            "file_path": "/data/workspace/hello.txt",
+            "content": "hi\n"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "toolu_vrtx_01Write",
+            "content": "File created successfully at: /data/workspace/hello.txt"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-10-24T09:14:07.004Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "claude-sonnet-4-5-20250929",
+      "tool_calls": [
+        {
+          "tool_call_id": "toolu_vrtx_02Bash",
+          "function_name": "Bash",
+          "arguments": {
+            "command": "ls -la",
+            "description": "List the directory"
+          }
+        }
+      ],
+      "metrics": {
+        "prompt_tokens": 16209,
+        "completion_tokens": 74,
+        "cached_tokens": 15993,
+        "cost_usd": 0.0067134,
+        "extra": {
+          "cache_creation_input_tokens": 210
+        }
+      },
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "toolu_vrtx_02Bash",
+            "content": "total 12\ndrwxr-xr-x 2 runner runner 4096 Oct 24 09:14 .\ndrwxr-xr-x 5 runner runner 4096 Oct 24 09:10 ..\n-rw-r--r-- 1 runner runner    3 Oct 24 09:14 hello.txt"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-10-24T09:14:08.640Z",
+      "source": "agent",
+      "message": "Created `hello.txt` with `hi`. The directory now holds only that file.",
+      "model_name": "claude-sonnet-4-5-20250929",
+      "metrics": {
+        "prompt_tokens": 16599,
+        "completion_tokens": 25,
+        "cached_tokens": 16203,
+        "cost_usd": 0.00671715,
+        "extra": {
+          "cache_creation_input_tokens": 391
+        }
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 48804,
+    "total_completion_tokens": 217,
+    "total_cached_tokens": 44069,
+    "total_cost_usd": 0.03422145,
+    "total_steps": 4
+  }
+}

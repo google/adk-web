@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/signals-v1.schema.json",
+  "title": "ACC Signals Feed (signals/v1)",
+  "description": "Output of `agents-cli hub signals --json` and response of `GET /api/v1/signals`. One source-agnostic feed of structured attention items. Needs attention, Active issues, Alerts, Limit breaches, Vulnerable agents and Security incidents are filtered views over this feed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "signals", "sources", "notes"],
+  "properties": {
+    "schema": { "const": "signals/v1" },
+    "signals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/signal" }
+    },
+    "sources": {
+      "type": "array",
+      "description": "Per-producer readiness and count so views can distinguish 0 findings from a source that is not set up (retiring SecurityIncidentsDoc).",
+      "items": { "$ref": "#/$defs/sourceSummary" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "unread": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "reason"],
+        "properties": {
+          "source": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "fleet": { "type": ["string", "null"] },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "category": {
+      "type": "string",
+      "enum": ["reliability", "quality", "cost", "security", "governance", "deploy"]
+    },
+    "securityClass": {
+      "type": "string",
+      "enum": ["threat", "vulnerability", "secret", "misconfiguration", "content_safety"],
+      "description": "Closed security classification so Security incidents (`threat`) and Vulnerable agents (`vulnerability`) never depend on producer-specific `kind` names."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["critical", "high", "medium", "low", "info"]
+    },
+    "signalState": {
+      "type": "string",
+      "enum": ["open", "acknowledged", "snoozed", "resolved"]
+    },
+    "sourceStatus": {
+      "type": "string",
+      "enum": ["ready", "needs_setup", "no_access", "unavailable", "off"]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metric": { "type": "string", "minLength": 1 },
+        "value": { "type": ["number", "string", "null"] },
+        "threshold": { "type": ["number", "string", "null"] },
+        "detail": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fix_route": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "In-app ACC route or target (for example `/agents/billing/deployments` or `deployments`)."
+        },
+        "console_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2000
+        },
+        "docs_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2000
+        }
+      }
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "agent",
+        "category",
+        "kind",
+        "severity",
+        "title",
+        "reason",
+        "links",
+        "source",
+        "first_seen",
+        "last_seen",
+        "state",
+        "admitted_to_attention"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Stable dedupe key across polls and push events."
+        },
+        "agent": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "env": { "type": ["string", "null"], "maxLength": 128 },
+        "category": { "$ref": "#/$defs/category" },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)+$",
+          "maxLength": 80,
+          "description": "Open namespaced kind (for example `cloud-monitoring.alert`, `scc.finding`, `artifact-analysis.cve`, `eval.regression`, `substrate.attention`)."
+        },
+        "class": { "$ref": "#/$defs/securityClass" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
+        },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "links": { "$ref": "#/$defs/links" },
+        "source": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "first_seen": { "type": "string", "format": "date-time" },
+        "last_seen": { "type": "string", "format": "date-time" },
+        "state": { "$ref": "#/$defs/signalState" },
+        "state_by": { "type": ["string", "null"], "maxLength": 200 },
+        "state_at": { "type": ["string", "null"], "format": "date-time" },
+        "snooze_until": { "type": ["string", "null"], "format": "date-time" },
+        "admitted_to_attention": {
+          "type": "boolean",
+          "description": "True when this signal passes the hub's strict Needs attention admission rule."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "category": { "const": "security" } },
+            "required": ["category"]
+          },
+          "then": {
+            "required": ["class"]
+          }
+        }
+      ]
+    },
+    "sourceSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "status", "count"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "category": { "$ref": "#/$defs/category" },
+        "status": { "$ref": "#/$defs/sourceStatus" },
+        "count": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    }
+  }
+}

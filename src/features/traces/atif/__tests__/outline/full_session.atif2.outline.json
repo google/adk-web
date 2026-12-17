@@ -1,0 +1,242 @@
+{
+ "schema_version": "ATIF-v2.0",
+ "schema_kind": "trajectory",
+ "session_id": "sess-full_session",
+ "trajectory_id": "sess-full_session",
+ "trajectory_depth": 0,
+ "ancestor_trajectory_ids": [],
+ "agent": {
+  "name": "coordinator",
+  "version": "unknown",
+  "model": {
+   "name": "fake"
+  }
+ },
+ "step_count": 8,
+ "start_time": "2026-11-12T13:44:23.253012Z",
+ "end_time": "2026-11-12T13:44:23.358273Z",
+ "final_metrics": {
+  "total_input_tokens": 600,
+  "total_output_tokens": 35,
+  "total_cache_read_tokens": 64,
+  "total_reasoning_tokens": 0,
+  "total_steps": 8,
+  "total_llm_calls": 5,
+  "total_duration_ms": 105.261,
+  "extensions": {
+   "com.google.adk": {
+    "cost_note": "No cost: agent_events rows carry none and no price was given for fake"
+   }
+  }
+ },
+ "extensions": {
+  "com.harborframework.v1": {
+   "schema_version": "ATIF-v1.8"
+  },
+  "com.google.adk": {}
+ },
+ "schema": "trace-outline/v1",
+ "steps": [
+  {
+   "step_id": 1,
+   "source": "user",
+   "tool_names": [],
+   "error": false,
+   "preview": "Weather in Paris?",
+   "content_chars": 17,
+   "out_chars": 17,
+   "has_message": true,
+   "timestamp": "2026-11-12T13:44:23.253012Z",
+   "invocation_id": "e-7caed41d-e255-4db4-b01f-a1803282fbbe",
+   "started_at": "2026-11-12T13:44:23.253012Z",
+   "ended_at": "2026-11-12T13:44:23.253012Z"
+  },
+  {
+   "step_id": 2,
+   "source": "agent",
+   "tool_names": [
+    "get_weather"
+   ],
+   "error": false,
+   "preview": "{\"city\": \"Paris\", \"forecast\": \"sunny\", \"temp_c\": 21}",
+   "content_chars": 73,
+   "out_chars": 21,
+   "tool_times": [
+    {
+     "started_at": "2026-11-12T13:44:23.310784Z",
+     "ended_at": "2026-11-12T13:44:23.312584Z",
+     "duration_ms": 1
+    }
+   ],
+   "timestamp": "2026-11-12T13:44:23.303736Z",
+   "model_name": "fake",
+   "metrics": {
+    "input_tokens": 100,
+    "output_tokens": 8,
+    "cache_read_tokens": 0,
+    "reasoning_tokens": 0
+   },
+   "stop_reason": "tools",
+   "node": "coordinator",
+   "node_path": "coordinator@1",
+   "node_run": 1,
+   "invocation_id": "e-7caed41d-e255-4db4-b01f-a1803282fbbe",
+   "duration_ms": 2,
+   "span_agent": "coordinator",
+   "started_at": "2026-11-12T13:44:23.303736Z",
+   "ended_at": "2026-11-12T13:44:23.312584Z"
+  },
+  {
+   "step_id": 3,
+   "source": "agent",
+   "tool_names": [],
+   "error": false,
+   "preview": "It is sunny in Paris, 21C.",
+   "content_chars": 26,
+   "out_chars": 26,
+   "has_message": true,
+   "timestamp": "2026-11-12T13:44:23.315709Z",
+   "model_name": "fake",
+   "metrics": {
+    "input_tokens": 130,
+    "output_tokens": 12,
+    "cache_read_tokens": 64,
+    "reasoning_tokens": 0
+   },
+   "stop_reason": "completed",
+   "node": "coordinator",
+   "node_path": "coordinator@1",
+   "node_run": 1,
+   "invocation_id": "e-7caed41d-e255-4db4-b01f-a1803282fbbe",
+   "duration_ms": 1,
+   "span_agent": "coordinator",
+   "started_at": "2026-11-12T13:44:23.315709Z",
+   "ended_at": "2026-11-12T13:44:23.316746Z"
+  },
+  {
+   "step_id": 4,
+   "source": "user",
+   "tool_names": [],
+   "error": false,
+   "preview": "Now try the flaky tool.",
+   "content_chars": 23,
+   "out_chars": 23,
+   "has_message": true,
+   "timestamp": "2026-11-12T13:44:23.319253Z",
+   "invocation_id": "e-8abb197d-55e3-4f08-bf3b-67c3bdbfabfe",
+   "started_at": "2026-11-12T13:44:23.319253Z",
+   "ended_at": "2026-11-12T13:44:23.319253Z"
+  },
+  {
+   "step_id": 5,
+   "source": "agent",
+   "tool_names": [
+    "flaky"
+   ],
+   "error": true,
+   "preview": "backend unavailable: demo",
+   "content_chars": 47,
+   "out_chars": 22,
+   "tool_times": [
+    {
+     "started_at": "2026-11-12T13:44:23.326198Z",
+     "ended_at": "2026-11-12T13:44:23.328040Z",
+     "duration_ms": 1
+    }
+   ],
+   "timestamp": "2026-11-12T13:44:23.322436Z",
+   "model_name": "fake",
+   "metrics": {
+    "input_tokens": 150,
+    "output_tokens": 6,
+    "cache_read_tokens": 0,
+    "reasoning_tokens": 0
+   },
+   "stop_reason": "tools",
+   "node": "coordinator",
+   "node_path": "coordinator@1",
+   "node_run": 1,
+   "invocation_id": "e-8abb197d-55e3-4f08-bf3b-67c3bdbfabfe",
+   "duration_ms": 1,
+   "span_agent": "coordinator",
+   "started_at": "2026-11-12T13:44:23.322436Z",
+   "ended_at": "2026-11-12T13:44:23.328040Z"
+  },
+  {
+   "step_id": 6,
+   "source": "user",
+   "tool_names": [],
+   "error": false,
+   "preview": "I need a refund.",
+   "content_chars": 16,
+   "out_chars": 16,
+   "has_message": true,
+   "timestamp": "2026-11-12T13:44:23.343772Z",
+   "invocation_id": "e-53c291de-c8aa-4d22-8892-d58c5a70786c",
+   "started_at": "2026-11-12T13:44:23.343772Z",
+   "ended_at": "2026-11-12T13:44:23.343772Z"
+  },
+  {
+   "step_id": 7,
+   "source": "agent",
+   "tool_names": [
+    "transfer_to_agent"
+   ],
+   "error": false,
+   "preview": "\u2192 transfer_to_agent",
+   "content_chars": 29,
+   "out_chars": 29,
+   "tool_times": [
+    {
+     "started_at": "2026-11-12T13:44:23.351887Z",
+     "ended_at": "2026-11-12T13:44:23.353780Z",
+     "duration_ms": 1
+    }
+   ],
+   "timestamp": "2026-11-12T13:44:23.347962Z",
+   "model_name": "fake",
+   "metrics": {
+    "input_tokens": 190,
+    "output_tokens": 5,
+    "cache_read_tokens": 0,
+    "reasoning_tokens": 0
+   },
+   "stop_reason": "tools",
+   "node": "coordinator",
+   "node_path": "coordinator@1",
+   "node_run": 1,
+   "invocation_id": "e-53c291de-c8aa-4d22-8892-d58c5a70786c",
+   "duration_ms": 1,
+   "span_agent": "coordinator",
+   "started_at": "2026-11-12T13:44:23.347962Z",
+   "ended_at": "2026-11-12T13:44:23.353780Z"
+  },
+  {
+   "step_id": 8,
+   "source": "agent",
+   "tool_names": [],
+   "error": false,
+   "preview": "Refund issued.",
+   "content_chars": 14,
+   "out_chars": 14,
+   "has_message": true,
+   "timestamp": "2026-11-12T13:44:23.356899Z",
+   "model_name": "fake",
+   "metrics": {
+    "input_tokens": 30,
+    "output_tokens": 4,
+    "cache_read_tokens": 0,
+    "reasoning_tokens": 0
+   },
+   "stop_reason": "completed",
+   "node": "billing",
+   "node_path": "coordinator@1/billing@1",
+   "node_run": 1,
+   "invocation_id": "e-53c291de-c8aa-4d22-8892-d58c5a70786c",
+   "duration_ms": 1,
+   "span_agent": "billing",
+   "started_at": "2026-11-12T13:44:23.356899Z",
+   "ended_at": "2026-11-12T13:44:23.358273Z"
+  }
+ ]
+}

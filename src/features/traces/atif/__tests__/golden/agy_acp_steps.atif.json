@@ -1,0 +1,94 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "s-2",
+  "agent": {
+    "name": "antigravity",
+    "version": "1.4.6",
+    "model_name": "unknown"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-10-24T09:20:01.000Z",
+      "source": "user",
+      "message": "Create hello.txt containing hi, then list the directory."
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-10-24T09:20:02.100Z",
+      "source": "agent",
+      "message": "Creating the file.",
+      "model_name": "unknown",
+      "reasoning_content": "Write the file, then run ls.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_write_1",
+          "function_name": "Write hello.txt",
+          "arguments": {
+            "path": "/data/workspace/hello.txt",
+            "content": "hi\n"
+          },
+          "extra": {
+            "kind": "edit"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_write_1",
+            "content": "{\"path\": \"/data/workspace/hello.txt\", \"oldText\": null, \"newText\": \"hi\\n\"}"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-10-24T09:20:03.100Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "unknown",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_ls_2",
+          "function_name": "ls -la",
+          "arguments": {
+            "command": "ls -la",
+            "cwd": "/data/workspace"
+          },
+          "extra": {
+            "kind": "execute"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_ls_2",
+            "content": "{\"exitCode\": 0, \"stdout\": \"hello.txt\\n\"}"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-10-24T09:20:04.000Z",
+      "source": "agent",
+      "message": "Created hello.txt. The directory holds hello.txt.",
+      "model_name": "unknown"
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_cached_tokens": 0,
+    "total_cost_usd": 0,
+    "total_steps": 4
+  },
+  "extra": {
+    "context_usage": {
+      "used": 18342,
+      "size": 1048576
+    }
+  }
+}

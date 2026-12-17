@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/revisions-v1.schema.json",
+  "title": "ACC Agent Revisions (revisions/v1)",
+  "description": "Response of `GET /api/v1/agents/{agent}/revisions?env=`: the deployed resource's current revision, traffic split, endpoint and recent revisions, read live as the person and never stored (agents-cli 2.0, section 4.2.3). Route 5 in api-v1-routes.md. Cloud Run reads `services.get` and `revisions.list`; Agent Runtime reads `reasoningEngines.get` and v1beta1 `runtimeRevisions` (P4). When the catalog knows the agent but has no deployment for the environment, the command exits 0 with empty lists, no coordinates and a note saying so.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "agent", "env", "traffic", "revisions"],
+  "dependentRequired": { "resource": ["target"], "target": ["resource"] },
+  "if": { "required": ["resource"] },
+  "then": { "required": ["schema", "agent", "env", "target", "resource", "traffic", "revisions"] },
+  "else": {
+    "required": ["notes"],
+    "properties": {
+      "traffic": { "maxItems": 0 },
+      "revisions": { "maxItems": 0 }
+    }
+  },
+  "properties": {
+    "schema": { "const": "revisions/v1" },
+    "agent": { "type": "string", "minLength": 1, "description": "`project_name` from the manifest." },
+    "env": { "type": "string", "minLength": 1 },
+    "target": {
+      "type": "string",
+      "enum": ["agent_runtime", "cloud_run", "gke", "other"],
+      "description": "The targets core checks in agents-list/v1, minus `local`: an extension's agents have no revisions."
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Full resource name, for example `projects/P/locations/L/services/S` or `projects/P/locations/L/reasoningEngines/ID`."
+    },
+    "endpoint": { "type": "string", "description": "The URL the agent serves on, when the target has one." },
+    "endpoint_source": {
+      "enum": ["service_uri", "record"],
+      "description": "Where a Cloud Run `endpoint` came from: the service's own `uri` from the Cloud Run Admin API, or a catalog record's `url`. Only the first is trusted with a person's ID token."
+    },
+    "protocols": {
+      "type": "array",
+      "items": { "enum": ["adk", "a2a"] },
+      "description": "What the deployment serves, from its catalog record or the local manifest; absent when unknown. The playground chats over A2A only when this lists `a2a` without `adk`."
+    },
+    "app_name": { "type": "string", "description": "The ADK app name (agent directory), when a local checkout says." },
+    "current": {
+      "type": "string",
+      "description": "Id of the revision taking the most traffic. Absent when nothing serves."
+    },
+    "traffic": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "percent"],
+        "properties": {
+          "revision": { "type": "string", "minLength": 1 },
+          "percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "tag": { "type": "string" }
+        }
+      },
+      "description": "The traffic split. Agent Runtime has no split, so it reports its one active revision at 100."
+    },
+    "revisions": {
+      "type": "array",
+      "maxItems": 10,
+      "items": { "$ref": "#/$defs/revision" },
+      "description": "The newest revisions first, at most 10."
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "created", "state"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "The revision's short name (last segment of its resource name)." },
+        "created": { "type": "string", "format": "date-time" },
+        "state": {
+          "type": "string",
+          "enum": ["serving", "ready", "pending", "failed", "retired", "unknown"],
+          "description": "`serving` takes traffic; `ready` could but takes none; `retired` is Agent Runtime `ARCHIVED`; Agent Runtime `ACTIVE` is `serving`; Cloud Run's `Ready` condition gives `ready`, `pending` or `failed`."
+        },
+        "ref": { "type": "string", "description": "The commit the revision was deployed from, when the deploy recorded it." },
+        "image": { "type": "string", "description": "Container image, when the target runs one." },
+        "deployed_by": { "type": "string" },
+        "cpu": { "type": "string" },
+        "memory": { "type": "string" },
+        "min_instances": { "type": "integer", "minimum": 0 },
+        "max_instances": { "type": "integer", "minimum": 0 },
+        "concurrency": { "type": "integer", "minimum": 1 },
+        "timeout": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "service_account": { "type": "string" },
+        "identity_type": { "type": "string" },
+        "ingress": { "type": "string" },
+        "framework": { "type": "string" },
+        "env_keys": { "type": "array", "items": { "type": "string" } },
+        "secret_keys": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/eval-labels-list.schema.json",
+  "title": "Eval Labels List Output (eval-labels-list/v1)",
+  "description": "Output of `agents-cli eval labels list RUN --json`. Returns validated, deduplicated `HUMAN` and `EXTERNAL` trajectory `Label` rows merged across local files, configured home catalog buckets (`--catalog-project`, `hub.yaml`, `--project`), and remote GCS `eval_sources` / `harbor.yaml` prefixes, with `references.supersedes` resolution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "labels",
+    "label_sources",
+    "superseded_ids",
+    "total_count",
+    "active_count",
+    "sources",
+    "notes"
+  ],
+  "properties": {
+    "schema": { "const": "eval-labels-list/v1" },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Run ID whose trajectory labels were collected."
+    },
+    "labels": {
+      "type": "array",
+      "description": "Active labels by default, or all labels when `--include-superseded` is set.",
+      "items": {
+        "type": "object",
+        "required": [
+          "annotation_id",
+          "trajectory_id",
+          "key",
+          "producer"
+        ],
+        "properties": {
+          "annotation_id": { "type": "string", "minLength": 1 },
+          "trajectory_id": { "type": "string", "minLength": 1 },
+          "trajectory_version": { "type": "string" },
+          "step_number": { "type": "integer", "minimum": 1 },
+          "step_number_end": { "type": "integer", "minimum": 1 },
+          "action_id": { "type": "string" },
+          "key": { "type": "string", "minLength": 1 },
+          "producer": {
+            "type": "object",
+            "required": ["type", "identifier"],
+            "properties": {
+              "type": { "type": "string", "enum": ["HUMAN", "EXTERNAL"] },
+              "identifier": { "type": "string", "minLength": 1 }
+            }
+          },
+          "score": { "type": "number" },
+          "verdict": {
+            "type": "string",
+            "enum": ["POSITIVE", "NEGATIVE", "INFORMATIONAL", "NEEDS_REVIEW"]
+          },
+          "comment": { "type": "string" },
+          "metrics": { "type": "object" },
+          "data": { "type": "object" },
+          "references": { "type": "object" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "create_time": { "type": "string" }
+        }
+      }
+    },
+    "label_sources": {
+      "type": "object",
+      "description": "Map of each returned label's `annotation_id` to the local (`local:...`) and/or remote (`gs://...`) source file(s) containing that label.",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+    "superseded_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Sorted `annotation_id`s superseded by a later label on the same trajectory target."
+    },
+    "total_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total deduplicated labels matching the query (including superseded rows)."
+    },
+    "active_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Count of non-superseded labels matching the query."
+    },
+    "sources": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Local and GCS label files that contributed validated rows."
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Non-fatal diagnostics (skipped malformed rows, denied buckets, size caps)."
+    }
+  }
+}

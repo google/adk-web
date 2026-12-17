@@ -1,0 +1,198 @@
+/*
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* The agent avatar and mini track styling (port of proto agentAvatar.css; guide `avatar.css`). */
+.acc-av {
+  --acc-av-eye: rgba(0, 0, 0, 0.86);
+  --acc-av-err: var(--sys-color-error);
+  --acc-av-need: var(--sys-color-accent-fixed);
+  --acc-av-off: color-mix(in srgb, var(--sys-color-on-surface) 30%, transparent);
+  --acc-av-off-fill: var(--sys-color-on-surface-low);
+  --acc-av-ring: var(--acc-av-card, var(--sys-color-surface-bright));
+  --rx: 21px;
+  --ry: 6.4px;
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+/* Color: head and hands share the agent color. Error and Stopped replace it; Needs you adds a blue question card. */
+.acc-av .acc-av-head { fill: var(--h); transition: fill 300ms cubic-bezier(.4,0,.2,1); }
+.acc-av.s-stopped .acc-av-head { fill: var(--acc-av-off-fill); }
+.acc-av.s-error .acc-av-head { fill: var(--acc-av-err); }
+.acc-av .acc-av-hand { fill: none; stroke: var(--h); stroke-width: 3.3; stroke-linecap: round; stroke-linejoin: round; transition: stroke 300ms cubic-bezier(.4,0,.2,1); }
+.acc-av.s-error .acc-av-hand { stroke: var(--acc-av-err); }
+
+/* Head and hands move as one: the head rises while the hands slide out from behind it, and the hands slide back
+ * behind it while it settles. No pop, no scale from nothing. */
+.acc-av .acc-av-hd-move { transition: transform 420ms cubic-bezier(.65,0,.35,1) 40ms; }
+.acc-av:is(.s-tool, .s-done, .s-needs) .acc-av-hd-move { transform: translateY(-6px); transition: transform 560ms cubic-bezier(.22,1,.36,1); }
+.acc-av.s-error .acc-av-hd-move { transform: translateY(-4.6px); transition: transform 560ms cubic-bezier(.22,1,.36,1); }
+.acc-av.face-only .acc-av-hd-move { transform: none; }
+.acc-av .acc-av-hand-in { opacity: 0; transition: transform 380ms cubic-bezier(.65,0,.35,1), opacity 200ms cubic-bezier(.4,0,.2,1) 160ms; }
+.acc-av .acc-av-hl-in { transform: translate(6px, -8px) scale(.6); }
+.acc-av .acc-av-hr-in { transform: translate(-6px, -8px) scale(.6); }
+.acc-av .acc-av-hl-in, .acc-av .acc-av-hl-pose, .acc-av .acc-av-hl-loop { transform-origin: 14.75px 35px; }
+.acc-av .acc-av-hr-in, .acc-av .acc-av-hr-pose, .acc-av .acc-av-hr-loop { transform-origin: 33.25px 35px; }
+.acc-av:is(.s-tool, .s-done, .s-error) :is(.acc-av-hl-in, .acc-av-hr-in) { opacity: 1; transform: none;
+  transition: transform 560ms cubic-bezier(.22,1,.36,1), opacity 180ms cubic-bezier(.4,0,.2,1); }
+.acc-av:is(.s-tool, .s-done, .s-error) .acc-av-hr-in { transition-delay: 40ms; }
+.acc-av.face-only .acc-av-hand-in { display: none; }
+
+/* Hand poses and loops. Loops wait until the hands have arrived. */
+.acc-av .acc-av-hl-pose, .acc-av .acc-av-hr-pose { transition: transform 480ms cubic-bezier(.22,1,.36,1); }
+.acc-av.s-error .acc-av-hl-pose { transform: translateY(2.4px) rotate(-24deg); }
+.acc-av.s-error .acc-av-hr-pose { transform: translateY(2.4px) rotate(24deg); }
+.acc-av.s-tool .acc-av-hl-loop { animation: acc-av-type .56s cubic-bezier(.45,0,.55,1) .5s infinite; }
+.acc-av.s-tool .acc-av-hr-loop { animation: acc-av-type .56s cubic-bezier(.45,0,.55,1) .78s infinite; }
+.acc-av.s-done .acc-av-hl-loop { animation: acc-av-clap-l 2.4s cubic-bezier(.45,0,.55,1) .45s infinite; }
+.acc-av.s-done .acc-av-hr-loop { animation: acc-av-clap-r 2.4s cubic-bezier(.45,0,.55,1) .45s infinite; }
+
+/* Needs you: no hands. The eyes ask, and a blue question card slides out from behind the head, below the face. */
+.acc-av .acc-av-card { fill: var(--acc-av-need); }
+.acc-av .acc-av-card-in, .acc-av .acc-av-card-loop { transform-origin: 24px 36px; }
+.acc-av .acc-av-card-in { opacity: 0; transform: translateY(-11px) scale(.7); transition: transform 380ms cubic-bezier(.65,0,.35,1), opacity 200ms cubic-bezier(.4,0,.2,1) 160ms; }
+.acc-av.s-needs .acc-av-card-in { opacity: 1; transform: none; transition: transform 560ms cubic-bezier(.22,1,.36,1) 140ms, opacity 200ms cubic-bezier(.4,0,.2,1) 140ms; }
+.acc-av.s-needs .acc-av-hand-in { transition: transform 260ms cubic-bezier(.65,0,.35,1), opacity 140ms cubic-bezier(.4,0,.2,1); }
+.acc-av:is(.s-tool, .s-done, .s-error) .acc-av-card-in { transition: transform 260ms cubic-bezier(.65,0,.35,1), opacity 140ms cubic-bezier(.4,0,.2,1); }
+.acc-av .acc-av-q-mark { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset 160ms cubic-bezier(.4,0,.2,1); }
+.acc-av.s-needs .acc-av-q-mark { stroke-dashoffset: 0; transition: stroke-dashoffset 480ms cubic-bezier(.22,1,.36,1) 440ms; }
+.acc-av .acc-av-q-dot { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.4); transition: opacity 150ms cubic-bezier(.4,0,.2,1), transform 150ms cubic-bezier(.4,0,.2,1); }
+.acc-av.s-needs .acc-av-q-dot { opacity: 1; transform: none; transition: opacity 200ms cubic-bezier(.4,0,.2,1) 800ms, transform 360ms cubic-bezier(.22,1,.36,1) 800ms; }
+.acc-av.s-needs .acc-av-card-loop { animation: acc-av-float 3.2s cubic-bezier(.45,0,.55,1) .8s infinite; }
+.acc-av.face-only .acc-av-card-in { display: none; }
+
+/* The halo: the head 2 units larger all round, behind it, in the page color a host passes. */
+.acc-av .acc-av-halo { fill: var(--acc-av-halo); }
+
+/* Head shape: scale only around head center (24,24 on the 48 grid) with no translate. */
+.acc-av .acc-av-hd-shape, .acc-av .acc-av-hd-loop { transform-origin: 24px 24px; }
+.acc-av .acc-av-hd-shape { transition: transform 420ms cubic-bezier(.22,1,.36,1); }
+.acc-av.s-thinking .acc-av-hd-shape { transform: scale(.985, 1.035); }
+.acc-av.s-needs .acc-av-hd-shape { transform: scale(1.035); }
+.acc-av.s-error .acc-av-hd-shape { transform: scale(1.05, .92); }
+.acc-av.s-stopped .acc-av-hd-shape { transform: scale(1, .9); }
+.acc-av.s-moving .acc-av-hd-shape { transform: scale(1.02); }
+.acc-av.s-ready .acc-av-hd-loop { animation: acc-av-breathe 4s cubic-bezier(.45,0,.55,1) infinite; }
+.acc-av.s-thinking .acc-av-hd-loop { animation: acc-av-ponder 3.2s cubic-bezier(.45,0,.55,1) infinite; }
+.acc-av.s-tool .acc-av-hd-loop { animation: acc-av-nod .56s cubic-bezier(.45,0,.55,1) .5s infinite; }
+.acc-av.s-needs .acc-av-hd-loop { animation: acc-av-float-head 3.2s cubic-bezier(.45,0,.55,1) .8s infinite; }
+.acc-av.s-done .acc-av-hd-loop { animation: acc-av-cheer 2.4s cubic-bezier(.45,0,.55,1) .45s infinite; }
+.acc-av.s-error .acc-av-hd-loop { animation: acc-av-shake 3s cubic-bezier(.36,.07,.19,.97) .6s infinite; }
+
+/* Eyes: the main channel. */
+.acc-av .acc-av-e { opacity: 0; transition: opacity 150ms cubic-bezier(.4,0,.2,1); }
+.acc-av .acc-av-e-dots { fill: var(--acc-av-eye); }
+.acc-av :is(.acc-av-e-happy, .acc-av-e-chev, .acc-av-e-shut) { fill: none; stroke: var(--acc-av-eye); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.acc-av.s-stopped .acc-av-e-shut { stroke: var(--acc-av-off); }
+.acc-av:is(.s-ready, .s-thinking, .s-tool, .s-needs, .s-moving) .acc-av-e-dots, .acc-av.s-done .acc-av-e-happy, .acc-av.s-error .acc-av-e-chev, .acc-av.s-stopped .acc-av-e-shut { opacity: 1; }
+.acc-av .acc-av-e-dots, .acc-av .acc-av-el, .acc-av .acc-av-er { transform-box: fill-box; transform-origin: center; }
+.acc-av .acc-av-el, .acc-av .acc-av-er { transition: transform 320ms cubic-bezier(.22,1,.36,1); }
+.acc-av.s-ready .acc-av-e-dots { animation: acc-av-blink 5.2s infinite; }
+.acc-av.s-ready .acc-av-e-look { animation: acc-av-glance 9s cubic-bezier(.45,0,.55,1) infinite; }
+.acc-av.s-thinking :is(.acc-av-el, .acc-av-er) { transform: translate(1.2px, -1.7px); }
+.acc-av.s-thinking .acc-av-e-look { animation: acc-av-drift 3.2s cubic-bezier(.45,0,.55,1) infinite; }
+.acc-av.s-tool :is(.acc-av-el, .acc-av-er) { transform: translateY(1.3px) scaleY(.85); }
+.acc-av.s-needs :is(.acc-av-el, .acc-av-er) { transform: scale(1.14); }
+.acc-av.s-needs .acc-av-e-dots { animation: acc-av-doubleblink 3.2s .8s infinite; }
+.acc-av.s-moving :is(.acc-av-el, .acc-av-er) { transform: scale(1.16); }
+.acc-av.s-moving .acc-av-e-look { animation: acc-av-track 2.8s cubic-bezier(.37,0,.63,1) infinite; }
+
+/* Warning: half-shut eyes via clipPath edge at y 23.4, never a painted lid rect. */
+.acc-av .acc-av-lid-edge { transform: translateY(-5px); transition: transform 150ms cubic-bezier(.4,0,.2,1); }
+.acc-av:is(.s-error, .s-done, .s-stopped) .acc-av-lid-edge { transition-delay: 150ms; }
+.acc-av.s-warning .acc-av-e-dots { opacity: 1; transition-delay: 150ms; }
+.acc-av.s-warning :is(.acc-av-el, .acc-av-er) { transform: scale(1.2); }
+.acc-av.s-warning .acc-av-hd-shape { transform: scale(1.02, .98); }
+.acc-av.s-warning .acc-av-e-look { animation: acc-av-uneasy 3.2s cubic-bezier(.45,0,.55,1) infinite; }
+.acc-av.s-warning .acc-av-lid-edge { transform: none; animation: acc-av-lid 3.2s cubic-bezier(.45,0,.55,1) infinite; }
+
+/* Needs you with no hands: tall oval eyes and an ambient pulse behind the head. */
+.acc-av.s-needs.face-only :is(.acc-av-el, .acc-av-er) { transform: scale(1.1, 1.8); }
+.acc-av .acc-av-pl { fill: var(--h); opacity: 0; transform-origin: 24px 24px; }
+.acc-av.s-needs.face-only .acc-av-pl { animation: acc-av-pulse 3.2s cubic-bezier(.22,1,.36,1) .8s infinite; }
+
+/* Good-standing greeting: swap dots for happy eyes and spin the orbit. */
+.acc-av.g-greet .acc-av-e-dots { opacity: 0; }
+.acc-av.g-greet .acc-av-e-happy { opacity: 1; }
+
+/* Stage moments: orbit while updating or greeting; shimmer/hop on level-up. */
+.acc-av .acc-av-fx-orbit { opacity: 0; transition: opacity 240ms cubic-bezier(.4,0,.2,1); }
+.acc-av:is(.s-moving, .m-levelup, .g-greet) .acc-av-fx-orbit { opacity: 1; }
+.acc-av .acc-av-fx-orbit circle { stroke: var(--acc-av-ring); stroke-width: 1; }
+.acc-av .acc-av-o0 circle { fill: var(--sys-color-accent-fixed); }
+.acc-av .acc-av-o1 circle { fill: color-mix(in srgb, var(--sys-color-accent-fixed) 68%, var(--sys-color-surface-bright)); }
+.acc-av .acc-av-o2 circle { fill: color-mix(in srgb, var(--sys-color-accent-fixed) 72%, var(--sys-color-on-surface)); }
+.acc-av .acc-av-o3 circle { fill: var(--sys-color-on-surface-variant); }
+.acc-av .acc-av-ox { animation: acc-av-ox var(--T) cubic-bezier(.37,0,.63,1) infinite; }
+.acc-av .acc-av-oy { animation: acc-av-oy var(--T) cubic-bezier(.37,0,.63,1) infinite; }
+.acc-av .acc-av-os { animation: acc-av-os var(--T) cubic-bezier(.37,0,.63,1) infinite; transform-box: fill-box; transform-origin: center; }
+.acc-av:not(.s-moving):not(.m-levelup):not(.g-greet) :is(.acc-av-ox, .acc-av-oy, .acc-av-os) { animation-play-state: paused; }
+.acc-av .acc-av-fx-burst { transform-origin: 24px 24px; }
+.acc-av .acc-av-shim-stop { stop-color: #fff; }
+.acc-av .acc-av-shim { opacity: 0; }
+.acc-av:is(.m-levelup, .m-improve) .acc-av-e-dots { opacity: 0; }
+.acc-av:is(.m-levelup, .m-improve) .acc-av-e-happy { opacity: 1; }
+.acc-av:is(.m-levelup, .m-improve) .acc-av-shim { opacity: 1; animation: acc-av-shim 1s cubic-bezier(.4,0,.2,1) both; }
+.acc-av.m-levelup .acc-av-fx-burst { animation: acc-av-burst .9s cubic-bezier(.2,.8,.2,1) .25s both; }
+.acc-av.m-levelup .acc-av-hd-loop { animation: acc-av-levelhop .8s cubic-bezier(.3,0,.3,1) both; }
+
+@keyframes acc-av-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.1); } }
+@keyframes acc-av-doubleblink { 0%, 58%, 66%, 74%, 100% { transform: scaleY(1); } 62%, 70% { transform: scaleY(.1); } }
+@keyframes acc-av-glance { 0%, 28%, 100% { transform: translateX(0); } 34%, 50% { transform: translateX(1.4px); } 58%, 76% { transform: translateX(-1.4px); } 84% { transform: translateX(0); } }
+@keyframes acc-av-drift { 0%, 100% { transform: translateX(-1.2px); } 50% { transform: translateX(1.2px); } }
+@keyframes acc-av-track { 0%, 100% { transform: translateX(-1.6px); } 50% { transform: translateX(1.6px); } }
+@keyframes acc-av-lid { 0%, 6%, 22%, 100% { transform: translateY(0); } 14% { transform: translateY(2.6px); } }
+@keyframes acc-av-uneasy { 0%, 100% { transform: translateX(0); } 16%, 40% { transform: translateX(-1.2px); } 56%, 82% { transform: translateX(1.2px); } }
+@keyframes acc-av-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.03); } }
+@keyframes acc-av-ponder { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes acc-av-nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.5px); } }
+@keyframes acc-av-type { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.5px); } }
+@keyframes acc-av-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+@keyframes acc-av-float-head { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.5px); } }
+@keyframes acc-av-clap-l { 0%, 44%, 100% { transform: translateX(0); } 12%, 30% { transform: translateX(6.4px); } 21% { transform: translateX(2.6px); } }
+@keyframes acc-av-clap-r { 0%, 44%, 100% { transform: translateX(0); } 12%, 30% { transform: translateX(-6.4px); } 21% { transform: translateX(-2.6px); } }
+@keyframes acc-av-cheer { 0%, 44%, 100% { transform: scale(1, 1); } 12%, 30% { transform: scale(1.04, .95); } 21% { transform: translateY(-1.4px) scale(.98, 1.03); } }
+@keyframes acc-av-shake { 0%, 24%, 100% { transform: translateX(0); } 3% { transform: translateX(-1.8px); } 7% { transform: translateX(1.6px); } 11% { transform: translateX(-1.1px); } 15% { transform: translateX(.8px); } 19% { transform: translateX(-.3px); } }
+@keyframes acc-av-levelhop { 0%, 100% { transform: none; } 22% { transform: scale(1.06, .92); } 50% { transform: translateY(-3px) scale(.95, 1.07); } 78% { transform: scale(1.02, .98); } }
+@keyframes acc-av-ox { 0%, 100% { transform: translateX(calc(var(--rx) * -1)); } 50% { transform: translateX(var(--rx)); } }
+@keyframes acc-av-oy { 0%, 100% { transform: translateY(var(--ry)); } 50% { transform: translateY(calc(var(--ry) * -1)); } }
+@keyframes acc-av-os { 0%, 100% { transform: scale(1.22); opacity: 1; } 50% { transform: scale(.7); opacity: .5; } }
+@keyframes acc-av-pulse { 0% { opacity: .38; transform: none; } 56%, 100% { opacity: 0; transform: scale(1.45); } }
+@keyframes acc-av-burst { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes acc-av-shim { 0% { transform: translateX(0); } 100% { transform: translateX(78px); } }
+
+/* Rest until hovered or awake. */
+.acc-av-rest .acc-av :is(.acc-av-hd-loop, .acc-av-e-dots, .acc-av-e-look, .acc-av-hl-loop, .acc-av-hr-loop, .acc-av-card-loop, .acc-av-pl, .acc-av-lid-edge) { animation: none; }
+.acc-av-rest .acc-av.s-moving :is(.acc-av-ox, .acc-av-oy, .acc-av-os) { animation-play-state: paused; }
+.acc-av-rest .acc-av.s-needs.face-only .acc-av-pl { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .acc-av-awake .acc-av.s-ready .acc-av-e-dots { animation-delay: -4.6s; }
+  .acc-av-awake .acc-av.s-warning :is(.acc-av-e-look, .acc-av-lid-edge) { animation-delay: 0s; }
+  .acc-av-awake .acc-av.s-ready .acc-av-e-look { animation-delay: -1.9s; }
+  .acc-av-awake .acc-av.s-needs .acc-av-e-dots { animation-delay: -1.6s; }
+  .acc-av-awake .acc-av.s-needs .acc-av-pl { animation-delay: 0s; }
+  .acc-av-awake .acc-av.s-thinking :is(.acc-av-hd-loop, .acc-av-e-look) { animation-delay: -.8s; }
+  .acc-av-awake .acc-av:is(.s-tool, .s-needs, .s-done, .s-error) :is(.acc-av-hd-loop, .acc-av-card-loop, .acc-av-hl-loop) { animation-delay: 0s; }
+  .acc-av-awake .acc-av.s-tool .acc-av-hr-loop { animation-delay: .28s; }
+  .acc-av-awake .acc-av.s-done .acc-av-hr-loop { animation-delay: 0s; }
+}
+
+.acc-av-still .acc-av, .acc-av-still .acc-av * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .acc-av, .acc-av * { animation-play-state: paused !important; }
+  .acc-av * { transition-duration: 0ms !important; transition-delay: 0ms !important; }
+}

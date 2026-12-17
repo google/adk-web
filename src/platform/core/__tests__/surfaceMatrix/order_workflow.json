@@ -1,0 +1,164 @@
+{
+  "agent": "order_workflow",
+  "archetypes": {
+    "root": "workflow",
+    "modules": [
+      "workflow"
+    ]
+  },
+  "facts": {
+    "archetypes": [
+      "workflow"
+    ],
+    "harness": null
+  },
+  "installedExtensions": [],
+  "playground": {
+    "canvasTabs": [
+      "graph",
+      "trace",
+      "events"
+    ],
+    "panelSections": [],
+    "samples": [],
+    "panel": {
+      "rows": [
+        "events",
+        "trace",
+        "graph",
+        "streaming"
+      ],
+      "sections": [
+        "state",
+        "artifacts"
+      ]
+    }
+  },
+  "graph": [
+    {
+      "name": "__START__",
+      "kind": "start",
+      "module": "workflow",
+      "shape": "marker",
+      "badge": "Start"
+    },
+    {
+      "name": "intake_classifier",
+      "kind": "function",
+      "module": "workflow",
+      "shape": "step",
+      "badge": "FunctionNode"
+    },
+    {
+      "name": "order_lookup",
+      "kind": "agent",
+      "module": "llm-agent",
+      "shape": "card",
+      "badge": "LlmAgent"
+    },
+    {
+      "name": "fraud_check",
+      "kind": "function",
+      "module": "workflow",
+      "shape": "step",
+      "badge": "FunctionNode"
+    },
+    {
+      "name": "join_verification",
+      "kind": "join",
+      "module": "workflow",
+      "shape": "step",
+      "badge": "JoinNode"
+    },
+    {
+      "name": "refund_policy_critic",
+      "kind": "agent",
+      "module": "llm-agent",
+      "shape": "card",
+      "badge": "LlmAgent"
+    },
+    {
+      "name": "issue_refund",
+      "kind": "function",
+      "module": "workflow",
+      "shape": "step",
+      "badge": "FunctionNode"
+    }
+  ],
+  "traces": {
+    "lenses": [
+      {
+        "moduleId": "workflow",
+        "id": "workflow",
+        "segments": true,
+        "palette": [],
+        "runLabel": false,
+        "railSections": [
+          "node-timings",
+          "failed-node"
+        ],
+        "stepRenderers": [
+          "node-io",
+          "route",
+          "gate"
+        ],
+        "overlays": [
+          "approval-gates"
+        ],
+        "listColumns": [
+          "path"
+        ]
+      }
+    ],
+    "platform": []
+  },
+  "monitoring": {
+    "kpis": []
+  },
+  "logs": {
+    "filters": []
+  },
+  "deploy": {
+    "moduleFields": [],
+    "override": {
+      "provider": null,
+      "inputs": [],
+      "ignored": []
+    }
+  },
+  "addedTabs": [],
+  "nav": [
+    {
+      "group": "overview",
+      "items": [
+        "overview"
+      ]
+    },
+    {
+      "group": "build",
+      "items": [
+        "playground"
+      ]
+    },
+    {
+      "group": "evaluate",
+      "items": [
+        "eval-runs",
+        "datasets"
+      ]
+    },
+    {
+      "group": "ship",
+      "items": [
+        "deployments"
+      ]
+    },
+    {
+      "group": "operate",
+      "items": [
+        "traces",
+        "monitoring"
+      ]
+    }
+  ]
+}

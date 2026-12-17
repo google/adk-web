@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/deployment-metrics-v1.schema.json",
+  "title": "ACC Deployment Metrics (deployment-metrics/v1)",
+  "description": "Output of `agents-cli deployments metrics --json` and response of `GET /api/v1/agents/{agent}/metrics` (route 9b in api-v1-routes.md). Reads Cloud Monitoring v3 `projects.timeSeries.list` as the signed-in person for Cloud Run (`cloud_run_revision`) and Agent Runtime (`aiplatform.googleapis.com/ReasoningEngine`) deployments. When no deployment exists for `(agent, env)`, when `target` is unsupported (`gke`, `other`, `local`), or when `target` names an extension fleet, `summaries` and `charts` are empty and `notes` explains why.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "agent",
+    "range",
+    "start",
+    "end",
+    "bucket_seconds",
+    "summaries",
+    "charts"
+  ],
+  "properties": {
+    "schema": { "const": "deployment-metrics/v1" },
+    "agent": { "type": "string", "minLength": 1 },
+    "env": { "type": "string", "minLength": 1 },
+    "project": { "type": "string", "minLength": 1 },
+    "region": { "type": "string", "minLength": 1 },
+    "target": {
+      "type": "string",
+      "enum": ["cloud_run", "agent_runtime", "gke", "other"]
+    },
+    "resource": { "type": "string", "minLength": 1 },
+    "revision": { "type": "string", "minLength": 1 },
+    "range": {
+      "type": "string",
+      "enum": ["1h", "6h", "1d", "7d", "30d"]
+    },
+    "start": { "type": "string", "format": "date-time", "minLength": 1 },
+    "end": { "type": "string", "format": "date-time", "minLength": 1 },
+    "bucket_seconds": { "type": "integer", "minimum": 60 },
+    "console_url": { "type": "string", "minLength": 1 },
+    "summaries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/summary" }
+    },
+    "charts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/chart" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "unit", "value"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "value": { "type": ["number", "null"] },
+        "unit": { "type": "string", "minLength": 1 },
+        "detail": { "type": ["string", "null"] },
+        "rate": { "type": ["number", "null"], "minimum": 0 },
+        "previous_rate": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "chart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "unit", "kind", "series"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "unit": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "enum": ["bars", "lines"] },
+        "series": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/series" }
+        },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "color", "points"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "color": { "type": "string", "minLength": 1 },
+        "points": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/point" }
+        }
+      }
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time", "value"],
+      "properties": {
+        "time": { "type": "string", "format": "date-time", "minLength": 1 },
+        "value": { "type": ["number", "null"] }
+      }
+    }
+  }
+}

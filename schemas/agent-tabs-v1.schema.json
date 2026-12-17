@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/agent-tabs-v1.schema.json",
+  "title": "Agent Tabs (agent-tabs/v1)",
+  "description": "Output of `agents-cli hub tabs --agent A --json`, served by `GET /api/v1/agents/{agent}/tabs` (route 13): every extension tab for the agent with `replaces` resolved. Which native ACC tabs show (Traces always; Eval with eval data; ADK tabs for ADK agents) stays with the agent view.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "agent",
+    "serving",
+    "replaced",
+    "tabs",
+    "notes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "agent-tabs/v1"
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "serving": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The extension that serves the agent (`acc.serves`), or null when ACC's own ADK views do."
+    },
+    "replaced": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "playground"
+        ]
+      },
+      "description": "Native tabs an extension tab replaces."
+    },
+    "tabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "extension",
+          "scope",
+          "id",
+          "title",
+          "group",
+          "embed",
+          "startable"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "url"
+            ],
+            "not": {
+              "required": [
+                "action"
+              ]
+            }
+          },
+          {
+            "required": [
+              "action",
+              "replaces"
+            ],
+            "not": {
+              "required": [
+                "url"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "extension": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "user",
+              "project"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "build",
+              "evaluate",
+              "ship",
+              "operate"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Instead of `url`, only on the winning `playground` claim: the extension action whose result link the UI opens. The UI runs it through route 18 only when route 17 lists it for the person, so another person's agent gets no Playground link."
+          },
+          "embed": {
+            "type": "boolean"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "startable": {
+            "type": "boolean",
+            "description": "True when the tab has a start command (`POST .../start`)."
+          },
+          "replaces": {
+            "type": "string",
+            "enum": [
+              "playground"
+            ],
+            "description": "Present only on the winning claim; the native tab it names is in `replaced`."
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Skipped hooks and entries, and rejected or tied `replaces` claims, as sentences to show in the tab's diagnostics."
+    }
+  }
+}

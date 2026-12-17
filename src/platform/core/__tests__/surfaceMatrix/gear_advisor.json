@@ -1,0 +1,110 @@
+{
+  "agent": "gear_advisor",
+  "archetypes": {
+    "root": "llm-agent",
+    "modules": [
+      "llm-agent"
+    ]
+  },
+  "facts": {
+    "archetypes": [
+      "llm-agent"
+    ],
+    "harness": null
+  },
+  "installedExtensions": [],
+  "playground": {
+    "canvasTabs": [
+      "graph",
+      "trace",
+      "events"
+    ],
+    "panelSections": [],
+    "samples": [],
+    "panel": {
+      "rows": [
+        "events",
+        "trace",
+        "graph",
+        "streaming"
+      ],
+      "sections": [
+        "state",
+        "artifacts"
+      ]
+    }
+  },
+  "graph": null,
+  "traces": {
+    "lenses": [
+      {
+        "moduleId": "llm-agent",
+        "id": "llm-agent",
+        "segments": true,
+        "palette": [],
+        "runLabel": false,
+        "railSections": [
+          "tool-calls",
+          "agent-path"
+        ],
+        "kpis": [
+          "peak-context"
+        ],
+        "stepRenderers": [
+          "model-call",
+          "transfer"
+        ]
+      }
+    ],
+    "platform": []
+  },
+  "monitoring": {
+    "kpis": []
+  },
+  "logs": {
+    "filters": []
+  },
+  "deploy": {
+    "moduleFields": [],
+    "override": {
+      "provider": null,
+      "inputs": [],
+      "ignored": []
+    }
+  },
+  "addedTabs": [],
+  "nav": [
+    {
+      "group": "overview",
+      "items": [
+        "overview"
+      ]
+    },
+    {
+      "group": "build",
+      "items": [
+        "playground"
+      ]
+    },
+    {
+      "group": "evaluate",
+      "items": [
+        "eval-runs",
+        "datasets"
+      ]
+    },
+    {
+      "group": "ship",
+      "items": [
+        "deployments"
+      ]
+    },
+    {
+      "group": "operate",
+      "items": [
+        "traces",
+        "monitoring"
+      ]
+    }
+  ]
+}

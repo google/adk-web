@@ -1,0 +1,348 @@
+{
+  "id": "store_credit_confirmation-1794453249",
+  "appName": "app",
+  "userId": "demo-user",
+  "state": {},
+  "events": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "Please give me $150 store credit on account acct_77."
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-815311d8-02df-42db-a9fe-188f927c9f02",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "49f9d9c2-1e0c-427f-860a-45e3dabd6fc5",
+      "timestamp": 1794453249.649454
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-876689e0-761a-4deb-9a25-1a1dd1950715",
+              "args": {
+                "agent_name": "billing_agent"
+              },
+              "name": "transfer_to_agent"
+            },
+            "thoughtSignature": "AY89a1-R_HL0JIBFkzbRNghEhpiWV6TonPGwN6KHzzEDB2yKfNxzNAOURCrmMTQf2ZGdMr06EnQG2A1bf5ttVKaLPxNj_29rsUGbffliLZCYvYFep3IdK146XCh9aU_m7AgYWHdhSd-92MC0iFZsCAPsZ-znwp8qOYnulGjfoxUtnIJ6O0_n3IF9_qpKjXwIxfB3zUlsk-9pOVDoTJbGdlNZuJhdP6J7KHY0RoKO2Zd2GzhYBpxiD7iSTDEDsJfNU8mOgkZQ9-RahLTY0dNnirGDA9tWcKnBIGuFV6GJRUFc2HIaPonBf-vgCA2GyfUvIX2PALGH-pECUS353xDRrqoWouJ7du5v9i8aXudkpReLSfL1vuzTXp51-Wf7V8v2d6LEO7z5-KDo5Xdcxi0sQDn7i5TDQgvc4w5k51cM7DZ1JbmNKhSLlfDX9DeuRrb0WqD5hYhTciQ63TneUa6MLq6oqeqw77JiyHUMeqgRGOrjY-yiehLgzFTLaPOpNKTduGHQ"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 20,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 20
+          }
+        ],
+        "promptTokenCount": 380,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 380
+          }
+        ],
+        "thoughtsTokenCount": 68,
+        "totalTokenCount": 468,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-815311d8-02df-42db-a9fe-188f927c9f02",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "longRunningToolIds": [],
+      "id": "72ea881b-9801-4e36-a597-3284529a04b7",
+      "timestamp": 1794453249.651028
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-876689e0-761a-4deb-9a25-1a1dd1950715",
+              "name": "transfer_to_agent",
+              "response": {
+                "result": null
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-815311d8-02df-42db-a9fe-188f927c9f02",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "transferToAgent": "billing_agent",
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "id": "1ac9c7eb-e04a-482a-a0b6-80ceef07c30c",
+      "timestamp": 1794453250.498533
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-831c056e-e42a-4173-95d0-cd95b74a5f53",
+              "args": {
+                "amount": 150,
+                "account_id": "acct_77"
+              },
+              "name": "issue_store_credit"
+            },
+            "thoughtSignature": "AY89a1_M6LfA6YO_vvdIfzBckUyf6t1NIx18Z1j-9-jVwtxNn81aqKEdtMcaDcRCFdxXEbkLcTGrhGinQJv1FfwdaRQwM4Y_7bXRdNboshRr6Z9SoHUCKOj6wiA09QCFDJXwaxdm61MKuIjWu0ilM0NvkQvuQZdxKEgYXWgVfrPmoyISN047qql-1VSCzJHfXeRhOB8D31ahoqSxAAu2wVxM9WEnDXJpM4TJBukVOJv128xbAllQqTbzGA0KxoqRTKK_Eoz1xkDNg1WQA3BY6Vpv56rlkMXTrimlzThjoooKbssZ52HUavJ91_sr6fBQGG43J3tx5th1GnQ8wfEvfHEKotpwwz6sOSaeh4vlbFA8Y09ph0BmRvzXNsu50wqLPmLEWZU7A9qOyLQ796UqV7DzG3qSG2im6MGABcLf8YbxMfOtVQpft_bYBBcWXEWY-o7Z0uO4PVR_e2WWoC8E4xk8r2mMIv5PUtBnz9KeARJOw7DVVymPY0Oh4r8Q2VCGs3JZbmPZjGsQODtsAd67xltEFEmnvslnf1RRgDzYKIkx_g=="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 30,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 30
+          }
+        ],
+        "promptTokenCount": 816,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 816
+          }
+        ],
+        "thoughtsTokenCount": 95,
+        "totalTokenCount": 941,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-815311d8-02df-42db-a9fe-188f927c9f02",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "longRunningToolIds": [],
+      "id": "4bc4c718-afa4-4487-a127-f495d57a0913",
+      "timestamp": 1794453250.5006728
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-b2b85df6-e187-47fc-ad35-23478eae4c89",
+              "args": {
+                "originalFunctionCall": {
+                  "id": "adk-831c056e-e42a-4173-95d0-cd95b74a5f53",
+                  "args": {
+                    "amount": 150,
+                    "account_id": "acct_77"
+                  },
+                  "name": "issue_store_credit"
+                },
+                "toolConfirmation": {
+                  "hint": "Please approve or reject the tool call issue_store_credit() by responding with a FunctionResponse with an expected ToolConfirmation payload.",
+                  "confirmed": false
+                }
+              },
+              "name": "adk_request_confirmation"
+            }
+          }
+        ],
+        "role": "model"
+      },
+      "invocationId": "e-815311d8-02df-42db-a9fe-188f927c9f02",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "longRunningToolIds": [
+        "adk-b2b85df6-e187-47fc-ad35-23478eae4c89"
+      ],
+      "id": "7a738e49-f5a5-4740-a08f-2929760fc0dc",
+      "timestamp": 1794453251.7645607
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-831c056e-e42a-4173-95d0-cd95b74a5f53",
+              "name": "issue_store_credit",
+              "response": {
+                "error": "This tool call requires confirmation, please approve or reject."
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-815311d8-02df-42db-a9fe-188f927c9f02",
+      "author": "billing_agent",
+      "actions": {
+        "skipSummarization": true,
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {
+          "adk-831c056e-e42a-4173-95d0-cd95b74a5f53": {
+            "hint": "Please approve or reject the tool call issue_store_credit() by responding with a FunctionResponse with an expected ToolConfirmation payload.",
+            "confirmed": false
+          }
+        }
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "ee791ef0-e46c-4fe8-b448-3b8069f4f743",
+      "timestamp": 1794453251.764236
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-b2b85df6-e187-47fc-ad35-23478eae4c89",
+              "name": "adk_request_confirmation",
+              "response": {
+                "confirmed": true
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-815311d8-02df-42db-a9fe-188f927c9f02",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "fd635ba6-3598-4dd3-b51a-f3c7e089a23b",
+      "timestamp": 1794453251.769048
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-831c056e-e42a-4173-95d0-cd95b74a5f53",
+              "name": "issue_store_credit",
+              "response": {
+                "status": "credited",
+                "account_id": "acct_77",
+                "amount": 150
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-815311d8-02df-42db-a9fe-188f927c9f02",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "6cd5d816-8d71-45fd-b62f-a887ef51272e",
+      "timestamp": 1794453252.2711008
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "text": "I have issued $150 in store credit to account `acct_77`."
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 19,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 19
+          }
+        ],
+        "promptTokenCount": 943,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 943
+          }
+        ],
+        "totalTokenCount": 962,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-815311d8-02df-42db-a9fe-188f927c9f02",
+      "author": "billing_agent",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/billing_agent@1"
+      },
+      "id": "3be7c31e-3e39-4a3e-9c43-8bf723b4595e",
+      "timestamp": 1794453252.272991
+    }
+  ],
+  "lastUpdateTime": 1794453252.272991
+}

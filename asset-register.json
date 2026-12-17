@@ -1,0 +1,102 @@
+{
+  "$about": "Register of every binary, SVG, and animation asset under public and src. Checked by scripts/check-asset-register.cjs (`npm run check:assets`) and read by vite-plugins/thirdPartyNotices.ts. To update when assets change: edit entries in `assets` (path, sha256, kind, description, license, licenseFile, copyright, source, noticeGroup, includeInNotices, status, reason/question) and run `npm run check:assets`.",
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "path": "public/fonts/google-sans-code/GoogleSansCode-v22-italic-latin-ext.woff2",
+      "sha256": "f67ca237cfe9d0409ae846dae8f957526e45a20d32d1c585f442525439a86d0c",
+      "kind": "font",
+      "description": "Google Sans Code variable italic font (wght 300..800, Latin Extended WOFF2)",
+      "license": "OFL-1.1",
+      "licenseFile": "public/fonts/google-sans-code/OFL.txt",
+      "copyright": "Copyright 2026 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code)",
+      "source": "https://github.com/googlefonts/googlesans-code (Google Fonts v22 / v7.001)",
+      "noticeGroup": "Google Sans Code",
+      "status": "ok"
+    },
+    {
+      "path": "public/fonts/google-sans-code/GoogleSansCode-v22-italic-latin.woff2",
+      "sha256": "cbee7f38b73db4cb61e9dd9ec38574ffc273a9db6bb700efa18189fb4b64f27c",
+      "kind": "font",
+      "description": "Google Sans Code variable italic font (wght 300..800, Latin WOFF2)",
+      "license": "OFL-1.1",
+      "licenseFile": "public/fonts/google-sans-code/OFL.txt",
+      "copyright": "Copyright 2026 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code)",
+      "source": "https://github.com/googlefonts/googlesans-code (Google Fonts v22 / v7.001)",
+      "noticeGroup": "Google Sans Code",
+      "status": "ok"
+    },
+    {
+      "path": "public/fonts/google-sans-code/GoogleSansCode-v22-latin-ext.woff2",
+      "sha256": "b1b1ede14819c2ef31ff9841fb7515bcec1bd7d9ab17972987926bfc21174fc8",
+      "kind": "font",
+      "description": "Google Sans Code variable roman font (wght 300..800, Latin Extended WOFF2)",
+      "license": "OFL-1.1",
+      "licenseFile": "public/fonts/google-sans-code/OFL.txt",
+      "copyright": "Copyright 2026 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code)",
+      "source": "https://github.com/googlefonts/googlesans-code (Google Fonts v22 / v7.001)",
+      "noticeGroup": "Google Sans Code",
+      "status": "ok"
+    },
+    {
+      "path": "public/fonts/google-sans-code/GoogleSansCode-v22-latin.woff2",
+      "sha256": "98eee6fe6dc8f6341f80caf9c7e72a5241dd78188d403a12bc6aeb23a3e8c1a3",
+      "kind": "font",
+      "description": "Google Sans Code variable roman font (wght 300..800, Latin WOFF2)",
+      "license": "OFL-1.1",
+      "licenseFile": "public/fonts/google-sans-code/OFL.txt",
+      "copyright": "Copyright 2026 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code)",
+      "source": "https://github.com/googlefonts/googlesans-code (Google Fonts v22 / v7.001)",
+      "noticeGroup": "Google Sans Code",
+      "status": "ok"
+    },
+    {
+      "path": "public/fonts/google-sans-flex/GoogleSansFlex-v28-latin-ext.woff2",
+      "sha256": "fbc45150b6208b45b8deb3789eeb6a26d269f8962dcdfd78ba9089f8177f25fa",
+      "kind": "font",
+      "description": "Google Sans Flex variable font (v28, Latin Extended WOFF2)",
+      "license": "OFL-1.1",
+      "licenseFile": "public/fonts/google-sans-flex/OFL.txt",
+      "copyright": "Copyright 2022 The Google Sans Flex Project Authors (github.com/googlefonts/googlesans-flex)",
+      "source": "https://github.com/googlefonts/googlesans-flex (Google Fonts v28 / v5.000)",
+      "noticeGroup": "Google Sans Flex",
+      "status": "ok"
+    },
+    {
+      "path": "public/fonts/google-sans-flex/GoogleSansFlex-v28-latin.woff2",
+      "sha256": "6d0e3e0d4fb5bb47aa271e6e6c3ad4955e943817eb9dc1af5658fd6712d2b09c",
+      "kind": "font",
+      "description": "Google Sans Flex variable font (v28, Latin WOFF2)",
+      "license": "OFL-1.1",
+      "licenseFile": "public/fonts/google-sans-flex/OFL.txt",
+      "copyright": "Copyright 2022 The Google Sans Flex Project Authors (github.com/googlefonts/googlesans-flex)",
+      "source": "https://github.com/googlefonts/googlesans-flex (Google Fonts v28 / v5.000)",
+      "noticeGroup": "Google Sans Flex",
+      "status": "ok"
+    },
+    {
+      "path": "public/fonts/material-symbols/MaterialSymbolsRounded-Subset.woff2",
+      "sha256": "b7c08a4422794a52244339c3d62913d1abb1e50288dde4f260b2ceb4015926d3",
+      "kind": "font",
+      "description": "Material Symbols Rounded subset variable icon font (v2.987, GRAD=0 instanced, FILL 0..1 / opsz 20..48 / wght 200..600, WOFF2)",
+      "license": "Apache-2.0",
+      "licenseFile": "public/fonts/material-symbols/LICENSE",
+      "copyright": "Copyright Google LLC",
+      "source": "https://github.com/google/material-design-icons",
+      "noticeGroup": "Material Symbols Rounded",
+      "status": "ok"
+    },
+    {
+      "path": "public/images/logos/adk.svg",
+      "sha256": "d71124d3dbc58e0eee878319f09207656e3e677001f64cb09057577de42881b3",
+      "kind": "logo",
+      "description": "Agent Development Kit (ADK) logo vector SVG",
+      "license": "Apache-2.0",
+      "licenseFile": "LICENSE",
+      "copyright": "Copyright 2026 Google LLC",
+      "source": "https://github.com/google/adk-web (src/assets/ADK-512-color.svg)",
+      "noticeGroup": "ADK Logo",
+      "status": "ok"
+    }
+  ]
+}

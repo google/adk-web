@@ -1,0 +1,218 @@
+{
+ "steps": [
+  {
+   "kind": "user",
+   "phase": "user",
+   "error": false,
+   "files": [],
+   "chars": 56,
+   "outChars": 56,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "agent",
+   "phase": "edit",
+   "error": false,
+   "files": [
+    "/data/workspace/hello.txt"
+   ],
+   "chars": 181,
+   "outChars": 108,
+   "compaction": false,
+   "calls": [
+    [
+     "Write hello.txt",
+     "edit",
+     false
+    ]
+   ]
+  },
+  {
+   "kind": "tool",
+   "phase": "explore",
+   "error": false,
+   "files": [],
+   "chars": 93,
+   "outChars": 53,
+   "compaction": false,
+   "calls": [
+    [
+     "ls -la",
+     "run",
+     false
+    ]
+   ]
+  },
+  {
+   "kind": "agent",
+   "phase": "respond",
+   "error": false,
+   "files": [],
+   "chars": 49,
+   "outChars": 49,
+   "compaction": false,
+   "calls": []
+  }
+ ],
+ "series": {
+  "context": [
+   18259,
+   18305,
+   18329,
+   18342
+  ],
+  "ctxLevel": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "prompt": [
+   0,
+   18259,
+   18305,
+   18329
+  ],
+  "completion": [
+   0,
+   27,
+   14,
+   13
+  ],
+  "cached": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "cost": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "tokLevel": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "cumTokens": [
+   0,
+   18286,
+   36605,
+   54947
+  ],
+  "cumCost": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "peak": 18342
+ },
+ "compactions": [],
+ "episodes": [
+  {
+   "n": 1,
+   "start": 0,
+   "end": 3,
+   "turn": 0,
+   "phase": "edit",
+   "title": "Creating the file",
+   "status": "success",
+   "tokens": 54947,
+   "cost": 0,
+   "errors": 0,
+   "startTs": 1792833601000,
+   "endTs": 1792833604000,
+   "userTurn": true
+  }
+ ],
+ "episodeOf": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "turns": [
+  {
+   "n": 1,
+   "start": 0,
+   "end": 3,
+   "prompt": "Create hello.txt containing hi, then list the directory.",
+   "promptLine": "Create hello.txt containing hi, then list the directory.",
+   "ask": "Create hello.txt containing hi, then list the directory",
+   "ended": "Created hello.txt. The directory holds hello.txt.",
+   "epFirst": 0,
+   "epLast": 0,
+   "tokens": 54947,
+   "cost": 0,
+   "errors": 0,
+   "startTs": 1792833601000,
+   "endTs": 1792833604000,
+   "status": "success",
+   "edited": [
+    "/data/workspace/hello.txt"
+   ],
+   "tests": {
+    "passed": 0,
+    "failed": 0
+   },
+   "lastTest": null
+  }
+ ],
+ "turnOf": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "tools": [
+  {
+   "name": "ls -la",
+   "calls": 1,
+   "errors": 0
+  },
+  {
+   "name": "Write hello.txt",
+   "calls": 1,
+   "errors": 0
+  }
+ ],
+ "files": [
+  {
+   "path": "/data/workspace/hello.txt",
+   "short": "/data/workspace/hello.txt",
+   "touches": 1,
+   "edits": 1,
+   "steps": [
+    1
+   ]
+  }
+ ],
+ "errors": [],
+ "summary": {
+  "steps": 4,
+  "tokens": 0,
+  "prompt": 0,
+  "completion": 0,
+  "cached": 0,
+  "cachedShare": null,
+  "measured": false,
+  "estimatedTokens": 54947,
+  "calls": 3,
+  "cost": 0,
+  "estimatedCost": 0,
+  "start": 1792833601000,
+  "end": 1792833604000,
+  "duration": 3000,
+  "agentName": "antigravity",
+  "agentVersion": "1.4.6",
+  "model": "unknown",
+  "sessionId": "s-2",
+  "schema": "ATIF-v1.8",
+  "peak": 18342
+ }
+}

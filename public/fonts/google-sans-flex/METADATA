@@ -1,0 +1,15 @@
+name: "Google Sans Flex"
+description: "Self-hosted variable UI sans-serif font (latin and latin-ext WOFF2 slices, v28 / v5.000)."
+third_party {
+  url {
+    type: HOMEPAGE
+    value: "https://github.com/googlefonts/googlesans-flex"
+  }
+  url {
+    type: ARCHIVE
+    value: "https://fonts.google.com/specimen/Google+Sans+Flex"
+  }
+  version: "5.000 (v28)"
+  license_type: BY_EXCEPTION_ONLY
+  license_note: "SIL Open Font License 1.1 (OFL-1.1); requires Cloud PCounsel / OSPO by_exception_only certification."
+}

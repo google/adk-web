@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/source-catalog-v1.schema.json",
+  "title": "ACC Data Source Measure Catalog (source-catalog/v1)",
+  "description": "Output of `agents-cli sources catalog --source <id> --json` and response of `GET /api/v1/sources/{source}/catalog`. Lazily lists dynamic or workspace-specific measures when the builder picker opens or refreshes a source, keeping boot and `GET /api/v1/sources` zero-subprocess.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "source", "measures", "notes"],
+  "properties": {
+    "schema": { "const": "source-catalog/v1" },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+    },
+    "measures": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/measureDef" }
+    },
+    "cached_at": {
+      "anyOf": [
+        { "type": "string", "format": "date-time", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "unread": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/unread" }
+    }
+  },
+  "$defs": {
+    "metricKind": {
+      "type": "string",
+      "enum": ["count", "ratio", "percentile", "flow", "stock"]
+    },
+    "metricUnit": {
+      "type": "string",
+      "enum": ["count", "ratio", "ms", "seconds", "tokens", "usd", "agents", "bytes", "custom"]
+    },
+    "measureDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "unit", "kind"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "unit": { "$ref": "#/$defs/metricUnit" },
+        "unit_label": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "kind": { "$ref": "#/$defs/metricKind" },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          }
+        },
+        "caveats": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "unread": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reason"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "fleet": { "type": ["string", "null"] },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/acc-record-v1.schema.json",
+  "title": "ACC Catalog Record (acc-record/v1)",
+  "description": "Catalog record stored remotely at gs://<home>-agents-cli/registry/<agent>~<env>.json (named by the <acc>...</acc> marker in the agent's Agent Registry description; older records: agents/<agent>/<env>.json) or locally at ~/.config/agents-cli/registry/<agent>~<env>.json (no entry). From agents-cli 2.0 Section 3.2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "agent",
+    "env",
+    "target",
+    "resource",
+    "written_by",
+    "written_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acc-record/v1"
+    },
+    "agent": {
+      "type": "string",
+      "description": "Agent name (project_name from manifest)."
+    },
+    "env": {
+      "type": "string",
+      "description": "Environment name, e.g. dev, staging, prod."
+    },
+    "deployment_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "description": "Stable identifier disambiguating multiple deployments within the same (agent, env)."
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Service display name (Cloud Run service or Agent Runtime display name) when distinct from the logical agent name."
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["dev", "staging", "prod"],
+      "description": "Declared environment tier (`dev`, `staging`, or `prod`), copied from `create_params.environments` at deploy/link time or passed via `hub add --tier`."
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Zero-based position of this environment in `create_params.environments` of `agents-cli-manifest.yaml`."
+    },
+    "target": {
+      "type": "string",
+      "description": "A target core checks (`agent_runtime`, `cloud_run`, `gke`, `other`, `none`), or the target of the extension that serves the agent (its name or one of its `acc.serves.targets`), which then names `fleet`. `none` is written for an agent with no endpoint (eval results, traces or metadata only).",
+      "anyOf": [
+        { "enum": ["agent_runtime", "cloud_run", "gke", "other", "none"] },
+        { "pattern": "^[a-z][a-z0-9_-]{0,62}$" }
+      ]
+    },
+    "resource": {
+      "type": "string",
+      "description": "Platform resource name, URL when target is other or gke, the global registry Service name when target is none on a remote record (same as entry), or \"none\" for a local none record."
+    },
+    "entry": {
+      "type": "string",
+      "description": "The Agent Registry side of the agent: the engine (projects/P/locations/L/reasoningEngines/E) or the registry Service (projects/P/locations/L/services/S) whose description carries the marker. The reader joins only a record whose entry matches the registry entry that named it."
+    },
+    "project": {
+      "type": "string",
+      "description": "The project id the agent was deployed to. An Agent Runtime resource names the project number, so readers take the id from here."
+    },
+    "fleet": {
+      "type": "string",
+      "description": "The fleet address an extension's hooks read, P/Z/C/N for a Kubernetes namespace (when target is an extension's)."
+    },
+    "repo": {
+      "type": "string"
+    },
+    "ref": {
+      "type": "string",
+      "description": "Git commit SHA deployed."
+    },
+    "written_by": {
+      "type": "string",
+      "enum": ["deploy", "link", "add"]
+    },
+    "written_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deployed_by": {
+      "type": "string"
+    },
+    "agents_cli_version": {
+      "type": "string"
+    },
+    "framework": {
+      "type": "string"
+    },
+    "framework_version": {
+      "type": "string"
+    },
+    "harness": {
+      "type": "string",
+      "description": "The agent harness name."
+    },
+    "manifest_path": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "identity": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Runtime principal or service account deployed for this agent, when known."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Primary LLM model configured in the agent repo at deploy time, when detected."
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["adk", "a2a"]
+      }
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "deploy_state": {
+      "type": "string",
+      "enum": ["deploying", "ready", "failed"],
+      "description": "Lifecycle state of the latest deploy (`deploying` written on start, `ready` on completion, `failed` on error)."
+    },
+    "deploy_started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp when the current or last two-phase deploy started."
+    },
+    "deploy_error": {
+      "type": "string",
+      "maxLength": 240,
+      "description": "Concise sanitized reason when the latest deploy attempt failed."
+    },
+    "deploy_operation": {
+      "type": "string",
+      "description": "Long-running GCP operation name for in-flight Agent Runtime deploys (`--no-wait` or crash recovery)."
+    },
+    "trajectories": {
+      "type": "string",
+      "description": "gs:// prefix, bq://[project.]dataset, or (local records only) file:///ABSOLUTE/DIR folder holding ATIF trajectories."
+    },
+    "run_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "eval_sources": {
+      "type": "object",
+      "description": "Where an extension's evals hook reads this agent's eval results: extension name to a gs://BUCKET[/FOLDER] location. Any extension that declares a `hub.<name>.evals` hook may be named; core is specific to none. Set with `hub add --eval-source EXT=gs://B/F` (remotely with `--catalog-project P` or locally with `--local`; remote records win over local records).",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_-]{0,62}$" },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^gs://[a-z0-9][a-z0-9._-]{1,220}[a-z0-9](/(?!\\.\\.?(/|$))[A-Za-z0-9._-]+)*/?$"
+      }
+    }
+  }
+}

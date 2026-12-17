@@ -1,0 +1,247 @@
+{
+  "agent": "incident_responder",
+  "archetypes": {
+    "root": "workflow",
+    "modules": [
+      "workflow",
+      "harness",
+      "llm-agent"
+    ]
+  },
+  "facts": {
+    "archetypes": [
+      "workflow",
+      "harness",
+      "llm-agent"
+    ],
+    "harness": {
+      "drivers": [
+        "claude-code"
+      ],
+      "capabilities": [
+        "workspace",
+        "bash",
+        "compaction",
+        "approvals",
+        "policy"
+      ]
+    }
+  },
+  "installedExtensions": [],
+  "playground": {
+    "canvasTabs": [
+      "graph",
+      "trace",
+      "events",
+      "workspace",
+      "capabilities"
+    ],
+    "panelSections": [
+      "harness"
+    ],
+    "samples": [],
+    "panel": {
+      "rows": [
+        "events",
+        "trace",
+        "graph",
+        "workspace",
+        "capabilities",
+        "streaming"
+      ],
+      "sections": [
+        "harness",
+        "state",
+        "artifacts"
+      ]
+    }
+  },
+  "graph": [
+    {
+      "name": "__START__",
+      "kind": "start",
+      "module": "workflow",
+      "shape": "marker",
+      "badge": "Start"
+    },
+    {
+      "name": "check_slo_metrics",
+      "kind": "function",
+      "module": "workflow",
+      "shape": "step",
+      "badge": "FunctionNode"
+    },
+    {
+      "name": "triage_analyst",
+      "kind": "llm-agent",
+      "module": "llm-agent",
+      "shape": "card",
+      "badge": "LlmAgent"
+    },
+    {
+      "name": "coding_assistant",
+      "kind": "harness",
+      "module": "harness",
+      "shape": "card",
+      "badge": "Harness"
+    },
+    {
+      "name": "bash",
+      "kind": "tool"
+    },
+    {
+      "name": "read_file",
+      "kind": "tool"
+    },
+    {
+      "name": "edit_file",
+      "kind": "tool"
+    },
+    {
+      "name": "verify_rollout",
+      "kind": "function",
+      "module": "workflow",
+      "shape": "step",
+      "badge": "FunctionNode"
+    }
+  ],
+  "traces": {
+    "lenses": [
+      {
+        "moduleId": "harness",
+        "id": "harness",
+        "segments": true,
+        "palette": [
+          "explore",
+          "edit",
+          "verify",
+          "respond"
+        ],
+        "runLabel": true,
+        "railSections": [
+          "top-tools",
+          "hot-files",
+          "tests",
+          "approvals"
+        ],
+        "kpis": [
+          "peak-context"
+        ],
+        "stepRenderers": [
+          "edit-diff",
+          "bash-command",
+          "approval-gate"
+        ],
+        "overlays": [
+          "compactions",
+          "approval-gates"
+        ],
+        "listColumns": [
+          "files",
+          "tests"
+        ],
+        "ingest": [
+          "claude-jsonl",
+          "agy-acp",
+          "adk-session"
+        ]
+      },
+      {
+        "moduleId": "workflow",
+        "id": "workflow",
+        "segments": true,
+        "palette": [],
+        "runLabel": false,
+        "railSections": [
+          "node-timings",
+          "failed-node"
+        ],
+        "stepRenderers": [
+          "node-io",
+          "route",
+          "gate"
+        ],
+        "overlays": [
+          "approval-gates"
+        ],
+        "listColumns": [
+          "path"
+        ]
+      },
+      {
+        "moduleId": "llm-agent",
+        "id": "llm-agent",
+        "segments": true,
+        "palette": [],
+        "runLabel": false,
+        "railSections": [
+          "tool-calls",
+          "agent-path"
+        ],
+        "kpis": [
+          "peak-context"
+        ],
+        "stepRenderers": [
+          "model-call",
+          "transfer"
+        ]
+      }
+    ],
+    "platform": []
+  },
+  "monitoring": {
+    "kpis": [
+      "token-economics"
+    ]
+  },
+  "logs": {
+    "filters": [
+      "policy"
+    ]
+  },
+  "deploy": {
+    "moduleFields": [
+      "harness-bundle"
+    ],
+    "override": {
+      "provider": null,
+      "inputs": [],
+      "ignored": []
+    }
+  },
+  "addedTabs": [],
+  "nav": [
+    {
+      "group": "overview",
+      "items": [
+        "overview"
+      ]
+    },
+    {
+      "group": "build",
+      "items": [
+        "playground"
+      ]
+    },
+    {
+      "group": "evaluate",
+      "items": [
+        "eval-runs",
+        "datasets"
+      ]
+    },
+    {
+      "group": "ship",
+      "items": [
+        "deployments"
+      ]
+    },
+    {
+      "group": "operate",
+      "items": [
+        "traces",
+        "monitoring"
+      ]
+    }
+  ]
+}

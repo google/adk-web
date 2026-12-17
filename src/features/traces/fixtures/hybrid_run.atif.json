@@ -1,0 +1,386 @@
+{
+  "schema_version": "ATIF-v1.8",
+  "session_id": "ses_hy_p99",
+  "agent": {
+    "name": "incident_hybrid",
+    "version": "1.0.0",
+    "model_name": "gemini-3.8-flash",
+    "extra": {
+      "span": {
+        "archetype": "workflow"
+      }
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-10-30T13:40:00Z",
+      "source": "user",
+      "message": "SLO alert slo_breach_p99_spike on checkout-api: p99 1,420 ms, errors 14%."
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-10-30T13:40:01Z",
+      "source": "agent",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "c-slo",
+          "function_name": "check_slo_metrics",
+          "arguments": {
+            "service": "checkout-api"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "c-slo",
+            "content": "{\"service\": \"checkout-api\", \"p99_latency_ms\": 1420, \"error_rate\": 0.14, \"alert_id\": \"slo_breach_p99_spike\", \"mitigation_required\": true}"
+          }
+        ]
+      },
+      "extra": {
+        "node": "check_slo_metrics"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-10-30T13:40:06Z",
+      "source": "agent",
+      "message": "Root cause: the retry loop in src/checkout/payment_client.py retries 5xx with no backoff, so a slow provider multiplies load. Fix: exponential backoff with jitter, at most 3 attempts.",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 3120,
+        "completion_tokens": 142,
+        "cached_tokens": 0,
+        "cost_usd": 0.001291
+      },
+      "extra": {
+        "node": "triage_analyst",
+        "span": {
+          "archetype": "llm-agent",
+          "agent": "triage_analyst"
+        },
+        "route": {
+          "from": "triage_analyst",
+          "to": "coding_assistant",
+          "reason": "Code change needed"
+        }
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-10-30T13:40:09Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 6480,
+        "completion_tokens": 40,
+        "cached_tokens": 3072,
+        "cost_usd": 0.001353
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "c-h1",
+          "function_name": "read_file",
+          "arguments": {
+            "path": "src/checkout/payment_client.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "c-h1",
+            "content": "class PaymentClient:\n    def charge(self, req):\n        for attempt in range(5):\n            resp = self._post(req)\n            if resp.status < 500:\n                return resp\n        raise ProviderError(resp)\n"
+          }
+        ]
+      },
+      "extra": {
+        "span": {
+          "archetype": "harness",
+          "driver": "claude-code",
+          "agent": "coding_assistant"
+        },
+        "node": "coding_assistant"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-10-30T13:40:12Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 7020,
+        "completion_tokens": 36,
+        "cached_tokens": 6144,
+        "cost_usd": 0.000814
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "c-h2",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -rn \"range(5)\" src/checkout"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "c-h2",
+            "content": "src/checkout/payment_client.py:3:        for attempt in range(5):\n"
+          }
+        ]
+      },
+      "extra": {
+        "span": {
+          "archetype": "harness",
+          "driver": "claude-code",
+          "agent": "coding_assistant"
+        },
+        "node": "coding_assistant"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-10-30T13:40:18Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 7410,
+        "completion_tokens": 210,
+        "cached_tokens": 6912,
+        "cost_usd": 0.001193
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "c-h3",
+          "function_name": "edit_file",
+          "arguments": {
+            "path": "src/checkout/payment_client.py",
+            "old_string": "        for attempt in range(5):\n            resp = self._post(req)",
+            "new_string": "        for attempt in range(MAX_ATTEMPTS):\n            if attempt:\n                time.sleep(backoff(attempt))\n            resp = self._post(req)"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "c-h3",
+            "content": "{\"path\": \"src/checkout/payment_client.py\", \"replaced\": true}"
+          }
+        ]
+      },
+      "extra": {
+        "span": {
+          "archetype": "harness",
+          "driver": "claude-code",
+          "agent": "coding_assistant"
+        },
+        "node": "coding_assistant"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-10-30T13:40:27Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 7980,
+        "completion_tokens": 30,
+        "cached_tokens": 7168,
+        "cost_usd": 0.000856
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "c-h4",
+          "function_name": "bash",
+          "arguments": {
+            "command": "uv run pytest -q tests/checkout"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "c-h4",
+            "content": "....F.......\nFAILED tests/checkout/test_payment_client.py::test_retries_five_times\n1 failed, 11 passed in 3.2s\n"
+          }
+        ]
+      },
+      "extra": {
+        "span": {
+          "archetype": "harness",
+          "driver": "claude-code",
+          "agent": "coding_assistant"
+        },
+        "node": "coding_assistant"
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-10-30T13:40:30Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 8650,
+        "completion_tokens": 34,
+        "cached_tokens": 7680,
+        "cost_usd": 0.000952
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "c-h5",
+          "function_name": "read_file",
+          "arguments": {
+            "path": "tests/checkout/test_payment_client.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "c-h5",
+            "content": "def test_retries_five_times(client, flaky_provider):\n    client.charge(REQ)\n    assert flaky_provider.calls == 5\n"
+          }
+        ]
+      },
+      "extra": {
+        "span": {
+          "archetype": "harness",
+          "driver": "claude-code",
+          "agent": "coding_assistant"
+        },
+        "node": "coding_assistant"
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-10-30T13:40:35Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 9120,
+        "completion_tokens": 96,
+        "cached_tokens": 8448,
+        "cost_usd": 0.001075
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "c-h6",
+          "function_name": "edit_file",
+          "arguments": {
+            "path": "tests/checkout/test_payment_client.py",
+            "old_string": "def test_retries_five_times(client, flaky_provider):\n    client.charge(REQ)\n    assert flaky_provider.calls == 5",
+            "new_string": "def test_retries_with_backoff(client, flaky_provider, sleeps):\n    client.charge(REQ)\n    assert flaky_provider.calls == MAX_ATTEMPTS\n    assert sleeps == [backoff(1), backoff(2)]"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "c-h6",
+            "content": "{\"path\": \"tests/checkout/test_payment_client.py\", \"replaced\": true}"
+          }
+        ]
+      },
+      "extra": {
+        "span": {
+          "archetype": "harness",
+          "driver": "claude-code",
+          "agent": "coding_assistant"
+        },
+        "node": "coding_assistant"
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-10-30T13:40:44Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 9640,
+        "completion_tokens": 30,
+        "cached_tokens": 8960,
+        "cost_usd": 0.000951
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "c-h7",
+          "function_name": "bash",
+          "arguments": {
+            "command": "uv run pytest -q tests/checkout"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "c-h7",
+            "content": "............\n12 passed in 3.1s\n"
+          }
+        ]
+      },
+      "extra": {
+        "span": {
+          "archetype": "harness",
+          "driver": "claude-code",
+          "agent": "coding_assistant"
+        },
+        "node": "coding_assistant"
+      }
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-10-30T13:40:47Z",
+      "source": "agent",
+      "message": "Tests pass (12 of 12). Pushing hotfix/p99-backoff needs approval.",
+      "model_name": "gemini-3.8-flash",
+      "metrics": {
+        "prompt_tokens": 10180,
+        "completion_tokens": 48,
+        "cached_tokens": 9472,
+        "cost_usd": 0.001043
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "c-h8",
+          "function_name": "bash",
+          "arguments": {
+            "command": "git push origin hotfix/p99-backoff"
+          }
+        }
+      ],
+      "extra": {
+        "span": {
+          "archetype": "harness",
+          "driver": "claude-code",
+          "agent": "coding_assistant"
+        },
+        "node": "coding_assistant",
+        "gate": {
+          "status": "waiting",
+          "tool": "bash",
+          "command": "git push origin hotfix/p99-backoff",
+          "waitedMs": 240000
+        }
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 69600,
+    "total_completion_tokens": 666,
+    "total_cached_tokens": 57856,
+    "total_cost_usd": 0.009528,
+    "total_steps": 11
+  }
+}

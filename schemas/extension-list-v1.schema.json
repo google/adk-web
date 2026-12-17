@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/extension-list-v1.schema.json",
+  "title": "Extension List (extension-list/v1)",
+  "description": "Output of `agents-cli extension list --json`, served by `GET /api/v1/extensions` (route 15): each active extension once, the commands it contributes, and the conflicts and incompatible extensions the loader found. The hub serves `extensions` with user scope only (\"Installed for you\") and adds `repos` (\"From this repo\"), one entry per local repo that has project-scope extensions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "extensions", "conflicts", "incompatible"],
+  "properties": {
+    "schema": { "const": "extension-list/v1" },
+    "extensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "description", "scope", "requires", "commands"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "scope": { "type": "string", "enum": ["user", "project"] },
+          "requires": {
+            "type": ["string", "null"],
+            "description": "The extension's `requires.agents_cli` range, or null."
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["1p", "partner", "enterprise", "unverified"],
+            "description": "Trust tier derived by the CLI trust policy for user-scope installs; project-scope installs are always `unverified`."
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional extension version declared in the manifest or pinned semver install ref (without a leading `v`)."
+          },
+          "skills": {
+            "type": "array",
+            "description": "Optional sorted list of coding-agent skill names bundled by the extension.",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "logo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional same-origin hub URL serving the extension's validated `ui/logo.svg` or `ui/logo.png` icon."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional short About markdown loaded from the extension's bundled `ui/about.md` file."
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "kind", "description"],
+              "properties": {
+                "name": { "type": "string", "description": "Dotted command path, such as `hub.<name>.agents.list`." },
+                "kind": { "type": "string", "enum": ["add", "override"] },
+                "description": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "description": "Command names more than one extension claims at one scope.",
+      "items": { "type": "string" }
+    },
+    "repos": {
+      "type": "array",
+      "description": "Added by the hub route, not printed by the command. One entry per local repo with project-scope extensions. The team instance sends none.",
+      "items": {
+        "type": "object",
+        "required": ["agent", "repo"],
+        "properties": {
+          "agent": { "type": "string" },
+          "repo": { "type": "string", "description": "The repo's resolved path." },
+          "extensions": {
+            "type": "array",
+            "description": "The repo's project-scope extensions, same item shape as the top-level `extensions`. Absent when the repo's list could not be read.",
+            "items": { "type": "object" }
+          },
+          "error": { "type": "string", "description": "Why the repo's extensions could not be read." }
+        }
+      }
+    },
+    "incompatible": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["extension", "scope", "requires", "running", "mode"],
+        "properties": {
+          "extension": { "type": "string" },
+          "scope": { "type": "string" },
+          "requires": { "type": ["string", "null"] },
+          "running": { "type": "string" },
+          "mode": { "type": "string", "enum": ["warn", "error"] }
+        }
+      }
+    }
+  }
+}

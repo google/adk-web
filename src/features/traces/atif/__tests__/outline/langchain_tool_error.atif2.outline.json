@@ -1,0 +1,83 @@
+{
+ "schema_version": "ATIF-v2.0",
+ "schema_kind": "trajectory",
+ "session_id": "sess-langchain-error",
+ "trajectory_id": "sess-langchain-error",
+ "trajectory_depth": 0,
+ "ancestor_trajectory_ids": [],
+ "agent": {
+  "name": "lc_agent",
+  "version": "unknown",
+  "model": {
+   "name": "ScriptedChat"
+  }
+ },
+ "step_count": 2,
+ "start_time": "2026-01-01T00:00:00.006000Z",
+ "end_time": "2026-01-01T00:00:00Z",
+ "final_metrics": {
+  "total_input_tokens": 100,
+  "total_output_tokens": 6,
+  "total_cache_read_tokens": 0,
+  "total_steps": 2,
+  "total_llm_calls": 1,
+  "total_duration_ms": 0.0,
+  "extensions": {
+   "com.google.adk": {
+    "cost_note": "No cost: agent_events rows carry none and no price was given for ScriptedChat"
+   }
+  }
+ },
+ "extensions": {
+  "com.harborframework.v1": {
+   "schema_version": "ATIF-v1.8"
+  }
+ },
+ "schema": "trace-outline/v1",
+ "steps": [
+  {
+   "step_id": 1,
+   "source": "user",
+   "tool_names": [],
+   "error": false,
+   "preview": "Try the flaky tool.",
+   "content_chars": 19,
+   "out_chars": 19,
+   "has_message": true,
+   "timestamp": "2026-01-01T00:00:00Z",
+   "invocation_id": "00000000-0000-0000-0000-000000000001",
+   "started_at": "2026-01-01T00:00:00Z",
+   "ended_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "step_id": 2,
+   "source": "agent",
+   "tool_names": [
+    "flaky"
+   ],
+   "error": true,
+   "preview": "backend unavailable: demo",
+   "content_chars": 47,
+   "out_chars": 22,
+   "tool_times": [
+    {
+     "started_at": "2026-01-01T00:00:00.014000Z",
+     "ended_at": "2026-01-01T00:00:00.015000Z",
+     "duration_ms": 0
+    }
+   ],
+   "timestamp": "2026-01-01T00:00:00.006000Z",
+   "model_name": "ScriptedChat",
+   "metrics": {
+    "input_tokens": 100,
+    "output_tokens": 6
+   },
+   "stop_reason": "tools",
+   "invocation_id": "00000000-0000-0000-0000-000000000001",
+   "duration_ms": 0,
+   "span_agent": "agent",
+   "started_at": "2026-01-01T00:00:00.006000Z",
+   "ended_at": "2026-01-01T00:00:00.015000Z"
+  }
+ ]
+}

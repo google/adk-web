@@ -1,0 +1,157 @@
+{
+  "id": "complaint_max_tokens-1794453258",
+  "appName": "app",
+  "userId": "demo-user",
+  "state": {},
+  "events": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "Write a formal complaint letter about my late order ORD-1001."
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-58fd8d48-0d91-4dd5-849a-8c0e4d2644e0",
+      "author": "user",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": ""
+      },
+      "id": "1cec7a1c-eec3-4c48-ac91-3d7a7b3bdf44",
+      "timestamp": 1794453258.5778854
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "id": "adk-5ba305ee-dacd-4b8e-b35c-c7cb354661f5",
+              "args": {
+                "agent_name": "complaint_writer"
+              },
+              "name": "transfer_to_agent"
+            },
+            "thoughtSignature": "AY89a19gtf6cVfO8ncTt_O7E49ckckDf0USZK9L3GnRlZOEaPsjFaAUtht0UqhB3Ah0Wx_VlVqy7QYMhFQlkX9I7fWsHou7Jw2LUy9DVUMaJYcE9SxLbPn_dwEcqVZA1UrWWha1xjlsxabtgudX-As4LeAhfOYb91nCpNVnfVKEg85xr5jqVTStwIeYIg2fO3Ckrc6o4HdmGM5B6Yu-fhWi2Nf72phkCGo5bX4w0GE-93W0LOkNiyE2JmVrPxbyr51sr13IlaP9I00_tPYO6pY4HTFx1teqBnvyY1L1eMna1rkkmoYtkxfjagRm2JnkuX4VxvVpVMLhxAFpzNcf9VqvSfRZ7_Sy3gQh-zhidaUMfZjnncpuV8vLkxLFXaXVObdVk3OdtNM8SpCCMZO1Cjj14Wsbh_4MG_njOX9NT-4dP9rct-oOOFYtX2aBLQVsvuctwcBa-QMWVXwPkLc9Fvl17OZ0IJdWTXoBAis7zws0cIeO_"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "usageMetadata": {
+        "candidatesTokenCount": 21,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 21
+          }
+        ],
+        "promptTokenCount": 379,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 379
+          }
+        ],
+        "thoughtsTokenCount": 60,
+        "totalTokenCount": 460,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-58fd8d48-0d91-4dd5-849a-8c0e4d2644e0",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "longRunningToolIds": [],
+      "id": "fcedb4e6-f307-49c2-a26c-52ed8a1c3bbb",
+      "timestamp": 1794453258.5793169
+    },
+    {
+      "content": {
+        "parts": [
+          {
+            "functionResponse": {
+              "id": "adk-5ba305ee-dacd-4b8e-b35c-c7cb354661f5",
+              "name": "transfer_to_agent",
+              "response": {
+                "result": null
+              }
+            }
+          }
+        ],
+        "role": "user"
+      },
+      "invocationId": "e-58fd8d48-0d91-4dd5-849a-8c0e4d2644e0",
+      "author": "support_router",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "transferToAgent": "complaint_writer",
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1"
+      },
+      "id": "2f7f53a1-ff72-4dea-99db-2fe06d96e6e4",
+      "timestamp": 1794453259.3957639
+    },
+    {
+      "modelVersion": "gemini-2.5-flash",
+      "content": {
+        "parts": [
+          {
+            "text": "[Your Name/Company Name]\n[Your Address]\n[Your City, Postal Code]\n[Your Email"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "MAX_TOKENS",
+      "usageMetadata": {
+        "candidatesTokenCount": 24,
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 24
+          }
+        ],
+        "promptTokenCount": 604,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 604
+          }
+        ],
+        "totalTokenCount": 628,
+        "trafficType": "ON_DEMAND"
+      },
+      "invocationId": "e-58fd8d48-0d91-4dd5-849a-8c0e4d2644e0",
+      "author": "complaint_writer",
+      "actions": {
+        "stateDelta": {},
+        "artifactDelta": {},
+        "requestedAuthConfigs": {},
+        "requestedToolConfirmations": {}
+      },
+      "nodeInfo": {
+        "path": "support_router@1/complaint_writer@1"
+      },
+      "id": "638cecf5-0568-4871-a05a-a09953080966",
+      "timestamp": 1794453259.397614
+    }
+  ],
+  "lastUpdateTime": 1794453259.397614
+}

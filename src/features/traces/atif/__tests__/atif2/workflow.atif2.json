@@ -1,0 +1,170 @@
+{
+  "schema_version": "ATIF-v2.0",
+  "schema_kind": "trajectory",
+  "session_id": "sess-workflow",
+  "trajectory_id": "sess-workflow",
+  "trajectory_depth": 0,
+  "ancestor_trajectory_ids": [],
+  "agent": {
+    "name": "unknown-agent",
+    "version": "unknown",
+    "model": {
+      "name": "fake"
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "source": "user",
+      "start_time": "2026-11-13T17:02:19.980876Z",
+      "end_time": "2026-11-13T17:02:19.980876Z",
+      "content": [
+        {
+          "type": "text",
+          "text": "I need a refund."
+        }
+      ],
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-abae8e7b-1988-472a-abbb-c7b9d79b761c"
+        }
+      }
+    },
+    {
+      "step_id": 2,
+      "source": "agent",
+      "start_time": "2026-11-13T17:02:20.226368Z",
+      "end_time": "2026-11-13T17:02:20.243870Z",
+      "model": {
+        "name": "fake"
+      },
+      "content": [
+        {
+          "type": "action",
+          "action_id": "c1ca3c279903415e"
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "c1ca3c279903415e",
+          "type": "tool",
+          "name": "get_weather",
+          "arguments": {
+            "city": "Paris"
+          },
+          "start_time": "2026-11-13T17:02:20.242694Z",
+          "end_time": "2026-11-13T17:02:20.243870Z",
+          "output": [
+            {
+              "type": "text",
+              "text": "{\"city\": \"Paris\", \"forecast\": \"sunny\", \"temp_c\": 21}"
+            }
+          ],
+          "extensions": {
+            "com.google.adk": {
+              "duration_ms": 1
+            }
+          }
+        }
+      ],
+      "stop_reason": "tools",
+      "metrics": {
+        "input_tokens": 40,
+        "output_tokens": 5,
+        "cache_read_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-abae8e7b-1988-472a-abbb-c7b9d79b761c",
+          "span": {
+            "agent": "billing"
+          },
+          "duration_ms": 2,
+          "request": {
+            "system_ref": "s583557a6474f61dd",
+            "tools_ref": "t296fecf34634aad6"
+          },
+          "node": "billing",
+          "node_path": "refund_workflow@1/billing@1",
+          "node_run": 1
+        }
+      }
+    },
+    {
+      "step_id": 3,
+      "source": "agent",
+      "start_time": "2026-11-13T17:02:20.247249Z",
+      "end_time": "2026-11-13T17:02:20.248257Z",
+      "model": {
+        "name": "fake"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Refund issued."
+        }
+      ],
+      "stop_reason": "completed",
+      "metrics": {
+        "input_tokens": 60,
+        "output_tokens": 4,
+        "cache_read_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "extensions": {
+        "com.google.adk": {
+          "invocation_id": "e-abae8e7b-1988-472a-abbb-c7b9d79b761c",
+          "span": {
+            "agent": "billing"
+          },
+          "duration_ms": 1,
+          "request": {
+            "system_ref": "s583557a6474f61dd",
+            "tools_ref": "t296fecf34634aad6"
+          },
+          "node": "billing",
+          "node_path": "refund_workflow@1/billing@1",
+          "node_run": 1
+        }
+      }
+    }
+  ],
+  "step_count": 3,
+  "start_time": "2026-11-13T17:02:19.980876Z",
+  "end_time": "2026-11-13T17:02:20.248257Z",
+  "final_metrics": {
+    "total_input_tokens": 100,
+    "total_output_tokens": 9,
+    "total_cache_read_tokens": 0,
+    "total_reasoning_tokens": 0,
+    "total_steps": 3,
+    "total_llm_calls": 2,
+    "total_duration_ms": 267.381,
+    "extensions": {
+      "com.google.adk": {
+        "cost_note": "No cost: agent_events rows carry none and no price was given for fake"
+      }
+    }
+  },
+  "extensions": {
+    "com.harborframework.v1": {
+      "schema_version": "ATIF-v1.8"
+    },
+    "com.google.adk": {
+      "request_shared": {
+        "system": {
+          "s583557a6474f61dd": "You are the billing node. Issue the refund and summarize."
+        },
+        "tools": {
+          "t296fecf34634aad6": [
+            {
+              "name": "get_weather",
+              "description": "Return the weather for a city."
+            }
+          ]
+        }
+      }
+    }
+  }
+}

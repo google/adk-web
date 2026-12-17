@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/deploy.schema.json",
+  "title": "Deploy Output and JSONL Event Stream (deploy/v1)",
+  "description": "Output of `agents-cli deploy --json` (one `deploy/v1` document, or an error document) and each line of `agents-cli deploy --events jsonl` (`progress` and `log` lines, then exactly one `result` or `error` line). The hub's route J2 runs `agents-cli deploy --yes --events jsonl` as a job; its lines pass `job-event-v1` unchanged. With either flag, stdout carries only this contract. Exit codes are the same as without the flags. Provisional: fields may be added, none removed or renamed.",
+  "oneOf": [
+    { "$ref": "#/$defs/deployResult" },
+    { "$ref": "#/$defs/errorDocument" },
+    { "$ref": "#/$defs/progressEvent" },
+    { "$ref": "#/$defs/logEvent" },
+    { "$ref": "#/$defs/resultEvent" },
+    { "$ref": "#/$defs/errorEvent" }
+  ],
+  "$defs": {
+    "nullableString": { "type": ["string", "null"] },
+    "deployResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One deploy, `--status` check or `--dry-run`. A field is null when this run does not know it.",
+      "required": [
+        "schema",
+        "agent",
+        "env",
+        "target",
+        "project",
+        "region",
+        "service_name",
+        "status",
+        "resource",
+        "url",
+        "console_url",
+        "operation",
+        "record",
+        "trajectories"
+      ],
+      "properties": {
+        "schema": { "const": "deploy/v1" },
+        "agent": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The logical agent name: --agent, the manifest's project name, the local agent folder, else the service name."
+        },
+        "env": {
+          "$ref": "#/$defs/nullableString",
+          "description": "The environment of the catalog record written (`--environment`, `AGENTS_CLI_ENVIRONMENT` or the manifest); `--environment` alone when no record was written."
+        },
+        "target": { "type": "string", "enum": ["agent_runtime", "cloud_run", "gke"] },
+        "project": { "type": "string", "minLength": 1 },
+        "region": { "type": "string", "minLength": 1 },
+        "service_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Cloud Run service, Agent Runtime display name, or GKE deployment."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["deployed", "started", "dry_run", "ready", "in_progress", "cleared"],
+          "description": "`deployed`: the deploy finished. `started`: `--no-wait` started it. `dry_run`: nothing was deployed. `ready`, `in_progress`, `cleared`: what `--status` found (`cleared`: a stale claim from a deploy that no longer runs was removed)."
+        },
+        "resource": {
+          "$ref": "#/$defs/nullableString",
+          "description": "Cloud Run `projects/P/locations/R/services/S`, or Agent Runtime `projects/N/locations/R/reasoningEngines/ID`. Null for GKE, a dry run, and an Agent Runtime deploy that has not finished."
+        },
+        "url": {
+          "$ref": "#/$defs/nullableString",
+          "description": "Cloud Run's `run.app` URL, or GKE's internal `http://IP:8080`."
+        },
+        "console_url": { "$ref": "#/$defs/nullableString" },
+        "operation": {
+          "$ref": "#/$defs/nullableString",
+          "description": "The Agent Runtime long-running operation a `--no-wait` deploy started, which `--status` checks."
+        },
+        "record": {
+          "$ref": "#/$defs/nullableString",
+          "description": "Where the catalog record was written (`gs://...`). Null when none was: `--no-wait`, `--dry-run`, `--status`, GKE, or a failed write (which only warns)."
+        },
+        "trajectories": {
+          "$ref": "#/$defs/nullableString",
+          "description": "`bq://project.dataset` the agent writes trajectories to, when the deploy set up BigQuery telemetry."
+        },
+        "record_warning": {
+          "$ref": "#/$defs/nullableString",
+          "description": "Warning when the deploy succeeded but writing or updating its catalog record failed."
+        },
+        "observability": {
+          "type": ["string", "null"],
+          "enum": ["off", "waiting", "on", null],
+          "description": "3-state BigQuery Agent Analytics status for the deployed environment (`off`, `waiting`, or `on`)."
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The hub's `/api/v1` error object plus `exit_code` and the last progress `step`.",
+      "required": ["code", "message", "exit_code"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "`bad_param` (usage error), `failed` (the deploy failed), `cancelled` (Ctrl-C, SIGTERM), `internal` (an agents-cli bug); a command may raise another snake_case code."
+        },
+        "message": { "type": "string", "minLength": 1 },
+        "exit_code": { "type": "integer" },
+        "step": { "type": "string", "minLength": 1 }
+      }
+    },
+    "errorDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": { "error": { "$ref": "#/$defs/error" } }
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "progressEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts", "step", "message"],
+      "properties": {
+        "type": { "const": "progress" },
+        "ts": { "$ref": "#/$defs/timestamp" },
+        "step": {
+          "type": "string",
+          "enum": ["validate", "register_start", "deploy", "write_record"],
+          "description": "`validate`: checking the project and flags. `register_start`: writing the initial deploying catalog record. `deploy`: the target's deploy. `write_record`: the catalog record."
+        },
+        "message": { "type": "string" },
+        "current": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 1 },
+        "data": { "type": "object" }
+      }
+    },
+    "logEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts", "level", "source", "message"],
+      "properties": {
+        "type": { "const": "log" },
+        "ts": { "$ref": "#/$defs/timestamp" },
+        "level": { "type": "string", "enum": ["debug", "info", "warning", "error"] },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "`agents-cli` (its log records), `stdout` (what it printed), or the tool that printed the line (`gcloud`, `terraform`, `kubectl`, ...)."
+        },
+        "message": { "type": "string" }
+      }
+    },
+    "resultEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts", "data"],
+      "properties": {
+        "type": { "const": "result" },
+        "ts": { "$ref": "#/$defs/timestamp" },
+        "data": { "$ref": "#/$defs/deployResult" }
+      }
+    },
+    "errorEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts", "error"],
+      "properties": {
+        "type": { "const": "error" },
+        "ts": { "$ref": "#/$defs/timestamp" },
+        "error": { "$ref": "#/$defs/error" }
+      }
+    }
+  }
+}

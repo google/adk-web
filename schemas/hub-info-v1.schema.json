@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/hub-info-v1.schema.json",
+  "title": "ACC Hub Info (hub-info/v1)",
+  "description": "Response of `GET /api/v1/info`: the handshake the UI reads first. The hub adds only its own API versions and what it reads through its runtime proxy; `cli` is the output of `agents-cli info --json` unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "api_version",
+    "contract_version",
+    "min_contract_version",
+    "cli"
+  ],
+  "properties": {
+    "schema": {
+      "const": "hub-info/v1"
+    },
+    "api_version": {
+      "const": "v1",
+      "description": "The URL version the hub serves (`/api/v1`)."
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "The `MAJOR.MINOR` version of the route table this hub serves. MINOR grows with additive changes; MAJOR matches `api_version`."
+    },
+    "min_contract_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "The oldest UI contract version this hub still answers. A UI built against an older version should tell the person to update agents-cli or the UI."
+    },
+    "default_region": {
+      "type": "string",
+      "pattern": "^[a-z]+-[a-z]+[0-9]+$",
+      "description": "The CLI's default GCP region (`_defaults.DEFAULT_REGION`), used by UI dialogs and fallbacks when no project or deployment region is known."
+    },
+    "trust_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rules"],
+      "description": "CLI-owned extension source trust policy (`extension._trust`). First matching rule wins; unmatched sources are `unverified`.",
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["match", "tier"],
+            "properties": {
+              "match": { "type": "string", "minLength": 1 },
+              "tier": { "type": "string", "enum": ["1p", "partner", "enterprise"] }
+            }
+          }
+        }
+      }
+    },
+    "cli": {
+      "type": "object",
+      "description": "`agents-cli info --json` as printed. The UI reads only the fields listed here; the rest are display data and may change with the CLI.",
+      "required": [
+        "cli_version",
+        "extensions"
+      ],
+      "properties": {
+        "cli_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extensions": {
+          "type": "array",
+          "description": "One row per command an installed or project extension contributes.",
+          "items": {
+            "type": "object",
+            "required": [
+              "command",
+              "extension",
+              "scope",
+              "kind",
+              "run",
+              "blocked"
+            ],
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "extension": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "run": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "requires": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "blocked": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "runtimes": {
+      "type": "array",
+      "description": "What each runtime the hub proxies serves, local (`/api/v1/agents/{agent}/runtime`) and deployed (`/api/v1/agents/{agent}/envs/{env}/runtime`). Read from each runtime's own `/openapi.json` through the proxy and cached briefly. Absent until the runtime proxy reports it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agent",
+          "reachable",
+          "routes",
+          "harness",
+          "debug_trace"
+        ],
+        "properties": {
+          "agent": {
+            "type": "string",
+            "minLength": 1
+          },
+          "env": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Set for a deployed environment's runtime; absent for the local one."
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A local runtime's repo: the `repo` path of its `agents-list/v1` row, which tells same-name repos apart. Absent for a deployed runtime."
+          },
+          "reachable": {
+            "type": "boolean",
+            "description": "False when agents-cli has not started the local runtime or cannot reach the deployed one; `routes` is then empty."
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "True while a deployed runtime's initial capability probe is still in flight; absent or false once settled."
+          },
+          "adk_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(GET|POST|PUT|PATCH|DELETE) /"
+            },
+            "description": "`<METHOD> <path>` as the runtime's OpenAPI lists them. Never a `/dev/*` path."
+          },
+          "harness": {
+            "type": "boolean",
+            "description": "True when the runtime serves any optional agent harness capability routes."
+          },
+          "debug_trace": {
+            "type": "boolean",
+            "description": "True when the runtime serves `/debug/trace/{event_id}`."
+          },
+          "local_traces": {
+            "type": "boolean",
+            "description": "True when the local runtime records hub-readable local ATIF traces under `artifacts/agent_events/`."
+          },
+          "local_runtime_supported": {
+            "type": "boolean",
+            "description": "Whether agents-cli can start a local HTTP runtime for this local agent's language (Python, Go, Java, Kotlin, and TypeScript; false for languages without a local runtime launcher). Absent for deployed runtimes."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The local agent's detected language (e.g. python, go, java, kotlin, typescript). Absent when unknown or for deployed runtimes."
+          }
+        }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "description": "Core deployment targets and their capabilities, owned by agents-cli (`_targets.py`). Extension targets are described by their own extension manifests.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "cli_slug",
+          "is_endpoint",
+          "catalog_record",
+          "user_selectable",
+          "deployable",
+          "live_status",
+          "runtime_proxy",
+          "logs",
+          "revisions",
+          "metrics",
+          "alerts",
+          "trace_series",
+          "artifact_analysis",
+          "url_resource",
+          "live_streaming",
+          "deploy_options"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cli_slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "is_endpoint": {
+            "type": "boolean"
+          },
+          "catalog_record": {
+            "type": "boolean"
+          },
+          "user_selectable": {
+            "type": "boolean"
+          },
+          "deployable": {
+            "type": "boolean"
+          },
+          "live_status": {
+            "type": "boolean"
+          },
+          "runtime_proxy": {
+            "type": "boolean"
+          },
+          "logs": {
+            "type": "boolean"
+          },
+          "revisions": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "boolean"
+          },
+          "alerts": {
+            "type": "boolean"
+          },
+          "trace_series": {
+            "type": "boolean"
+          },
+          "artifact_analysis": {
+            "type": "boolean"
+          },
+          "url_resource": {
+            "type": "boolean"
+          },
+          "live_streaming": {
+            "type": "boolean"
+          },
+          "resource_collection": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deploy_options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "environments": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Environment tier order and display-alias rules, owned by agents-cli (`_environments.py`).",
+      "required": [
+        "tiers",
+        "promotion_order",
+        "serving_order",
+        "aliases"
+      ],
+      "properties": {
+        "tiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "promotion_order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "serving_order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/commands/deployments-trace.schema.json",
+  "title": "Deployment Trajectory Output (ATIF v1.x, or ATIF 2.0 with --atif 2)",
+  "description": "Output of `agents-cli deployments trace <trace_id> --json` (Route 8 in api-v1-routes.md). By default one ATIF v1.x trajectory document from BigQuery `v1_trajectory`, GCS, or Cloud Trace OpenTelemetry spans converted to ATIF-v1.8. With `--atif 2` (route 8: `?atif=2`) a BigQuery or local session is an ATIF 2.0 `Trajectory`, or a `TrajectoryBundle` when the hub holds its AgentTool children too (Harbor RFC 0004 at d618a64; the model is `cli/src/google/agents/cli/deployments/_atif2.py`, digest in docs/research/741-atif-2.0.md). A GCS object or an extension's hook may also hold ATIF 2.x (a trajectory or a bundle, by `schema_kind`): it is served as written, for `--atif 1` too (no 2.0 to 1.8 path exists), and one the 2.0 model rejects is still served as written, so it may not match the 2.0 definitions below; it, like a newer minor, carries `extensions[\"com.google.agents-cli\"].reader_notes`. With `--atif 2` a 1.x document from those sources is upgraded to 2.0 and `extensions[\"com.google.agents-cli\"]` keeps `source` (`gcs` or the extension's name) and `source_version` (`ATIF-v1.8`), so a reader can still call it an older format; one that cannot be upgraded stays 1.x with `extra.reader_notes`. Cloud Trace keeps 1.8. ATIF-v3 and later are refused. `schema_version` labels every response.",
+  "oneOf": [
+    { "$ref": "#/$defs/atif1" },
+    { "$ref": "#/$defs/atif2Trajectory" },
+    { "$ref": "#/$defs/atif2Bundle" }
+  ],
+  "$defs": {
+    "atif1": {
+      "type": "object",
+      "required": ["schema_version", "session_id", "agent", "steps"],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "pattern": "^ATIF-v1\\.\\d+$"
+        },
+        "session_id": { "type": "string", "minLength": 1 },
+        "agent": {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "version": { "type": "string" },
+            "model_name": { "type": "string" },
+            "extra": { "type": "object" }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "final_metrics": {
+          "type": "object",
+          "properties": {
+            "total_prompt_tokens": { "type": "integer", "minimum": 0 },
+            "total_completion_tokens": { "type": "integer", "minimum": 0 },
+            "total_cached_tokens": { "type": "integer", "minimum": 0 },
+            "total_cost_usd": { "type": "number", "minimum": 0 },
+            "total_steps": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "notes": { "type": "string" },
+        "extra": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "anyOf": [
+                { "enum": ["cloud_trace", "bigquery", "gcs", "file", "local"] },
+                { "pattern": "^[a-z][a-z0-9_-]{0,62}$", "description": "The name of the extension whose traces hook printed the trace." }
+              ]
+            },
+            "content_captured": { "type": "boolean" },
+            "bigquery_provisioned": { "type": "boolean" },
+            "losses": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "reader_notes": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["step_id", "source", "message"],
+      "properties": {
+        "step_id": { "type": "integer", "minimum": 1 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "source": { "type": "string", "enum": ["system", "user", "agent"] },
+        "model_name": { "type": "string" },
+        "message": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "object" } }
+          ]
+        },
+        "reasoning_content": { "type": "string" },
+        "tool_calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["tool_call_id", "function_name", "arguments"],
+            "properties": {
+              "tool_call_id": { "type": "string" },
+              "function_name": { "type": "string" },
+              "arguments": { "type": "object" }
+            }
+          }
+        },
+        "observation": {
+          "type": "object",
+          "properties": {
+            "results": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source_call_id": { "type": "string" },
+                  "content": {
+                    "oneOf": [
+                      { "type": "string" },
+                      { "type": "array", "items": { "type": "object" } }
+                    ]
+                  },
+                  "extra": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "properties": {
+            "prompt_tokens": { "type": "integer", "minimum": 0 },
+            "completion_tokens": { "type": "integer", "minimum": 0 },
+            "cached_tokens": { "type": "integer", "minimum": 0 },
+            "cost_usd": { "type": "number", "minimum": 0 }
+          }
+        },
+        "extra": { "type": "object" }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Namespaced extensions: each key a reverse-DNS name or a URL. This repo writes `com.google.adk` (what 1.x kept under `extra`: invocation_id, span, node, node_path, node_run, route, request, request_shared, transfer, duration_ms, source, content_captured, bigquery_provisioned, losses, reader_notes, span_id, cost_note) and `com.harborframework.v1` (the 1.x version it came from), and on the document a hub reads from GCS or an extension's hook `com.google.agents-cli`: `source` (`gcs` or the extension's name) and `source_version` (the 1.x version an upgraded document came from, which a reader shows as the older format) when the hub upgraded a 1.x document; `reader_notes` (strings) when it read a 2.0 document the model rejects or a newer minor best effort.",
+      "additionalProperties": { "type": "object" }
+    },
+    "atif2Part": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["text", "reasoning", "data", "image", "audio", "video", "document", "action"] },
+        "text": { "type": "string" },
+        "reasoning": { "type": "object" },
+        "data": { "type": "object" },
+        "source": { "type": "object", "required": ["media_type"] },
+        "action_id": { "type": "string" }
+      }
+    },
+    "atif2Metrics": {
+      "type": "object",
+      "properties": {
+        "input_tokens": { "type": "integer", "minimum": 0, "description": "Inclusive of cache_read_tokens and cache_write_tokens." },
+        "output_tokens": { "type": "integer", "minimum": 0, "description": "Inclusive of reasoning_tokens." },
+        "cache_read_tokens": { "type": "integer", "minimum": 0 },
+        "cache_write_tokens": { "type": "integer", "minimum": 0 },
+        "reasoning_tokens": { "type": "integer", "minimum": 0 },
+        "cost_usd": { "type": "number", "minimum": 0 },
+        "cost_source": { "type": "string" }
+      }
+    },
+    "atif2Action": {
+      "type": "object",
+      "required": ["action_id"],
+      "properties": {
+        "action_id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string" },
+        "name": { "type": "string" },
+        "arguments": { "type": "object" },
+        "output": { "type": "array", "items": { "$ref": "#/$defs/atif2Part" } },
+        "errored": { "type": "boolean" },
+        "start_time": { "type": "string", "format": "date-time" },
+        "end_time": { "type": "string", "format": "date-time" },
+        "canonical": { "type": "object", "description": "`{type: \"subagent\", subagent: {trajectory_id, agent_name}}` on a call that ran an AgentTool child held in the bundle." },
+        "extensions": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "atif2Step": {
+      "type": "object",
+      "required": ["step_id", "source"],
+      "properties": {
+        "step_id": { "type": "integer", "minimum": 1 },
+        "source": { "enum": ["system", "user", "agent"] },
+        "start_time": { "type": "string", "format": "date-time" },
+        "end_time": { "type": "string", "format": "date-time" },
+        "model": { "type": "object", "properties": { "name": { "type": "string" } } },
+        "content": { "type": "array", "items": { "$ref": "#/$defs/atif2Part" } },
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/atif2Action" } },
+        "stop_reason": { "type": "string", "description": "completed, tools, max_tokens, refused or errored. Read from the row's finish_reason when it says max_tokens or a safety stop, else from the step's shape." },
+        "error": { "type": "string" },
+        "metrics": { "$ref": "#/$defs/atif2Metrics" },
+        "extensions": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "atif2Trajectory": {
+      "type": "object",
+      "required": ["schema_version", "schema_kind", "session_id", "trajectory_id", "agent", "steps"],
+      "properties": {
+        "schema_version": { "type": "string", "pattern": "^ATIF-v2\\.\\d+$", "description": "ATIF-v2.0 from the hub's own folds; a GCS or hook document may say a newer minor (read best effort, with a note)." },
+        "schema_kind": { "const": "trajectory" },
+        "session_id": { "type": "string", "minLength": 1, "description": "Shared by every trajectory of a bundle: the root's session." },
+        "trajectory_id": { "type": "string", "minLength": 1, "description": "The session id of a root; of a child, its own session id (the child's `extensions[\"com.google.adk\"].session_id` too)." },
+        "parent_trajectory_id": { "type": "string" },
+        "parent_reason": { "type": "string", "description": "`subagent` for an AgentTool child." },
+        "parent_action_id": { "type": "string", "description": "The `action_id` of the parent's tool call that ran this child." },
+        "parent_step_id": { "type": "integer", "minimum": 1 },
+        "ancestor_trajectory_ids": { "type": "array", "items": { "type": "string" } },
+        "child_trajectory_ids": { "type": "array", "items": { "type": "string" } },
+        "trajectory_depth": { "type": "integer", "minimum": 0 },
+        "start_time": { "type": "string", "format": "date-time" },
+        "end_time": { "type": "string", "format": "date-time" },
+        "agent": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "minLength": 1 }, "version": { "type": "string" }, "model": { "type": "object" } } },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/atif2Step" } },
+        "step_count": { "type": "integer", "minimum": 0 },
+        "final_metrics": {
+          "type": "object",
+          "properties": {
+            "total_input_tokens": { "type": "integer", "minimum": 0 },
+            "total_output_tokens": { "type": "integer", "minimum": 0 },
+            "total_cache_read_tokens": { "type": "integer", "minimum": 0 },
+            "total_reasoning_tokens": { "type": "integer", "minimum": 0 },
+            "total_cost_usd": { "type": "number", "minimum": 0 },
+            "cost_source": { "type": "string" },
+            "total_steps": { "type": "integer", "minimum": 0 },
+            "total_llm_calls": { "type": "integer", "minimum": 0 },
+            "total_duration_ms": { "type": "number", "minimum": 0 },
+            "extensions": { "$ref": "#/$defs/ext" }
+          }
+        },
+        "notes": { "type": "string" },
+        "extensions": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "atif2Bundle": {
+      "type": "object",
+      "required": ["schema_version", "schema_kind", "session_id", "trajectories"],
+      "properties": {
+        "schema_version": { "type": "string", "pattern": "^ATIF-v2\\.\\d+$" },
+        "schema_kind": { "const": "bundle" },
+        "session_id": { "type": "string", "minLength": 1 },
+        "trajectories": { "type": "array", "minItems": 1, "description": "The root first, then the children in the order their parents call them.", "items": { "$ref": "#/$defs/atif2Trajectory" } },
+        "final_metrics": { "type": "object", "description": "Sums of the trajectories' own steps: a child's tokens count once." },
+        "start_time": { "type": "string", "format": "date-time" },
+        "end_time": { "type": "string", "format": "date-time" },
+        "extensions": { "$ref": "#/$defs/ext" }
+      }
+    }
+  }
+}

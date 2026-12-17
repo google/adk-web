@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/metrics-v1.schema.json",
+  "title": "Metrics (metrics/v1)",
+  "description": "Output of `agents-cli hub metrics --window 24h|7d --json`, served by `GET /api/v1/metrics?window=`. Core asks every user-scope extension that declares the `hub.<name>.metrics` hook (metrics-hook.schema.json): one that serves fleets (its manifest's acc.serves.targets, or a catalog record of a target it owns) once per fleet the catalog names, with --fleet, and never without one; any other once, without a fleet, about core's agents. Everything here passed core's checks. Metrics with the same id, unit and aggregate from several sources are one entry: a sum metric's total adds up the sources' totals, and `sources` breaks it down. A later source's metric with an id already used with another unit or aggregate is dropped with a note.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "window", "metrics", "rows", "notes"],
+  "properties": {
+    "schema": {"const": "metrics/v1"},
+    "window": {"enum": ["24h", "7d"]},
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "unit", "aggregate", "total", "sources"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 40},
+          "label": {"type": "string", "minLength": 1, "maxLength": 40, "description": "The first source's label."},
+          "unit": {"enum": ["usd", "tokens", "count", "seconds"]},
+          "aggregate": {"enum": ["sum", "latest", "avg"]},
+          "total": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "sum: every source's total added up, null when none sends one or they add up past a float (with a note). latest or avg: the one source's total, null when several sources send the metric or none sends a total."
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["extension", "label", "fleet", "total"],
+              "properties": {
+                "extension": {"type": "string", "minLength": 1},
+                "label": {"type": "string", "minLength": 1, "description": "The extension's manifest acc.display_name, else its name."},
+                "fleet": {"type": ["string", "null"], "description": "The fleet core asked about, or null for a call without --fleet."},
+                "total": {"type": ["number", "null"], "minimum": 0}
+              }
+            }
+          }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent", "env", "extension", "fleet", "values"],
+        "properties": {
+          "agent": {"type": "string", "minLength": 1},
+          "env": {"type": ["string", "null"]},
+          "extension": {"type": "string", "minLength": 1, "description": "The extension that sent the row. ACC puts it only on that extension's agents-list/v1 rows with the same fleet, or, with a null fleet, on core's own rows (no `extension`)."},
+          "fleet": {"type": ["string", "null"]},
+          "values": {
+            "type": "object",
+            "additionalProperties": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    },
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "unread": {
+      "description": "The extension hooks this read could not read: each failed, timed out or printed no answer, and its note is in `notes`. Absent when every hook answered. An empty list or a missing row of an extension named here means its data is unknown, not that it has none: ACC says it couldn't read the extension, with Try again, and the hub keeps no such read (03-hooks.md 3.2).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "reason"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The source or extension's display name, else its id."
+          },
+          "fleet": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The fleet its hook was asked about, or null for a call without --fleet."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why, as the hub's note says it."
+          }
+        }
+      }
+    }
+  }
+}

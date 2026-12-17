@@ -1,0 +1,139 @@
+{
+ "steps": [
+  {
+   "kind": "user",
+   "phase": "user",
+   "error": false,
+   "files": [],
+   "chars": 32,
+   "outChars": 32,
+   "compaction": false,
+   "calls": []
+  },
+  {
+   "kind": "agent",
+   "phase": "respond",
+   "error": false,
+   "files": [],
+   "chars": 4,
+   "outChars": 4,
+   "compaction": false,
+   "calls": []
+  }
+ ],
+ "series": {
+  "context": [
+   6566,
+   6627
+  ],
+  "ctxLevel": [
+   0,
+   2
+  ],
+  "prompt": [
+   0,
+   6566
+  ],
+  "completion": [
+   0,
+   61
+  ],
+  "cached": [
+   0,
+   0
+  ],
+  "cost": [
+   0,
+   0.0021223
+  ],
+  "tokLevel": [
+   0,
+   2
+  ],
+  "cumTokens": [
+   0,
+   6627
+  ],
+  "cumCost": [
+   0,
+   0.0021223
+  ],
+  "peak": 6627
+ },
+ "compactions": [],
+ "episodes": [
+  {
+   "n": 1,
+   "start": 0,
+   "end": 1,
+   "turn": 0,
+   "phase": "respond",
+   "title": "Pong",
+   "status": "success",
+   "tokens": 6627,
+   "cost": 0.0021223,
+   "errors": 0,
+   "startTs": 1792627250042,
+   "endTs": 1792627253155,
+   "userTurn": true
+  }
+ ],
+ "episodeOf": [
+  0,
+  0
+ ],
+ "turns": [
+  {
+   "n": 1,
+   "start": 0,
+   "end": 1,
+   "prompt": "Reply with the single word pong.",
+   "promptLine": "Reply with the single word pong.",
+   "ask": "Reply with the single word pong",
+   "ended": "pong",
+   "epFirst": 0,
+   "epLast": 0,
+   "tokens": 6627,
+   "cost": 0.0021223,
+   "errors": 0,
+   "startTs": 1792627250042,
+   "endTs": 1792627253155,
+   "status": "success",
+   "edited": [],
+   "tests": {
+    "passed": 0,
+    "failed": 0
+   },
+   "lastTest": null
+  }
+ ],
+ "turnOf": [
+  0,
+  0
+ ],
+ "tools": [],
+ "files": [],
+ "errors": [],
+ "summary": {
+  "steps": 2,
+  "tokens": 6627,
+  "prompt": 6566,
+  "completion": 61,
+  "cached": 0,
+  "cachedShare": 0,
+  "measured": true,
+  "estimatedTokens": 0,
+  "calls": 1,
+  "cost": 0.0021223,
+  "estimatedCost": 0,
+  "start": 1792627250042,
+  "end": 1792627253155,
+  "duration": 3113,
+  "agentName": "adk",
+  "agentVersion": "0.1.0",
+  "model": "gemini-3.8-flash",
+  "sessionId": "ses_1",
+  "schema": "ATIF-v1.8",
+  "peak": 6627
+ }
+}

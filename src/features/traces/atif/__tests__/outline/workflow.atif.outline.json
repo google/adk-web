@@ -1,0 +1,97 @@
+{
+ "schema_version": "ATIF-v1.8",
+ "session_id": "sess-workflow",
+ "agent": {
+  "name": "unknown-agent",
+  "version": "unknown",
+  "model_name": "fake"
+ },
+ "final_metrics": {
+  "total_prompt_tokens": 100,
+  "total_completion_tokens": 9,
+  "total_cached_tokens": 0,
+  "total_steps": 3,
+  "extra": {
+   "total_reasoning_tokens": 0,
+   "cost_note": "No cost: agent_events rows carry none and no price was given for fake"
+  }
+ },
+ "extra": {},
+ "schema": "trace-outline/v1",
+ "steps": [
+  {
+   "step_id": 1,
+   "source": "user",
+   "tool_names": [],
+   "error": false,
+   "preview": "I need a refund.",
+   "content_chars": 16,
+   "out_chars": 16,
+   "has_message": true,
+   "timestamp": "2026-11-13T17:02:19.980876+00:00",
+   "invocation_id": "e-abae8e7b-1988-472a-abbb-c7b9d79b761c"
+  },
+  {
+   "step_id": 2,
+   "source": "agent",
+   "tool_names": [
+    "get_weather"
+   ],
+   "error": false,
+   "preview": "{\"city\": \"Paris\", \"forecast\": \"sunny\", \"temp_c\": 21}",
+   "content_chars": 73,
+   "out_chars": 21,
+   "tool_times": [
+    {
+     "started_at": "2026-11-13T17:02:20.242694+00:00",
+     "ended_at": "2026-11-13T17:02:20.243870+00:00",
+     "duration_ms": 1
+    }
+   ],
+   "timestamp": "2026-11-13T17:02:20.229034+00:00",
+   "model_name": "fake",
+   "metrics": {
+    "prompt_tokens": 40,
+    "completion_tokens": 5,
+    "cached_tokens": 0,
+    "extra": {
+     "reasoning_tokens": 0
+    }
+   },
+   "node": "billing",
+   "node_path": "refund_workflow@1/billing@1",
+   "node_run": 1,
+   "invocation_id": "e-abae8e7b-1988-472a-abbb-c7b9d79b761c",
+   "started_at": "2026-11-13T17:02:20.226368+00:00",
+   "duration_ms": 2,
+   "span_agent": "billing"
+  },
+  {
+   "step_id": 3,
+   "source": "agent",
+   "tool_names": [],
+   "error": false,
+   "preview": "Refund issued.",
+   "content_chars": 14,
+   "out_chars": 14,
+   "has_message": true,
+   "timestamp": "2026-11-13T17:02:20.248257+00:00",
+   "model_name": "fake",
+   "metrics": {
+    "prompt_tokens": 60,
+    "completion_tokens": 4,
+    "cached_tokens": 0,
+    "extra": {
+     "reasoning_tokens": 0
+    }
+   },
+   "node": "billing",
+   "node_path": "refund_workflow@1/billing@1",
+   "node_run": 1,
+   "invocation_id": "e-abae8e7b-1988-472a-abbb-c7b9d79b761c",
+   "started_at": "2026-11-13T17:02:20.247249+00:00",
+   "duration_ms": 1,
+   "span_agent": "billing"
+  }
+ ]
+}

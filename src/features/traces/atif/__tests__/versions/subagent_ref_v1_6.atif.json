@@ -1,0 +1,42 @@
+{
+  "schema_version": "ATIF-v1.6",
+  "session_id": "ses_v16_parent",
+  "agent": { "name": "triage_agent", "version": "0.4.0", "model_name": "gemini-2.5-flash" },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-09-02T09:00:00Z",
+      "source": "user",
+      "message": "Why did checkout fail for order A1007?"
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-09-02T09:00:02Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "gemini-2.5-flash",
+      "tool_calls": [
+        { "tool_call_id": "call_1", "function_name": "delegate_to_billing", "arguments": { "order": "A1007" } }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1",
+            "content": "Billing agent: the card was declined twice, then the retry succeeded.",
+            "subagent_trajectory_ref": [{ "session_id": "ses_v16_billing_child" }]
+          }
+        ]
+      },
+      "metrics": { "prompt_tokens": 820, "completion_tokens": 40, "cost_usd": 0.0002 }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-09-02T09:00:05Z",
+      "source": "agent",
+      "message": "The card was declined twice before a retry went through, so checkout showed an error even though the order was placed.",
+      "model_name": "gemini-2.5-flash",
+      "metrics": { "prompt_tokens": 910, "completion_tokens": 52, "cost_usd": 0.0002 }
+    }
+  ],
+  "final_metrics": { "total_prompt_tokens": 1730, "total_completion_tokens": 92, "total_cost_usd": 0.0004, "total_steps": 3 }
+}

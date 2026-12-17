@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/source-query-v1.schema.json",
+  "title": "ACC Data Source Query Response (source-query/v1)",
+  "description": "Output of `agents-cli sources query --source <id> --measure <id>... --json` and response of `GET /api/v1/sources/{source}/query`. Batches measures for one `(source, scope)` pair behind shared `HubCache` SWR state while computing semantic rollups, basis, and optional coverage server-side.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "source", "range", "start", "end", "measures", "notes"],
+  "properties": {
+    "schema": { "const": "source-query/v1" },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+    },
+    "range": {
+      "type": "string",
+      "enum": ["1h", "6h", "1d", "7d", "30d"]
+    },
+    "start": { "type": "string", "format": "date-time", "minLength": 1 },
+    "end": { "type": "string", "format": "date-time", "minLength": 1 },
+    "group_by": {
+      "anyOf": [
+        { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,63}$" },
+        { "type": "null" }
+      ]
+    },
+    "measures": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/measureResult" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "unread": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/unread" }
+    },
+    "stale": { "type": "boolean" }
+  },
+  "$defs": {
+    "metricKind": {
+      "type": "string",
+      "enum": ["count", "ratio", "percentile", "flow", "stock"]
+    },
+    "metricUnit": {
+      "type": "string",
+      "enum": ["count", "ratio", "ms", "seconds", "tokens", "usd", "agents", "bytes", "custom"]
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "source"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["measured", "estimated", "reported", "unmeasured"]
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "caveats": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measured", "in_scope"],
+      "properties": {
+        "measured": { "type": "integer", "minimum": 0 },
+        "in_scope": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "seriesPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "value"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time", "minLength": 1 },
+        "value": { "type": ["number", "null"] }
+      }
+    },
+    "bucketRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "value"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "value": { "type": ["number", "null"] },
+        "share": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "agent": { "type": "string", "minLength": 1 },
+        "env": { "type": "string", "minLength": 1 },
+        "basis": { "$ref": "#/$defs/basis" }
+      }
+    },
+    "measureResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "unit", "kind", "value", "basis"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "unit": { "$ref": "#/$defs/metricUnit" },
+        "unit_label": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "kind": { "$ref": "#/$defs/metricKind" },
+        "value": { "type": ["number", "null"] },
+        "previous_value": { "type": ["number", "null"] },
+        "delta": { "type": ["number", "null"] },
+        "basis": { "$ref": "#/$defs/basis" },
+        "coverage": { "$ref": "#/$defs/coverage" },
+        "series": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/seriesPoint" }
+        },
+        "buckets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/bucketRow" }
+        }
+      }
+    },
+    "unread": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reason"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "fleet": { "type": ["string", "null"] },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

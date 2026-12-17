@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/google/agents-cli/main/schemas/agents-list-v1.schema.json",
+  "title": "ACC Agents List Output (agents-list/v1)",
+  "description": "JSON output of `agents-cli hub agents list --json` and `hub <ext> agents list --json` (from agents-cli 2.0 Section 4.2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "rows"],
+  "properties": {
+    "schema": {
+      "const": "agents-list/v1"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent", "target", "where", "state", "you_can", "stage"],
+        "properties": {
+          "agent": { "type": "string" },
+          "env": { "type": "string" },
+          "deployment_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stable deployment identifier when multiple records share (agent, env)."
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Deployed service display name when set on the catalog record."
+          },
+          "target": {
+            "type": "string",
+            "description": "A target core checks itself (`local`, `agent_runtime`, `cloud_run`, `gke`, `other`, `none`), or the target of the extension that returned the row: its name or one of its `acc.serves.targets`. Core never branches on an extension's target; it reads `extension` and `extension_label`. A `none` row is a no-endpoint catalog entry (eval results, traces or metadata only): it carries its `env` (for trace and eval record lookups), keeps `stage: Build`, `you_can: [\"view\"]`, `where` set to the home project (or `\"local\"` for a local folder record), and `has_evals` / `has_traces` booleans.",
+            "anyOf": [
+              { "enum": ["local", "agent_runtime", "cloud_run", "gke", "other", "none"] },
+              { "pattern": "^[a-z][a-z0-9_-]{0,62}$" }
+            ]
+          },
+          "extension": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Set by the hub on every row an extension's `agents list` hook returned, and on a fleet row of a target an installed extension owns: that extension's name. A hook's own value is replaced."
+          },
+          "extension_label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Set with `extension`: what ACC calls the extension, its manifest's `acc.display_name`, else its name. ACC shows it on the extension's rows and agents (the tag on Home and in the nav, the Overview's heading) instead of naming any extension itself."
+          },
+          "where": { "type": "string" },
+          "repo": {
+            "type": "string",
+            "description": "On a `local` row: the absolute path of the local repo, the agent folder (the folder with `agents-cli-manifest.yaml`, or the ADK agent folder), never the git root. Two local repos of one agent name are two rows with two paths. A route picks one with `?repo=<path>`; ACC puts `repo` in the URL only when the agent name is ambiguous."
+          },
+          "project": {
+            "type": "string",
+            "description": "The project id of the Google Cloud resource `where` names, when the hub knows it: from the record, the resource name, or a lookup of the project number in `where` (Agent Runtime engine names hold the number). Absent when it does not know it; do not read a number in `where` as an id."
+          },
+          "state": { "type": "string" },
+          "state_kind": {
+            "type": "string",
+            "enum": [
+              "serving",
+              "updating",
+              "failed",
+              "missing",
+              "inactive",
+              "not-deployed",
+              "local",
+              "unlisted",
+              "unknown"
+            ],
+            "x-state-semantics": {
+              "deployed": ["serving", "updating", "failed", "inactive"],
+              "deployed_with_record": ["unknown"],
+              "serving": ["serving", "updating"],
+              "failing": ["failed", "missing"]
+            },
+            "description": "Closed machine-readable state classification set by the hub on every row (keep `state` for human-readable display). Extension hooks may emit a valid value; otherwise the hub derives it."
+          },
+          "you_can": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["view", "chat", "build", "eval", "deploy", "clone"]
+            }
+          },
+          "stage": {
+            "type": "string",
+            "enum": ["Build", "Dev", "Staging", "Prod"],
+            "deprecated": true,
+            "description": "Deprecated: environment-derived tier label (Build/Dev/Staging/Prod), NOT the agent's lifecycle stage. Kept for compatibility; use `tier` for where the row runs and `lifecycle.stage` (`--lifecycle` / `?lifecycle=1`, Build/Evaluate/Ship/Operate) for how far the agent has progressed."
+          },
+          "tier": {
+            "type": ["string", "null"],
+            "enum": ["dev", "staging", "prod", null],
+            "description": "Declared environment tier (`dev`, `staging`, or `prod`) from `create_params.environments` or the catalog record, defaulted for `dev`/`staging`/`prod`, or `null` when unset."
+          },
+          "tier_guessed": {
+            "type": "boolean",
+            "description": "True when `tier` fell back to a default environment name (`dev`, `staging`, `prod`) rather than an explicit declaration."
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zero-based position of this environment in the agent's `create_params.environments` (from the local manifest or catalog record), when declared."
+          },
+          "identity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Principal or service account the deployment runs as, when known."
+          },
+          "registered": {
+            "type": "boolean",
+            "description": "Whether the deployment is registered in Agent Registry."
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Configured primary LLM model identifier for the agent, when known."
+          },
+          "lifecycle": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["stage", "gates", "blockers", "next_action", "loop"],
+            "description": "Per-agent lifecycle progression computed by agents-cli. `stage` is null for unlisted or extension agents without a lifecycle hook.",
+            "properties": {
+              "stage": {
+                "type": ["string", "null"],
+                "enum": ["Build", "Evaluate", "Ship", "Operate", null]
+              },
+              "entered_at": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "gates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["stage", "passed"],
+                  "properties": {
+                    "stage": {
+                      "type": "string",
+                      "enum": ["Build", "Evaluate", "Ship", "Operate"]
+                    },
+                    "env": { "type": ["string", "null"] },
+                    "passed": { "type": "boolean" },
+                    "blocker": {
+                      "type": ["string", "null"],
+                      "enum": [
+                        "no-eval",
+                        "not-deployed",
+                        "eval.regression",
+                        "eval.below_gate",
+                        "eval.inconclusive",
+                        null
+                      ],
+                      "description": "Why a failing gate did not pass, when passed is false."
+                    },
+                    "evidence": { "type": ["object", "null"] }
+                  }
+                }
+              },
+              "blockers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["kind", "reason"],
+                  "properties": {
+                    "kind": { "type": "string", "minLength": 1 },
+                    "signal_id": { "type": ["string", "null"] },
+                    "reason": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "next_action": {
+                "type": ["object", "null"],
+                "additionalProperties": false,
+                "required": ["label", "route"],
+                "properties": {
+                  "label": { "type": "string", "minLength": 1 },
+                  "route": { "type": "string", "minLength": 1 },
+                  "env": {
+                    "type": ["string", "null"],
+                    "description": "Target environment for the action, when it acts on an environment."
+                  }
+                }
+              },
+              "loop": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["closes", "lap"],
+                "description": "Return step (`Production feeds evals`) from Operate back to Build and production revision lap count.",
+                "properties": {
+                  "closes": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["done"],
+                    "properties": {
+                      "done": { "type": "boolean" },
+                      "evidence": { "type": ["object", "null"] }
+                    }
+                  },
+                  "lap": { "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          },
+          "attention": {
+            "type": ["boolean", "string"],
+            "description": "Attention flag or reason."
+          },
+          "approvals_waiting": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "On an extension's row: how many approvals wait for the signed-in person's answer on it, ones its own API says they may answer. ACC asks a row with one or more for its approval action (`kind: approval` in actions-hook.schema.json) and lists them in Home's Needs you list; a hook row with any other value is skipped with a note."
+          },
+          "missing_role_hint": { "type": "string" },
+          "framework": { "type": "string" },
+          "harness": { "type": "string" },
+          "region": {
+            "type": "string",
+            "description": "The deployment's GCP region on deployed rows (for example, `us-central1` or `europe-west1`), or on a local row the `region` in the agent's `agents-cli-manifest.yaml` (`us-east1` by default). ACC's Deploy dialog opens on the local row's region."
+          },
+          "environments": {
+            "type": "array",
+            "description": "On a local row: environments declared under `create_params.environments` in `agents-cli-manifest.yaml`, in manifest order, each with its resolved tier (`null` when unset).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "tier"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "tier": {
+                  "type": ["string", "null"],
+                  "enum": ["dev", "staging", "prod", null]
+                }
+              }
+            }
+          },
+          "protocols": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["adk", "a2a"] }
+          },
+          "ref": { "type": "string" },
+          "url": { "type": "string" },
+          "service_url": {
+            "type": "string",
+            "description": "Live HTTPS serving URL of an unlisted deployment while `url` carries the canonical GCP resource path for `hub add`."
+          },
+          "console_url": {
+            "type": "string",
+            "description": "Google Cloud console deep link for a Cloud Run service or Vertex AI Agent Runtime engine, when known."
+          },
+          "create_time": {
+            "type": "string",
+            "description": "RFC 3339 creation timestamp of the live resource, when known."
+          },
+          "update_time": {
+            "type": "string",
+            "description": "RFC 3339 last update timestamp of the live resource (falling back to the catalog record's `written_at`), when known."
+          },
+          "active_revision": {
+            "type": "string",
+            "description": "Short name of the revision currently serving traffic on Cloud Run or Vertex AI Agent Runtime, when known."
+          },
+          "deploy_state": {
+            "type": "string",
+            "enum": ["deploying", "ready", "failed"],
+            "description": "Two-phase deploy lifecycle state from the catalog record (`deploying`, `ready`, or `failed`)."
+          },
+          "deploy_started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "RFC 3339 timestamp when the active or latest two-phase deploy started."
+          },
+          "deploy_error": {
+            "type": "string",
+            "description": "Concise error summary when the latest deploy attempt failed."
+          },
+          "last_deploy_status": {
+            "type": "string",
+            "enum": ["succeeded", "failed"],
+            "description": "Outcome of the latest deploy attempt, preserved even when a previously serving revision stays healthy."
+          },
+          "other_service": {
+            "type": "boolean",
+            "description": "True on an unlisted row for a service that does not look like an agent; only shown with `--all`."
+          },
+          "has_evals": {
+            "type": "boolean",
+            "description": "On a `none` row: whether the record configures `eval_sources`. ACC shows Eval runs for a `none` agent only when true."
+          },
+          "has_traces": {
+            "type": "boolean",
+            "description": "On a `none` row: whether the record configures `trajectories`. ACC shows Traces for a `none` agent only when true."
+          },
+          "fleet": {
+            "type": "string",
+            "description": "Extension rows: the address of the fleet the row belongs to, in the extension's own form (P/Z/C/N for a Kubernetes namespace). With `target`, it is the key of a fleet and of its agents."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["group", "agent", "team", "fleet", "actor"],
+            "description": "Extension rows: `group` for the group itself (a fleet), `agent` for one agent it runs for a person, `team` for one agent the whole group shares (everyone in the group may see it; it belongs to no one person). `fleet` and `actor` are the old values for `group` and `agent` and stay readable: a reader treats `fleet` as `group` and `actor` as `agent`. ACC calls every agent row an agent, and treats a `team` row as an agent row it may label as shared."
+          },
+          "details": {
+            "type": "array",
+            "maxItems": 8,
+            "description": "Extension rows: status lines the extension already reads (spend against budget, tokens, last active, schedule, ...), shown as given, in order, in the agent's Status card and as the row's secondary line and tooltip in Fleet. Core passes them through and drops any entry of another shape, and any past the eighth, with a note. Not agent facts core checks.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "value"],
+              "properties": {
+                "label": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$" },
+                "value": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$" },
+                "tone": {
+                  "type": "string",
+                  "enum": ["neutral", "positive", "warning", "error"],
+                  "description": "How the UI colors the value; `neutral` when absent."
+                }
+              }
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "maxItems": 32,
+            "description": "Extension rows: declarative capability ids this row or its extension supports (for example `create_agent`, `fleet_view`, `google_access`, `acp_open`), so ACC branches on capabilities instead of extension names.",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            }
+          },
+          "cli_hints": {
+            "type": "object",
+            "maxProperties": 32,
+            "description": "Extension rows: copyable CLI command templates keyed by capability or action id (for example `connect`, `grant_access`, `access_status`, `revoke_access`, `create_prompt`), so ACC shows extension-owned commands without hardcoding extension names.",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$"
+            }
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "unread": {
+      "description": "The extension hooks this read could not read: each failed, timed out or printed no answer, and its note is in `notes`. Absent when every hook answered. An empty list or a missing row of an extension named here means its data is unknown, not that it has none: ACC says it couldn't read the extension, with Try again, and the hub keeps no such read (03-hooks.md 3.2).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "reason"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The source or extension's display name, else its id."
+          },
+          "fleet": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The fleet its hook was asked about, or null for a call without --fleet."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why, as the hub's note says it."
+          }
+        }
+      }
+    },
+    "project_ids": {
+      "description": "Project number to id answers this read looked up in Resource Manager, for the team instance to keep per person and pass to the next read (ACC_PROJECT_IDS). Absent when it looked up none.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[0-9]{1,20}$" },
+      "additionalProperties": { "type": "string", "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$" }
+    }
+  }
+}
