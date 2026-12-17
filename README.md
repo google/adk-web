@@ -3,6 +3,9 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![r/agentdevelopmentkit](https://img.shields.io/badge/Reddit-r%2Fagentdevelopmentkit-FF4500?style=flat&logo=reddit&logoColor=white)](https://www.reddit.com/r/agentdevelopmentkit/)
 
+> [!NOTE]
+> **Introducing Agent Command Center (2.0 alpha)** on the [`v2` branch](https://github.com/google/adk-web/tree/v2): the visual workspace for your local and deployed agents, powered by [Agents CLI](https://github.com/google/agents-cli). Try it locally with `uvx 'google-agents-cli>=2.0.0a0' ui`, or read the [Command Center guide](https://google.github.io/agents-cli/guide/command-center/).
+
 <html>
     <h2 align="center">
       <img src="https://raw.githubusercontent.com/google/adk-python/main/assets/agent-development-kit.png" width="256"/>
