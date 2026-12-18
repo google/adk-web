@@ -17,18 +17,21 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { ArtifactTabComponent } from './artifact-tab.component';
+import { ArtifactTabComponent, MediaType } from './artifact-tab.component';
 import { DownloadService } from '../../core/services/download.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { SAFE_VALUES_SERVICE } from '../../core/services/interfaces/safevalues';
 import {DOWNLOAD_SERVICE} from '../../core/services/interfaces/download';
 import { MockSafeValuesService } from '../../core/services/testing/mock-safevalues.service';
 
+import {initTestBed} from '../../testing/utils';
+
 describe('ArtifactTabComponent', () => {
   let component: ArtifactTabComponent;
   let fixture: ComponentFixture<ArtifactTabComponent>;
 
   beforeEach(async () => {
+    initTestBed();
     await TestBed.configureTestingModule({
       imports: [MatDialogModule, ArtifactTabComponent, NoopAnimationsModule],
       providers: [
@@ -50,6 +53,31 @@ describe('ArtifactTabComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('waits for artifact data before downloading the selected JSON file', () => {
+    const download = TestBed.inject(DOWNLOAD_SERVICE).downloadBase64Data;
+    const artifact = {id: 'results.json', versionId: 1, mimeType: 'application/json'};
+    const placeholder = {
+      ...artifact, data: '', mimeType: 'image/png', mediaType: MediaType.IMAGE,
+    };
+    const previous = {
+      ...artifact, versionId: 0, data: 'data:application/json;base64,e30=',
+    };
+    fixture.componentRef.setInput('artifacts', [previous, placeholder]);
+    fixture.detectChanges();
+    const button: HTMLButtonElement =
+        fixture.nativeElement.querySelector('.artifact-actions button');
+    expect(button.disabled).toBeTrue();
+    button.click();
+    expect(download).not.toHaveBeenCalled();
+
+    const data = 'data:application/json;base64,' + btoa('{"ok":true}');
+    fixture.componentRef.setInput('artifacts', [previous, {...artifact, data}]);
+    fixture.detectChanges();
+    expect(button.disabled).toBeFalse();
+    button.click();
+    expect(download).toHaveBeenCalledOnceWith(data, artifact.mimeType, artifact.id);
   });
 
   describe('getTextContent', () => {
