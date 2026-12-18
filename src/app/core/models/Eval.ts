@@ -143,7 +143,7 @@ export declare interface LlmAudioUserSimulatorConfig {
 export type UserSimulatorConfig = LlmAudioUserSimulatorConfig;
 
 /** The Gemini TTS model the audio user simulator uses by default. */
-export const DEFAULT_AUDIO_MODEL = 'gemini-3.1-flash-tts-preview';
+export const DEFAULT_AUDIO_MODEL = 'gemini-3.8-flash-tts';
 
 /** Prebuilt Gemini TTS voice names offered by the run dialog. */
 export const AUDIO_SIMULATOR_VOICES: string[] = [
