@@ -16,12 +16,12 @@
  */
 
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MarkdownComponent } from '../markdown/markdown.component';
+import {MARKDOWN_COMPONENT} from '../markdown/markdown.component.interface';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +32,6 @@ import { MarkdownComponent } from '../markdown/markdown.component';
     MatDialogModule,
     MatIcon,
     MatIconButton,
-    MarkdownComponent
   ],
   template: `
     <div class="md-dialog-header">
@@ -45,7 +44,8 @@ import { MarkdownComponent } from '../markdown/markdown.component';
       </button>
     </div>
     <mat-dialog-content class="md-dialog-content">
-      <app-markdown [text]="data.value"></app-markdown>
+      <ng-container [ngComponentOutlet]="markdownComponent"
+        [ngComponentOutletInputs]="{text: data.value}"></ng-container>
     </mat-dialog-content>
   `,
   styles: [`
@@ -83,6 +83,7 @@ import { MarkdownComponent } from '../markdown/markdown.component';
   `]
 })
 export class MarkdownPreviewDialogComponent {
+  readonly markdownComponent = inject(MARKDOWN_COMPONENT);
   dialogRef = inject(MatDialogRef<MarkdownPreviewDialogComponent>);
   data = inject(MAT_DIALOG_DATA) as { key: string; value: string };
 
@@ -103,7 +104,7 @@ export class MarkdownPreviewDialogComponent {
     MatDialogModule,
   ],
 })
-export class CustomJsonViewerComponent implements OnInit {
+export class CustomJsonViewerComponent implements OnChanges, OnInit {
   @Input() json: any;
   @Input() key: string | number | undefined;
   @Input() expanded = true;
@@ -113,6 +114,14 @@ export class CustomJsonViewerComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
 
   isExpanded = true;
+  protected readonly pageSize = 100;
+  protected visibleCount = this.pageSize;
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['json']) {
+      this.visibleCount = this.pageSize;
+    }
+  }
 
   ngOnInit() {
     this.isExpanded = this.expanded;
