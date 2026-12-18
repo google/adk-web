@@ -71,7 +71,7 @@
     </p>
   </div>
   }
-  @for (item of displayItems; track item; let i = $index) {
+  @for (item of displayItems; track item.type === 'event' ? item.event : item; let i = $index) {
     @if (item.type === 'event') {
       @let uiEvent = item.event;
       @let show = shouldShowEvent ? shouldShowEvent(uiEvent) : true;
@@ -93,9 +93,8 @@
         (clickEvent)="clickEvent.emit($event)" (longRunningResponseComplete)="longRunningResponseComplete.emit($event)"
         (agentStateClick)="handleAgentStateClick($event.event, $event.index)"></app-event-row>
 
-      @if (uiEvent.role === 'bot' && isFirstEventForInvocation(uiEvent, item.index)) {
-      <div class="trace-tree-container"
-        [style.display]="(viewMode === 'traces') ? '' : 'none'">
+      @if (item.showTrace) {
+      <div class="trace-tree-container">
         <app-trace-tree
           [spans]="spansByInvocationId.get(uiEvent.event.id) || spansByInvocationId.get(uiEvent.event.invocationId!) || []"
           [invocationId]="uiEvent.event.invocationId || uiEvent.event.id || ''" [uiEvents]="uiEvents"
