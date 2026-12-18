@@ -1065,10 +1065,12 @@ export function fixtureReads(agent: string, env = 'local', range: DeploymentMetr
     buckets: [],
   };
   const trajectory: TrajectoryDoc = {
-    schema_version: 'ATIF-v1.6',
+    schema_version: 'ATIF-v2.0',
+    schema_kind: 'trajectory',
+    trajectory_id: `${agent}-session-1`,
     session_id: `${agent}-session-1`,
     agent: { name: agent },
-    steps: [{ step_id: 1, source: 'user', message: 'hello' }],
+    steps: [{ step_id: 1, source: 'user', content: [{ type: 'text', text: 'hello' }] }],
   };
   const logs: LogsDoc = {
     schema: 'deployments-logs/v1',

@@ -148,39 +148,64 @@ function variationFor(app: string, env: Pick<AgentEnvironmentBinding, 'id'>, tel
 const scaleInt = (v: unknown, f: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * f) : v);
 const scaleNum = (v: unknown, f: number) => (typeof v === 'number' && Number.isFinite(v) ? Number((v * f).toPrecision(6)) : v);
 
-/** The step index of the last gate, if the run has one. */
-function lastGateStep(steps: readonly unknown[]): number {
+const ADK_EXT = 'com.google.adk';
+const isAtif2Doc = (doc: Record<string, unknown>): boolean => typeof doc.schema_version === 'string' && doc.schema_version.startsWith('ATIF-v2.');
+const stepMeta = (s: Record<string, unknown>, v2: boolean): Record<string, unknown> | null => {
+  if (v2) {
+    const ext = isObj(s.extensions) ? s.extensions[ADK_EXT] : null;
+    return isObj(ext) ? ext : null;
+  }
+  return isObj(s.extra) ? s.extra : null;
+};
+
+/** The step index and gate object of the last gate, if the run has one. */
+function lastGateStep(steps: readonly unknown[], v2: boolean): { step: number; gate: Record<string, unknown> } | null {
   for (let i = steps.length - 1; i >= 0; i--) {
     const s = steps[i];
-    if (isObj(s) && isObj(s.extra) && isObj(s.extra.gate)) return i;
+    if (!isObj(s)) continue;
+    const gate = stepMeta(s, v2)?.gate;
+    if (isObj(gate)) return { step: i, gate };
   }
-  return -1;
+  return null;
 }
 
-/** Steps (after the first prompt) whose tool calls got a result, latest first, with the result to fail. */
-function failureTargets(steps: Record<string, unknown>[]): { step: number; result: Record<string, unknown>; tool: string }[] {
-  const out: { step: number; result: Record<string, unknown>; tool: string }[] = [];
+type FailTarget =
+  | { kind: 'v1'; step: number; result: Record<string, unknown>; tool: string }
+  | { kind: 'v2'; step: number; action: Record<string, unknown>; tool: string };
+
+/** Steps (after the first prompt) whose tool calls got a result, latest first, with the target to fail. */
+function failureTargets(steps: Record<string, unknown>[], v2: boolean): FailTarget[] {
+  const out: FailTarget[] = [];
   for (let i = steps.length - 1; i > 0; i--) {
     const s = steps[i];
-    const calls = Array.isArray(s.tool_calls) ? s.tool_calls.filter(isObj) : [];
-    const results = isObj(s.observation) && Array.isArray(s.observation.results) ? s.observation.results.filter(isObj) : [];
-    if (!calls.length || !results.length) continue;
-    const call = calls[calls.length - 1];
-    const result = results.find((r) => r.source_call_id === call.tool_call_id) ?? results[results.length - 1];
-    out.push({ step: i, result, tool: typeof call.function_name === 'string' ? call.function_name : 'tool' });
+    if (v2) {
+      const actions = Array.isArray(s.actions) ? s.actions.filter(isObj) : [];
+      const answered = actions.filter((a) => a.output !== undefined);
+      if (!answered.length) continue;
+      const action = answered[answered.length - 1];
+      out.push({ kind: 'v2', step: i, action, tool: typeof action.name === 'string' ? action.name : 'tool' });
+    } else {
+      const calls = Array.isArray(s.tool_calls) ? s.tool_calls.filter(isObj) : [];
+      const results = isObj(s.observation) && Array.isArray(s.observation.results) ? s.observation.results.filter(isObj) : [];
+      if (!calls.length || !results.length) continue;
+      const call = calls[calls.length - 1];
+      const result = results.find((r) => r.source_call_id === call.tool_call_id) ?? results[results.length - 1];
+      out.push({ kind: 'v1', step: i, result, tool: typeof call.function_name === 'string' ? call.function_name : 'tool' });
+    }
   }
   return out;
 }
 
-/** A fixture's ATIF, varied: a new document, the input untouched. */
+/** A fixture's ATIF (v1.x or v2.0), varied: a new document, the input untouched. */
 function varyRaw(raw: AtifRaw, runId: string, v: Variation): AtifRaw {
   const doc = structuredClone(raw) as AtifRaw;
+  const v2 = isAtif2Doc(doc);
   let steps = (Array.isArray(doc.steps) ? doc.steps : []).map((s) => (isObj(s) ? s : {}));
   let cut = false;
 
-  const gateAt = lastGateStep(steps);
-  if (gateAt >= 0) {
-    const gate = (steps[gateAt].extra as Record<string, unknown>).gate as Record<string, unknown>;
+  const lastGate = lastGateStep(steps, v2);
+  if (lastGate) {
+    const { step: gateAt, gate } = lastGate;
     if (v.wait && !v.fail) {
       steps = steps.slice(0, gateAt + 1);
       cut = gateAt + 1 < (doc.steps as unknown[]).length;
@@ -200,68 +225,139 @@ function varyRaw(raw: AtifRaw, runId: string, v: Variation): AtifRaw {
 
   if (v.fail) {
     // Most failures hit the last tool call; some the one before it. A tool always fails the same way.
-    const targets = failureTargets(steps);
+    const targets = failureTargets(steps, v2);
     const target = targets[v.errorSeed % 10 < 6 || targets.length < 2 ? 0 : 1];
     if (target) {
       const error = ERRORS[seedOf(target.tool) % ERRORS.length];
-      target.result.content = error;
-      target.result.extra = { ...(isObj(target.result.extra) ? target.result.extra : {}), is_error: true };
+      if (target.kind === 'v2') {
+        target.action.output = [{ type: 'text', text: error }];
+        target.action.errored = true;
+      } else {
+        target.result.content = error;
+        target.result.extra = { ...(isObj(target.result.extra) ? target.result.extra : {}), is_error: true };
+      }
       cut = cut || target.step + 1 < steps.length;
       steps = steps.slice(0, target.step + 1);
       const last = steps[steps.length - 1];
       // A run that ends on a failure ends there: no closing reply in the step that failed.
-      if (typeof last.message === 'string' && last.message) last.message = '';
-      if (isObj(last.extra) && isObj(last.extra.gate)) delete last.extra.gate;
+      if (v2) {
+        if (Array.isArray(last.content)) {
+          last.content = last.content.filter((p) => !(isObj(p) && p.type === 'text'));
+        }
+      } else if (typeof last.message === 'string' && last.message) {
+        last.message = '';
+      }
+      const lastMeta = stepMeta(last, v2);
+      if (lastMeta && isObj(lastMeta.gate)) delete lastMeta.gate;
     }
   }
 
-  const t0 = steps.map((s) => Date.parse(typeof s.timestamp === 'string' ? s.timestamp : '')).find(Number.isFinite);
+  const stepStamp = (s: Record<string, unknown>) => {
+    const rawTs = v2 ? (s.end_time ?? s.start_time ?? s.timestamp) : s.timestamp;
+    return Date.parse(typeof rawTs === 'string' ? rawTs : '');
+  };
+  const t0 = steps.map(stepStamp).find(Number.isFinite);
+  const shiftIso = (value: unknown): string | null => {
+    if (t0 === undefined || typeof value !== 'string') return null;
+    const at = Date.parse(value);
+    return Number.isFinite(at) ? new Date(v.startMs + (at - t0) * v.pace).toISOString() : null;
+  };
   let firstUser = true;
   for (const s of steps) {
-    const ts = Date.parse(typeof s.timestamp === 'string' ? s.timestamp : '');
-    if (t0 !== undefined && Number.isFinite(ts)) s.timestamp = new Date(v.startMs + (ts - t0) * v.pace).toISOString();
-    // The step's own times (and its tool results') move with its timestamp, so the view's bars match the list.
-    if (t0 !== undefined) {
-      const shift = (extra: unknown) => {
-        if (!isObj(extra)) return;
-        for (const key of ['started_at', 'ended_at']) {
-          const at = Date.parse(typeof extra[key] === 'string' ? (extra[key] as string) : '');
-          if (Number.isFinite(at)) extra[key] = new Date(v.startMs + (at - t0) * v.pace).toISOString();
-        }
-        if (typeof extra.duration_ms === 'number') extra.duration_ms = Math.round(extra.duration_ms * v.pace);
-      };
-      shift(s.extra);
-      const results = isObj(s.observation) && Array.isArray(s.observation.results) ? s.observation.results : [];
-      for (const r of results) if (isObj(r)) shift(r.extra);
+    if (v2) {
+      const sStart = shiftIso(s.start_time);
+      if (sStart) s.start_time = sStart;
+      const sEnd = shiftIso(s.end_time);
+      if (sEnd) s.end_time = sEnd;
+      const adk = stepMeta(s, true);
+      if (adk && typeof adk.duration_ms === 'number') adk.duration_ms = Math.round(adk.duration_ms * v.pace);
+      const actions = Array.isArray(s.actions) ? s.actions : [];
+      for (const a of actions) {
+        if (!isObj(a)) continue;
+        const aStart = shiftIso(a.start_time);
+        if (aStart) a.start_time = aStart;
+        const aEnd = shiftIso(a.end_time);
+        if (aEnd) a.end_time = aEnd;
+        const aAdk = stepMeta(a, true);
+        if (aAdk && typeof aAdk.duration_ms === 'number') aAdk.duration_ms = Math.round(aAdk.duration_ms * v.pace);
+      }
+    } else {
+      const sTs = shiftIso(s.timestamp);
+      if (sTs) s.timestamp = sTs;
+      // The step's own times (and its tool results') move with its timestamp, so the view's bars match the list.
+      if (t0 !== undefined) {
+        const shift = (extra: unknown) => {
+          if (!isObj(extra)) return;
+          for (const key of ['started_at', 'ended_at']) {
+            const shifted = shiftIso(extra[key]);
+            if (shifted) extra[key] = shifted;
+          }
+          if (typeof extra.duration_ms === 'number') extra.duration_ms = Math.round(extra.duration_ms * v.pace);
+        };
+        shift(s.extra);
+        const results = isObj(s.observation) && Array.isArray(s.observation.results) ? s.observation.results : [];
+        for (const r of results) if (isObj(r)) shift(r.extra);
+      }
     }
     if (isObj(s.metrics)) {
       const m = s.metrics;
-      m.prompt_tokens = scaleInt(m.prompt_tokens, v.usage);
-      m.completion_tokens = scaleInt(m.completion_tokens, v.usage);
-      m.cached_tokens = scaleInt(m.cached_tokens, v.usage);
-      m.cost_usd = scaleNum(m.cost_usd, v.usage);
+      for (const key of v2 ? ['input_tokens', 'output_tokens', 'cache_read_tokens', 'reasoning_tokens'] : ['prompt_tokens', 'completion_tokens', 'cached_tokens']) {
+        if (typeof m[key] === 'number') m[key] = scaleInt(m[key], v.usage);
+      }
+      if (typeof m.cost_usd === 'number') m.cost_usd = scaleNum(m.cost_usd, v.usage);
     }
     if (s.source === 'user' && firstUser) {
       firstUser = false;
-      if (v.wording && typeof s.message === 'string') s.message = v.wording;
+      if (v.wording) {
+        if (v2 && Array.isArray(s.content)) {
+          const textPart = s.content.find((p): p is Record<string, unknown> => isObj(p) && p.type === 'text' && typeof p.text === 'string');
+          if (textPart) textPart.text = v.wording;
+        } else if (typeof s.message === 'string') {
+          s.message = v.wording;
+        }
+      }
     }
     // Spans without content keep that a message was there, not what it said.
     if (v.redact) {
-      if (typeof s.message === 'string' && s.message) s.message = TRACES_LIST_REDACTED_MESSAGE;
-      if (typeof s.reasoning_content === 'string') s.reasoning_content = '';
+      if (v2 && Array.isArray(s.content)) {
+        s.content = s.content
+          .filter((p) => !(isObj(p) && p.type === 'reasoning'))
+          .map((p) => (isObj(p) && p.type === 'text' && typeof p.text === 'string' && p.text ? { ...p, text: TRACES_LIST_REDACTED_MESSAGE } : p));
+      } else {
+        if (typeof s.message === 'string' && s.message) s.message = TRACES_LIST_REDACTED_MESSAGE;
+        if (typeof s.reasoning_content === 'string') s.reasoning_content = '';
+      }
     }
   }
   doc.steps = steps;
+  if (v2) {
+    const dStart = shiftIso(doc.start_time);
+    if (dStart) doc.start_time = dStart;
+    if (cut) {
+      const lastTs = steps.length ? stepStamp(steps[steps.length - 1]) : NaN;
+      if (Number.isFinite(lastTs)) doc.end_time = new Date(lastTs).toISOString();
+      else delete doc.end_time;
+    } else {
+      const dEnd = shiftIso(doc.end_time);
+      if (dEnd) doc.end_time = dEnd;
+    }
+    if (typeof doc.step_count === 'number') doc.step_count = steps.length;
+  }
   const origId = typeof doc.session_id === 'string' && doc.session_id ? doc.session_id : 'ses';
   const suffix = seedOf(runId).toString(16).padStart(4, '0').slice(-4);
-  doc.session_id = origId.length <= 16 ? `${origId.replace(/_[0-9a-f]{4}$/i, '')}_${suffix}` : `${origId.slice(0, -4)}${suffix}`;
+  const newId = origId.length <= 16 ? `${origId.replace(/_[0-9a-f]{4}$/i, '')}_${suffix}` : `${origId.slice(0, -4)}${suffix}`;
+  doc.session_id = newId;
+  if (v2 && typeof doc.trajectory_id === 'string') doc.trajectory_id = newId;
   if (isObj(doc.final_metrics)) {
     if (cut) {
       delete doc.final_metrics;
     } else {
       const f = doc.final_metrics;
-      for (const key of ['total_prompt_tokens', 'total_completion_tokens', 'total_cached_tokens']) f[key] = scaleInt(f[key], v.usage);
-      f.total_cost_usd = scaleNum(f.total_cost_usd, v.usage);
+      for (const key of v2 ? ['total_input_tokens', 'total_output_tokens', 'total_cache_read_tokens', 'total_reasoning_tokens'] : ['total_prompt_tokens', 'total_completion_tokens', 'total_cached_tokens']) {
+        if (typeof f[key] === 'number') f[key] = scaleInt(f[key], v.usage);
+      }
+      if (typeof f.total_cost_usd === 'number') f.total_cost_usd = scaleNum(f.total_cost_usd, v.usage);
+      if (v2 && typeof f.total_duration_ms === 'number') f.total_duration_ms = scaleInt(f.total_duration_ms, v.pace);
     }
   }
   return doc;

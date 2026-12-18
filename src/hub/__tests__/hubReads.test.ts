@@ -64,7 +64,7 @@ describe('fixture reads', () => {
     const fixture = createFixtureHubClient();
 
     expect((await fixture.listRevisions('a', { env: 'prod' })).env).toBe('prod');
-    expect((await fixture.getTrace('a', 'a-session-1')).schema_version).toMatch(/^ATIF-v1\./);
+    expect((await fixture.getTrace('a', 'a-session-1')).schema_version).toMatch(/^ATIF-v2\./);
     await expect(fixture.getTrace('a', 'nope')).rejects.toMatchObject({ code: 'command_failed' });
     expect((await fixture.getEvalRun('a', 'run-1')).run.run_id).toBe('run-1');
     await expect(fixture.getEvalRun('a', 'nope')).rejects.toMatchObject({ code: 'command_failed' });

@@ -15,7 +15,7 @@
 /**
  * Sample runs per fleet agent, until a real trace source lists them. Each archetype module ships
  * its own (`operate.traceFixtures`, read through the registry, so core names no module); this
- * folder keeps the runs no one module owns (the hybrid). The `*.atif.json` files are ATIF-v1.8
+ * folder keeps the runs no one module owns (the hybrid). The `*.atif.json` files are ATIF-v2.0
  * written by the contract; optional archetype modules register their own sample runs and driver
  * captures through `operate.traceFixtures`. The tier-2 sample agents' ATIF runs
  * (`dataAdapterSamples.ts`) are listed the same way. Files load lazily, as text, by file name (unique

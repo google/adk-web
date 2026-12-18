@@ -105,7 +105,7 @@
         "schema_version": {
           "type": "string",
           "pattern": "^ATIF-v(1\\.\\d+|2\\.\\d+)$",
-          "description": "The ATIF version route 8 returns for this row with the same `atif` query. Default ATIF-v1.8; with `atif=2` a BigQuery, local or GCS row says ATIF-v2.0 (or ATIF-v1.8 when that document fails the 2.0 model or cannot be upgraded and is served as 1.8); a GCS 2.x document says its own version either way (nothing converts it down); a hook row and a Cloud Trace row keep the label written (a hook's opened document says what it is). Readers accept ATIF-v1.0 to v1.8 and read a newer v1 minor best effort; ATIF-v2.0 is Harbor RFC 0004 at d618a64."
+          "description": "The ATIF version route 8 returns for this row with the same `atif` query. Default ATIF-v2.0 for BigQuery, local, GCS, and file rows (or ATIF-v1.8 when a 1.x document fails the 2.0 model or cannot be upgraded and is served as 1.8); with `atif=1` foldable local `agent_events` and 1.x GCS/file rows say ATIF-v1.8; an ATIF 2.x document says its own version either way (nothing converts it down); a hook row and a Cloud Trace row keep the label written (a hook's opened document says what it is). Readers accept ATIF-v1.0 to v1.8 and read a newer v1 minor best effort; ATIF-v2.0 is Harbor RFC 0004 at d618a64."
         }
       }
     }

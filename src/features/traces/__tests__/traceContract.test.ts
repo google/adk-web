@@ -50,8 +50,13 @@ const EMPTY = declaring('');
 const archetypeLens = (id: string): TraceLens => ({ id, matches: (span) => span.archetype === id, palette: {} });
 
 async function spanSource(file: string): Promise<SpanSource> {
-  const raw = JSON.parse((await loadFixtureText(file)) ?? '{}') as { agent: { extra: AtifExtra }; steps: { extra?: AtifExtra }[] };
-  return { agentExtra: raw.agent.extra, steps: raw.steps.map((s) => ({ extra: s.extra ?? null })) };
+  const raw = JSON.parse((await loadFixtureText(file)) ?? '{}') as {
+    agent: { extra?: AtifExtra; extensions?: Record<string, AtifExtra> };
+    steps: { extra?: AtifExtra; extensions?: Record<string, AtifExtra> }[];
+  };
+  const metaOf = (obj: { extra?: AtifExtra; extensions?: Record<string, AtifExtra> } | undefined): AtifExtra | null =>
+    obj?.extensions?.['com.google.adk'] ?? obj?.extra ?? null;
+  return { agentExtra: metaOf(raw.agent), steps: raw.steps.map((s) => ({ extra: metaOf(s) })) };
 }
 
 describe('strict gating', () => {
@@ -179,16 +184,17 @@ describe('fixtures', () => {
     expect('format' in fixtureRunRef('llm_assistant', fixturesFor('llm_assistant')[0])).toBe(false);
   });
 
-  it('writes every ATIF fixture as ATIF-v1.8 with sourced, timestamped steps', async () => {
+  it('writes every ATIF fixture as ATIF-v2.0 with sourced, timestamped steps', async () => {
     const atif = Object.values(traceFixtures()).flat().filter((f) => f.format === 'atif');
     // The modules' and core's five (four without internal harness), plus the tier-2 sample's (dataAdapterSamples.ts).
     expect(atif.length).toBe(hasHarness ? 6 : 5);
     for (const { file } of atif) {
       const raw = JSON.parse((await loadFixtureText(file)) ?? 'null');
-      expect(raw.schema_version, file).toBe('ATIF-v1.8');
+      expect(raw.schema_version, file).toBe('ATIF-v2.0');
+      expect(raw.schema_kind, file).toBe('trajectory');
       for (const step of raw.steps) {
         expect(['user', 'agent', 'system'], file).toContain(step.source);
-        expect(Number.isNaN(Date.parse(step.timestamp)), file).toBe(false);
+        expect(Number.isNaN(Date.parse(step.end_time ?? step.start_time ?? step.timestamp)), file).toBe(false);
       }
     }
   });

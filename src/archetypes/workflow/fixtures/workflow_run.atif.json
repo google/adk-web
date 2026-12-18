@@ -1,192 +1,263 @@
 {
-  "schema_version": "ATIF-v1.8",
+  "schema_version": "ATIF-v2.0",
+  "schema_kind": "trajectory",
   "session_id": "ses_wf_a1007",
+  "trajectory_id": "ses_wf_a1007",
+  "trajectory_depth": 0,
+  "ancestor_trajectory_ids": [],
   "agent": {
     "name": "order_workflow",
     "version": "1.0.0",
-    "model_name": "gemini-3.8-flash",
-    "extra": {
-      "span": {
-        "archetype": "workflow"
+    "model": {
+      "name": "gemini-3.8-flash"
+    },
+    "extensions": {
+      "com.google.adk": {
+        "span": {
+          "archetype": "workflow"
+        }
       }
     }
   },
   "steps": [
     {
       "step_id": 1,
-      "timestamp": "2026-10-30T13:40:00Z",
       "source": "user",
-      "message": "Refund order A1007: the Summit GTX boots arrived with a split sole."
+      "end_time": "2026-10-30T13:40:00Z",
+      "content": [
+        {
+          "type": "text",
+          "text": "Refund order A1007: the Summit GTX boots arrived with a split sole."
+        }
+      ]
     },
     {
       "step_id": 2,
-      "timestamp": "2026-10-30T13:40:01Z",
       "source": "agent",
-      "message": "",
-      "tool_calls": [
+      "end_time": "2026-10-30T13:40:01Z",
+      "content": [
         {
-          "tool_call_id": "c-intake",
-          "function_name": "intake_classifier",
-          "arguments": {
-            "order_id": "A1007"
-          }
+          "type": "action",
+          "action_id": "c-intake"
         }
       ],
-      "observation": {
-        "results": [
-          {
-            "source_call_id": "c-intake",
-            "content": "{\"category\": \"refund_request\", \"priority\": \"high\", \"order_id\": \"A1007\"}"
-          }
-        ]
-      },
-      "extra": {
-        "node": "intake_classifier"
+      "actions": [
+        {
+          "action_id": "c-intake",
+          "type": "tool",
+          "name": "intake_classifier",
+          "arguments": {
+            "order_id": "A1007"
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "{\"category\": \"refund_request\", \"priority\": \"high\", \"order_id\": \"A1007\"}"
+            }
+          ]
+        }
+      ],
+      "extensions": {
+        "com.google.adk": {
+          "node": "intake_classifier"
+        }
       }
     },
     {
       "step_id": 3,
-      "timestamp": "2026-10-30T13:40:04Z",
       "source": "agent",
-      "message": "Order A1007: Summit GTX boots, $649.00, delivered 2026-10-21 (9 days ago). Return item: 1 pair, size 10.",
-      "model_name": "gemini-3.8-flash",
+      "end_time": "2026-10-30T13:40:04Z",
+      "model": {
+        "name": "gemini-3.8-flash"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Order A1007: Summit GTX boots, $649.00, delivered 2026-10-21 (9 days ago). Return item: 1 pair, size 10."
+        }
+      ],
       "metrics": {
-        "prompt_tokens": 1840,
-        "completion_tokens": 96,
-        "cached_tokens": 0,
+        "input_tokens": 1840,
+        "output_tokens": 96,
+        "cache_read_tokens": 0,
         "cost_usd": 0.000792
       },
-      "extra": {
-        "node": "order_lookup"
+      "extensions": {
+        "com.google.adk": {
+          "node": "order_lookup"
+        }
       }
     },
     {
       "step_id": 4,
-      "timestamp": "2026-10-30T13:40:04Z",
       "source": "agent",
-      "message": "",
-      "tool_calls": [
+      "end_time": "2026-10-30T13:40:04Z",
+      "content": [
         {
-          "tool_call_id": "c-fraud",
-          "function_name": "fraud_check",
+          "type": "action",
+          "action_id": "c-fraud"
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "c-fraud",
+          "type": "tool",
+          "name": "fraud_check",
           "arguments": {
             "order_id": "A1007",
             "amount": 649.0
-          }
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "{\"risk_score\": 14, \"fraud_flag\": false, \"passed\": true}"
+            }
+          ]
         }
       ],
-      "observation": {
-        "results": [
-          {
-            "source_call_id": "c-fraud",
-            "content": "{\"risk_score\": 14, \"fraud_flag\": false, \"passed\": true}"
-          }
-        ]
-      },
-      "extra": {
-        "node": "fraud_check"
+      "extensions": {
+        "com.google.adk": {
+          "node": "fraud_check"
+        }
       }
     },
     {
       "step_id": 5,
-      "timestamp": "2026-10-30T13:40:05Z",
       "source": "agent",
-      "message": "",
-      "tool_calls": [
+      "end_time": "2026-10-30T13:40:05Z",
+      "content": [
         {
-          "tool_call_id": "c-join",
-          "function_name": "join_verification",
+          "type": "action",
+          "action_id": "c-join"
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "c-join",
+          "type": "tool",
+          "name": "join_verification",
           "arguments": {
             "waiting_for": [
               "order_lookup",
               "fraud_check"
             ]
-          }
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "{\"joined\": [\"order_lookup\", \"fraud_check\"]}"
+            }
+          ]
         }
       ],
-      "observation": {
-        "results": [
-          {
-            "source_call_id": "c-join",
-            "content": "{\"joined\": [\"order_lookup\", \"fraud_check\"]}"
-          }
-        ]
-      },
-      "extra": {
-        "node": "join_verification"
+      "extensions": {
+        "com.google.adk": {
+          "node": "join_verification"
+        }
       }
     },
     {
       "step_id": 6,
-      "timestamp": "2026-10-30T13:40:08Z",
       "source": "agent",
-      "message": "Eligible: delivered 9 days ago, inside the 30-day window, and fraud risk is 14. Refund $649.00 to the original card.",
-      "model_name": "gemini-3.8-flash",
+      "end_time": "2026-10-30T13:40:08Z",
+      "model": {
+        "name": "gemini-3.8-flash"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Eligible: delivered 9 days ago, inside the 30-day window, and fraud risk is 14. Refund $649.00 to the original card."
+        }
+      ],
       "metrics": {
-        "prompt_tokens": 2310,
-        "completion_tokens": 74,
-        "cached_tokens": 1536,
+        "input_tokens": 2310,
+        "output_tokens": 74,
+        "cache_read_tokens": 1536,
         "cost_usd": 0.000532
       },
-      "extra": {
-        "node": "refund_policy_critic",
-        "route": {
-          "from": "refund_policy_critic",
-          "to": "issue_refund",
-          "reason": "Inside the 30-day window; risk score 14"
+      "extensions": {
+        "com.google.adk": {
+          "node": "refund_policy_critic",
+          "route": {
+            "from": "refund_policy_critic",
+            "to": "issue_refund",
+            "reason": "Inside the 30-day window; risk score 14"
+          }
         }
       }
     },
     {
       "step_id": 7,
-      "timestamp": "2026-10-30T13:40:09Z",
       "source": "system",
-      "message": "Refunds over $500 need a person: issue_refund $649.00 for order A1007.",
-      "extra": {
-        "node": "issue_refund",
-        "gate": {
-          "status": "approved",
-          "tool": "issue_refund",
-          "command": "issue_refund A1007 $649.00",
-          "by": "u-3efe46",
-          "via": "slack",
-          "waitedMs": 243000
+      "end_time": "2026-10-30T13:40:09Z",
+      "content": [
+        {
+          "type": "text",
+          "text": "Refunds over $500 need a person: issue_refund $649.00 for order A1007."
+        }
+      ],
+      "extensions": {
+        "com.google.adk": {
+          "node": "issue_refund",
+          "gate": {
+            "status": "approved",
+            "tool": "issue_refund",
+            "command": "issue_refund A1007 $649.00",
+            "by": "u-3efe46",
+            "via": "slack",
+            "waitedMs": 243000
+          }
         }
       }
     },
     {
       "step_id": 8,
-      "timestamp": "2026-10-30T13:44:12Z",
       "source": "agent",
-      "message": "Refund ref_90533 issued: $649.00 back to Visa ending 4242 in 3 to 5 business days.",
-      "tool_calls": [
+      "end_time": "2026-10-30T13:44:12Z",
+      "content": [
         {
-          "tool_call_id": "c-refund",
-          "function_name": "issue_refund",
+          "type": "text",
+          "text": "Refund ref_90533 issued: $649.00 back to Visa ending 4242 in 3 to 5 business days."
+        },
+        {
+          "type": "action",
+          "action_id": "c-refund"
+        }
+      ],
+      "actions": [
+        {
+          "action_id": "c-refund",
+          "type": "tool",
+          "name": "issue_refund",
           "arguments": {
             "order_id": "A1007",
             "amount": 649.0
-          }
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "{\"refund_id\": \"ref_90533\", \"status\": \"issued\", \"amount\": 649.0}"
+            }
+          ]
         }
       ],
-      "observation": {
-        "results": [
-          {
-            "source_call_id": "c-refund",
-            "content": "{\"refund_id\": \"ref_90533\", \"status\": \"issued\", \"amount\": 649.0}"
-          }
-        ]
-      },
-      "extra": {
-        "node": "issue_refund"
+      "extensions": {
+        "com.google.adk": {
+          "node": "issue_refund"
+        }
       }
     }
   ],
+  "step_count": 8,
+  "start_time": "2026-10-30T13:40:00Z",
+  "end_time": "2026-10-30T13:44:12Z",
   "final_metrics": {
-    "total_prompt_tokens": 4150,
-    "total_completion_tokens": 170,
-    "total_cached_tokens": 1536,
+    "total_input_tokens": 4150,
+    "total_output_tokens": 170,
+    "total_cache_read_tokens": 1536,
     "total_cost_usd": 0.001324,
-    "total_steps": 8
+    "total_steps": 8,
+    "total_llm_calls": 2,
+    "total_duration_ms": 252000.0
   }
 }

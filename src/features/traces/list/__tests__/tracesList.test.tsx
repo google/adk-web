@@ -136,6 +136,25 @@ describe('Traces list: sample runs', () => {
     expect(await loadSampleRun('order_workflow', 'prod:0:llm_run.atif.json', {}, NOW)).toBeNull();
   });
 
+  it('scales ATIF 2.0 final_metrics.total_duration_ms alongside start_time and end_time', async () => {
+    const runs = await runsOf('llm_assistant', envOf('llm_assistant', 'prod'));
+    const completed = runs.filter((r) => r.outcome === 'succeeded');
+    expect(completed.length).toBeGreaterThan(2);
+    const durations = new Set<number>();
+    for (const run of completed) {
+      const doc = run.model.native?.document as {
+        start_time?: string;
+        end_time?: string;
+        final_metrics?: { total_duration_ms?: number };
+      } | undefined;
+      expect(doc?.final_metrics?.total_duration_ms).toBeTypeOf('number');
+      const wallMs = Date.parse(doc!.end_time!) - Date.parse(doc!.start_time!);
+      expect(Math.abs(doc!.final_metrics!.total_duration_ms! - wallMs)).toBeLessThanOrEqual(5);
+      durations.add(doc!.final_metrics!.total_duration_ms!);
+    }
+    expect(durations.size).toBeGreaterThan(2);
+  });
+
   it('keeps gates as facts: the newest gated run is waiting, the gate approved on the rest', async () => {
     const runs = await runsOf('order_workflow', envOf('order_workflow', 'prod'));
     expect(runs[0]).toMatchObject({ outcome: 'waiting', gate: { status: 'waiting', tool: 'issue_refund' } });

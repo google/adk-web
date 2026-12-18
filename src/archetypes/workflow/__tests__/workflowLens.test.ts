@@ -109,8 +109,8 @@ describe('workflowLens on the workflow run', () => {
 
   it('marks a node failed when its run ends on a failed step', async () => {
     const raw = await rawOf('workflow_run.atif.json');
-    const obs = raw.steps[3].observation as { results: Record<string, unknown>[] };
-    obs.results[0] = { ...obs.results[0], content: 'Error: fraud service unavailable' };
+    const actions = raw.steps[3].actions as Record<string, unknown>[];
+    actions[0] = { ...actions[0], output: [{ type: 'text', text: 'Error: fraud service unavailable' }], errored: true };
     const model = modelOf(raw);
     expect(segs(model)[2]).toEqual({ key: 'fraud_check', start: 3, end: 3, status: 'failed' });
     expect(rail('failed-node')?.rows(model)).toEqual([{ label: 'fraud_check', value: 'Error: fraud service unavailable', step: 3, tone: 'bad' }]);

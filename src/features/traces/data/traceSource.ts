@@ -151,7 +151,7 @@ function platformAtif(doc: unknown, format: TraceIngestFormat | undefined, inges
 export function fixtureTraceSource(ctx: TraceSourceContext): TraceSourceAdapter {
   const platformOf = new Map<string, { spec: TraceSourceSpec; ref: RunRef }>();
   /** Documents this source already built while listing: a row opens without rebuilding it. */
-  const docs = new Map<string, AtifRaw>();
+  const docs = new Map<string, AtifDocument>();
 
   const platformRows = async (agent: string, spec: TraceSourceSpec, env: string): Promise<TraceListRow[]> => {
     const refs = await spec.list(agent, env);
@@ -166,7 +166,7 @@ export function fixtureTraceSource(ctx: TraceSourceContext): TraceSourceAdapter 
         if (!result?.ok) return null;
         const startedAt = ref.startedAt === undefined ? undefined : ref.startedAt + shift;
         platformOf.set(ref.runId, { spec, ref });
-        docs.set(ref.runId, result.model.raw);
+        docs.set(ref.runId, result.model.native?.document ?? result.model.raw);
         return traceListRow(ref.runId, result.model, { source: spec.id, startedAt, attrs: ref.attrs ? { ...ref.attrs } : undefined });
       }),
     );
@@ -184,7 +184,7 @@ export function fixtureTraceSource(ctx: TraceSourceContext): TraceSourceAdapter 
       if (spec) rows = await platformRows(agent, spec, envId);
       else {
         const runs = await listSampleRuns(agent, env, telemetry, ctx.ingest);
-        for (const r of runs) docs.set(r.ref.runId, r.model.raw);
+        for (const r of runs) docs.set(r.ref.runId, r.model.native?.document ?? r.model.raw);
         rows = runs.map((r) => r.row);
       }
       return {
@@ -203,7 +203,7 @@ export function fixtureTraceSource(ctx: TraceSourceContext): TraceSourceAdapter 
       if (known) return known;
       if (parseSampleRunId(id)) {
         const run = await loadSampleRun(agent, id, ctx.ingest);
-        if (run) return run.model.raw;
+        if (run) return run.model.native?.document ?? run.model.raw;
       }
       let hit = platformOf.get(id);
       for (const spec of hit ? [] : ctx.platform) {
