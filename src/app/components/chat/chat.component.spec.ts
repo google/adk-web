@@ -1537,6 +1537,31 @@ describe('ChatComponent', () => {
                   }));
     });
 
+    describe('when handleKeydown() is called', () => {
+      beforeEach(() => {
+        spyOn(component as any, 'saveEditMessage');
+        spyOn(component as any, 'cancelEditMessage');
+      });
+      it('should ignore Enter and Escape while an IME is composing', () => {
+        for (const key of ['Enter', 'Escape']) {
+          const event = new KeyboardEvent('keydown', {key, isComposing: true});
+          (component as any).handleKeydown(event, mockMessage);
+        }
+        expect((component as any).saveEditMessage).not.toHaveBeenCalled();
+        expect((component as any).cancelEditMessage).not.toHaveBeenCalled();
+      });
+      it('should save on Enter and cancel on Escape', () => {
+        (component as any)
+            .handleKeydown(new KeyboardEvent('keydown', {key: 'Enter'}), mockMessage);
+        (component as any)
+            .handleKeydown(new KeyboardEvent('keydown', {key: 'Escape'}), mockMessage);
+        expect((component as any).saveEditMessage)
+            .toHaveBeenCalledWith(mockMessage);
+        expect((component as any).cancelEditMessage)
+            .toHaveBeenCalledWith(mockMessage);
+      });
+    });
+
     describe('when cancelEditMessage() is called', () => {
       beforeEach(() => {
         mockMessage.isEditing = true;
