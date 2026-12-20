@@ -38,6 +38,8 @@ ADK web is the built-in dev UI that comes along with adk for easier development 
 
 - **Clone [adk-web (this repo)](https://github.com/google/adk-web/)**
 
+- **Prepare at least one ADK agent** (for example, create one with `adk create` or clone [adk-samples](https://github.com/google/adk-samples))
+
 ## 🚀 Running adk web
 
 To be able to run `adk web`, follow the steps from the root of your local
@@ -57,9 +59,10 @@ npm run serve
 
 ### Run adk api web server
 
-In another terminal run:
+In another terminal, navigate to the **parent directory containing your ADK agent folders** (not the `adk-web` repository root, which contains no agents) and run:
 
 ```bash
+cd /path/to/your-agents-parent-dir
 adk web
 ```
 
@@ -88,6 +91,8 @@ match the dev server's proxy routes. Reverse-proxy prefixes are exercised by
 the backend's own tests instead.
 
 If you see `adk command not found`, then be sure to install `google-adk` (or remember to activate your virtual environment if you are using one)
+
+If the UI shows `Failed to load agents` or `500 Internal Server Error` for `/list-apps`, make sure `adk web` is running in a directory containing at least one valid agent folder and that `ADK_BACKEND` matches the backend port if it is not `8000`.
 
 ### Happy development
 
