@@ -63,6 +63,8 @@ In another terminal run:
 adk web
 ```
 
+**Tip (Python):** Pass `--reload_agents` (`adk web --reload_agents`) to automatically reload agents when you save changes to Python files without restarting the server.
+
 The dev server proxies API calls through to the backend, so from the browser's
 point of view everything is same-origin. `--allow_origins` and
 `--host=0.0.0.0` are no longer needed.
