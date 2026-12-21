@@ -647,6 +647,9 @@ export function buildTelemetrySql(source: TelemetrySourceInfo, filter: Conversat
 
 // ── Eval trial (`?atif=`) conversion ─────────────────────────────────────────
 
+const objectArgs = (v: unknown): Record<string, unknown> =>
+  v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : v == null ? {} : { raw: v };
+
 export function trialBundleToAtif(
   run: EvalRun | undefined,
   trial: TrialRecord | undefined,
@@ -654,31 +657,35 @@ export function trialBundleToAtif(
 ): AtifRaw | null {
   if (doc?.trajectory) return doc.trajectory as unknown as AtifRaw;
   if (!trial?.steps?.length) return null;
-  const start = Date.parse(trial.started_at) || Date.now();
+  const parsedStart = Date.parse(trial.started_at);
+  const start = Number.isFinite(parsedStart) ? parsedStart : Date.now();
   const modelName = trial.candidate?.model ?? '';
-  const harnessName = trial.candidate?.harness ?? (run ? runJobId(run) : 'agent');
+  const harnessName = trial.candidate?.harness || (run ? runJobId(run) : '') || 'agent';
+  const tid = trial.trajectory_id || trial.trial || 'trial';
   const steps = trial.steps.map((s, i) => {
-    const calls = (s.tool_calls ?? []).map((t, k) => ({
-      tool_call_id: `call-${i + 1}-${k + 1}`,
-      function_name: t.function_name,
-      arguments: t.arguments,
+    const actions = (s.tool_calls ?? []).map((t, k) => ({
+      action_id: `call-${i + 1}-${k + 1}`,
+      type: 'tool',
+      name: t.function_name || 'tool',
+      arguments: objectArgs(t.arguments),
+      ...(k === 0 && s.observation ? { output: [{ type: 'text', text: s.observation }] } : {}),
     }));
+    const ts = new Date(start + i * 15_000).toISOString();
     return {
       step_id: i + 1,
       source: s.source,
-      message: s.message,
-      timestamp: new Date(start + i * 15_000).toISOString(),
-      ...(s.source === 'agent' && modelName ? { model_name: modelName } : {}),
-      ...(calls.length ? { tool_calls: calls } : {}),
-      ...(s.observation && calls.length
-        ? { observation: { results: [{ source_call_id: calls[0].tool_call_id, content: s.observation }] } }
-        : {}),
+      start_time: ts,
+      content: s.message ? [{ type: 'text', text: s.message }] : [],
+      ...(s.source === 'agent' && modelName ? { model: { name: modelName } } : {}),
+      ...(actions.length ? { actions } : {}),
     };
   });
   return {
-    schema_version: 'ATIF-v1.8',
-    session_id: trial.trajectory_id,
-    agent: { name: harnessName, version: '', model_name: modelName },
+    schema_version: 'ATIF-v2.0',
+    schema_kind: 'trajectory',
+    trajectory_id: tid,
+    session_id: tid,
+    agent: { name: harnessName, ...(modelName ? { model: { name: modelName } } : {}) },
     steps,
   };
 }

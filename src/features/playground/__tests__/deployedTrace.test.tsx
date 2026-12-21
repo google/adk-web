@@ -138,7 +138,8 @@ describe('useDeployedTrace', () => {
   });
 
   it('is ready once a BigQuery document (steps, no spans) covers every turn', async () => {
-    const doc = { ...eventsToAtif(EVENTS, { app: 'acc-trace-demo-agent', sessionId: SESSION }), extra: { source: 'bigquery' } };
+    const base = eventsToAtif(EVENTS, { app: 'acc-trace-demo-agent', sessionId: SESSION });
+    const doc = { ...base, extensions: { 'com.google.adk': { source: 'bigquery' } } };
     const getTrace = vi.fn<HubClient['getTrace']>(async () => doc as never);
     const { result } = hookWith(getTrace);
     await waitFor(() => expect(result.current.status).toBe('ready'));

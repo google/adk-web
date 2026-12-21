@@ -68,9 +68,11 @@ const SPANS: AdkSpan[] = [
 describe('adkSpansToAtif', () => {
   const doc = spansToAtif(SPANS, { app: 'billing_assistant', sessionId: 'ses-1', invocationId: 'inv-1' });
 
-  it('writes ATIF-v1.8 steps, not spans', () => {
-    expect(doc.schema_version).toBe('ATIF-v1.8');
-    expect(doc.agent).toEqual({ name: 'billing_agent', model_name: 'gemini-2.5-flash' });
+  it('writes ATIF-v2.0 steps, not spans', () => {
+    expect(doc.schema_version).toBe('ATIF-v2.0');
+    expect(doc.schema_kind).toBe('trajectory');
+    expect(doc.trajectory_id).toBe('ses-1');
+    expect(doc.agent).toEqual({ name: 'billing_agent', model: { name: 'gemini-2.5-flash' } });
     for (const s of doc.steps as Record<string, unknown>[]) {
       expect(['user', 'agent']).toContain(s.source);
       for (const key of ['span_id', 'name', 'kind', 'duration_ms', 'attributes']) expect(s).not.toHaveProperty(key);
@@ -125,7 +127,10 @@ describe('adkRunToAtif: a Playground run from its events and spans', () => {
     { id: 'u1', invocationId: 'inv-1', author: 'user', timestamp: 1_793_400_000, content: { role: 'user', parts: [{ text: 'Why was I charged twice?' }] } },
     { id: 'a1', invocationId: 'inv-1', author: 'billing_agent', timestamp: 1_793_400_001, content: { role: 'model', parts: [{ text: 'Two charges.' }] } },
   ] as AdkEvent[];
-  const agentSteps = (raw: ReturnType<typeof runToAtif>) => (raw.steps as { source: string; extra?: Record<string, unknown> }[]).filter((st) => st.source === 'agent');
+  const agentSteps = (raw: ReturnType<typeof runToAtif>) =>
+    (raw.steps as { source: string; start_time?: string; extensions?: Record<string, Record<string, unknown>> }[]).filter(
+      (st) => st.source === 'agent',
+    );
 
   it('has the spans alone when the events yield no steps', () => {
     const raw = runToAtif([], SPANS, opts);
@@ -137,14 +142,14 @@ describe('adkRunToAtif: a Playground run from its events and spans', () => {
     const one = SPANS.filter((sp) => sp.span_id === 's1' || sp.span_id === 's5');
     const raw = runToAtif(events, one, opts);
     const [model] = agentSteps(raw);
-    expect(model.extra?.duration_ms).toBe(1100);
-    expect(typeof model.extra?.started_at).toBe('string');
+    expect(model.extensions?.['com.google.adk']?.duration_ms).toBe(1100);
+    expect(typeof model.start_time).toBe('string');
   });
 
   it('leaves the events as they are when the model calls do not line up', () => {
     const extra = [...SPANS, span('call_llm', 's9', 's1', 2000, 2500, {})];
     const raw = runToAtif(events, extra, opts);
-    expect(agentSteps(raw).every((st) => !('duration_ms' in (st.extra ?? {})))).toBe(true);
+    expect(agentSteps(raw).every((st) => !('duration_ms' in (st.extensions?.['com.google.adk'] ?? {})))).toBe(true);
   });
 });
 
@@ -157,11 +162,11 @@ describe('a recorded adk web run (call_llm with a generate_content child)', () =
     { id: 't1', invocationId: INV, author: 'billing_assistant', timestamp: 3, content: { role: 'user', parts: [{ functionResponse: { id: 'c1', name: 'list_recent_charges', response: { ok: true } } }] } },
     { id: 'a2', invocationId: INV, author: 'billing_assistant', timestamp: 4, content: { role: 'model', parts: [{ text: 'Two charges.' }] } },
   ] as AdkEvent[];
-  type S = { source: string; extra?: Record<string, unknown>; metrics?: { prompt_tokens?: number } };
+  type S = { source: string; extensions?: Record<string, Record<string, unknown>>; metrics?: { input_tokens?: number } };
 
   it('counts each model call once, with the child span’s time', () => {
     const steps = spansToAtif(BILLING_TRACE, opts).steps as S[];
-    const models = steps.filter((st) => st.source === 'agent' && typeof st.extra?.duration_ms === 'number');
+    const models = steps.filter((st) => st.source === 'agent' && typeof st.extensions?.['com.google.adk']?.duration_ms === 'number');
     expect(models).toHaveLength(2);
     const calls = BILLING_TRACE.filter((sp) => sp.name === 'call_llm').length;
     expect(models).toHaveLength(calls);
@@ -169,7 +174,7 @@ describe('a recorded adk web run (call_llm with a generate_content child)', () =
 
   it('puts both model calls’ times on the events’ steps', () => {
     const models = (runToAtif(events, BILLING_TRACE, opts).steps as S[]).filter((st) => st.source === 'agent');
-    expect(models.filter((st) => typeof st.extra?.duration_ms === 'number')).toHaveLength(2);
+    expect(models.filter((st) => typeof st.extensions?.['com.google.adk']?.duration_ms === 'number')).toHaveLength(2);
   });
 
   it('does not count tokens twice when both spans carry them', () => {
@@ -181,14 +186,14 @@ describe('a recorded adk web run (call_llm with a generate_content child)', () =
     ];
     const steps = spansToAtif(spans, { app: 'a', sessionId: 's' }).steps as S[];
     expect(steps.filter((st) => st.source === 'agent')).toHaveLength(1);
-    expect(steps.reduce((n, st) => n + (st.metrics?.prompt_tokens ?? 0), 0)).toBe(100);
-    expect(steps.find((st) => st.source === 'agent')?.extra?.duration_ms).toBe(880);
+    expect(steps.reduce((n, st) => n + (st.metrics?.input_tokens ?? 0), 0)).toBe(100);
+    expect(steps.find((st) => st.source === 'agent')?.extensions?.['com.google.adk']?.duration_ms).toBe(880);
   });
 
   it('keeps the events when the agents at an index differ', () => {
     const other = events.map((e) => (e.author === 'billing_assistant' ? { ...e, author: 'someone_else' } : e));
     const models = (runToAtif(other, BILLING_TRACE, opts).steps as S[]).filter((st) => st.source === 'agent');
-    expect(models.every((st) => !('duration_ms' in (st.extra ?? {})))).toBe(true);
+    expect(models.every((st) => !('duration_ms' in (st.extensions?.['com.google.adk'] ?? {})))).toBe(true);
   });
 });
 
@@ -197,10 +202,10 @@ describe('a run from spans with no message content (capture off)', () => {
   const opts = { app: 'billing_assistant', sessionId: 's', invocationId: 'e-963c10c3-9852-46be-b21a-870dd3ef21a3' };
 
   it('puts the tool on the previous model step of its agent, with no empty third model row', () => {
-    const steps = spansToAtif(trimmed, opts).steps as { source: string; tool_calls?: unknown[] }[];
+    const steps = spansToAtif(trimmed, opts).steps as { source: string; actions?: unknown[] }[];
     const agents = steps.filter((st) => st.source === 'agent');
     expect(agents).toHaveLength(2);
-    expect(agents[0].tool_calls).toHaveLength(1);
+    expect(agents[0].actions).toHaveLength(1);
   });
 
   it('reads a session from the events with the spans’ times (Traces)', () => {
@@ -208,8 +213,8 @@ describe('a run from spans with no message content (capture off)', () => {
       { id: 'u1', invocationId: opts.invocationId, author: 'user', timestamp: 1, content: { role: 'user', parts: [{ text: 'Show my recent charges' }] } },
       { id: 'a1', invocationId: opts.invocationId, author: 'billing_assistant', timestamp: 2, content: { role: 'model', parts: [{ text: 'Two charges.' }] } },
     ] as AdkEvent[];
-    const steps = sessionToAtif(events, trimmed, opts).steps as { source: string; message: string }[];
-    expect(steps.map((st) => st.message)).toEqual(['Show my recent charges', 'Two charges.']);
+    const steps = sessionToAtif(events, trimmed, opts).steps as { source: string; content: { type: string; text?: string }[] }[];
+    expect(steps.map((st) => st.content.find((p) => p.type === 'text')?.text ?? '')).toEqual(['Show my recent charges', 'Two charges.']);
   });
 
   it('reads as finished, not Running', () => {
@@ -251,12 +256,143 @@ describe('prompt-cache break OTEL events and cache_read_input_tokens', () => {
       },
     ];
     const doc = spansToAtif(spans, { app: 'coder', sessionId: 'sess-1' });
-    const step = doc.steps[0] as { metrics?: { cached_tokens?: number }; extra?: { cache_break?: Record<string, unknown> } };
-    expect(step.metrics?.cached_tokens).toBe(800);
-    expect(step.extra?.cache_break).toEqual({
+    const step = doc.steps[0] as {
+      metrics?: { cache_read_tokens?: number };
+      extensions?: Record<string, { cache_break?: Record<string, unknown> }>;
+    };
+    expect(step.metrics?.cache_read_tokens).toBe(800);
+    expect(step.extensions?.['com.google.adk']?.cache_break).toEqual({
       reason: 'WorkspaceSkills',
       change: 'system_instruction',
       kept_messages: 2,
     });
+  });
+
+  it('merges event-only facts onto spans with no invoke_agent ancestor and advances step.end_time past actions', () => {
+    const bareSpans: AdkSpan[] = [
+      span('call_llm', 's-llm', null, 10, 200, {
+        'gcp.vertex.agent.invocation_id': 'inv-bare',
+        'gcp.vertex.agent.llm_request': JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'go' }] }] }),
+        'gcp.vertex.agent.llm_response': JSON.stringify({
+          content: { role: 'model', parts: [{ text: 'done' }, { function_call: { id: 'c1', name: 'ping', args: {} } }] },
+        }),
+      }),
+      span('execute_tool ping', 's-tool', 's-llm', 250, 900, {
+        'gen_ai.tool.name': 'ping',
+        'gen_ai.tool.call.id': 'c1',
+        'gcp.vertex.agent.tool_response': JSON.stringify({ ok: true }),
+      }),
+    ];
+    const bareEvents = [
+      { id: 'u1', invocationId: 'inv-bare', author: 'user', timestamp: T0 / 1e9, content: { role: 'user', parts: [{ text: 'go' }] } },
+      { id: 'a1', invocationId: 'inv-bare', author: '', timestamp: T0 / 1e9 + 1, content: { role: 'model', parts: [{ text: 'done' }] }, actions: { stateDelta: { k: 'v' } } },
+    ] as AdkEvent[];
+    const merged = sessionToAtif(bareEvents, bareSpans, { app: 'bot', sessionId: 's-bare', invocationId: 'inv-bare' });
+    const agentStep = (merged.steps as { source: string; end_time?: string; extensions?: Record<string, Record<string, unknown>> }[]).find((s) => s.source === 'agent')!;
+    expect(agentStep.extensions?.['com.google.adk']?.state_delta).toEqual({ k: 'v' });
+    expect(agentStep.end_time).toBe(new Date(T0 / 1e6 + 900).toISOString());
+    expect(agentStep.extensions?.['com.google.adk']?.duration_ms).toBe(190);
+  });
+
+  it('enforces RFC 0004 §7.2 inclusive token counts, plain-object arguments, unique action_ids, and non-empty session_id', () => {
+    const spans: AdkSpan[] = [
+      span('call_llm', 's-think-1', null, 10, 200, {
+        'gcp.vertex.agent.llm_request': JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'think' }] }] }),
+        'gcp.vertex.agent.llm_response': JSON.stringify({
+          content: { role: 'model', parts: [{ text: 'thinking', thought: true }, { function_call: { id: 'call-1', name: 'lookup', args: 'bad-args' } }] },
+          usage_metadata: { prompt_token_count: 10, candidates_token_count: 5, thoughts_token_count: 20, cached_content_token_count: 15 },
+        }),
+      }),
+      // First tool span consumes `call-1`; second retried tool span has the same `gen_ai.tool.call.id` and `"N/A"` args.
+      span('execute_tool lookup', 's-tool-1', 's-think-1', 210, 300, {
+        'gen_ai.tool.name': 'lookup',
+        'gen_ai.tool.call.id': 'call-1',
+        'gcp.vertex.agent.tool_call_args': 'N/A',
+        'gcp.vertex.agent.tool_response': JSON.stringify({ ok: true }),
+      }),
+      span('execute_tool lookup', 's-tool-2', 's-think-1', 310, 400, {
+        'gen_ai.tool.name': 'lookup',
+        'gen_ai.tool.call.id': 'call-1',
+        'gcp.vertex.agent.tool_call_args': 'N/A',
+        'gcp.vertex.agent.tool_response': JSON.stringify({ ok: true }),
+      }),
+      // Thoughts-only camelCase usage still emits step.metrics with inclusive output_tokens.
+      span('call_llm', 's-think-2', null, 500, 600, {
+        'gcp.vertex.agent.llm_response': JSON.stringify({
+          content: { role: 'model', parts: [{ text: 'done' }] },
+          usage_metadata: { thoughtsTokenCount: 12 },
+        }),
+      }),
+    ];
+    const doc = spansToAtif(spans, { app: '', sessionId: '' });
+    expect(doc.session_id).toBe('session');
+    expect((doc as { trajectory_id?: string }).trajectory_id).toBe('session');
+    expect((doc.agent as { name: string }).name).toBe('agent');
+
+    const agentSteps = (doc.steps as {
+      source: string;
+      metrics?: { input_tokens: number; output_tokens: number; cache_read_tokens?: number; reasoning_tokens?: number };
+      actions?: { action_id: string; arguments: unknown }[];
+    }[]).filter((s) => s.source === 'agent');
+    expect(agentSteps[0].metrics).toEqual({
+      input_tokens: 15,
+      output_tokens: 25,
+      cache_read_tokens: 15,
+      reasoning_tokens: 20,
+    });
+    expect(agentSteps[0].actions?.map((a) => a.action_id)).toEqual(['call-1', 'call-1-2']);
+    expect(agentSteps[0].actions?.[0].arguments).toEqual({ raw: 'bad-args' });
+    expect(agentSteps[0].actions?.[1].arguments).toEqual({ raw: 'N/A' });
+    expect(agentSteps[1].metrics).toEqual({
+      input_tokens: 0,
+      output_tokens: 12,
+      reasoning_tokens: 12,
+    });
+  });
+
+  it('matches withEventFacts using model step start_time even when R2 advances end_time past a later model span', () => {
+    const spans: AdkSpan[] = [
+      span('call_llm', 's-llm-1', null, 1_000, 1_500, {
+        'gcp.vertex.agent.invocation_id': 'inv-r2',
+        'gcp.vertex.agent.llm_request': JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'go' }] }] }),
+        'gcp.vertex.agent.llm_response': JSON.stringify({
+          content: { role: 'model', parts: [{ text: 'calling tool' }, { function_call: { id: 'c-slow', name: 'slow_op', args: {} } }] },
+        }),
+      }),
+      span('call_llm', 's-llm-2', null, 3_000, 3_500, {
+        'gcp.vertex.agent.invocation_id': 'inv-r2',
+        'gcp.vertex.agent.llm_response': JSON.stringify({
+          content: { role: 'model', parts: [{ text: 'follow-up' }] },
+        }),
+      }),
+      span('execute_tool slow_op', 's-tool-slow', 's-llm-1', 1_600, 5_000, {
+        'gen_ai.tool.name': 'slow_op',
+        'gen_ai.tool.call.id': 'c-slow',
+        'gcp.vertex.agent.tool_response': JSON.stringify({ done: true }),
+      }),
+    ];
+    const events: AdkEvent[] = [
+      { id: 'u1', invocationId: 'inv-r2', author: 'user', timestamp: T0 / 1e9 + 1, content: { role: 'user', parts: [{ text: 'go' }] } },
+      {
+        id: 'a1',
+        invocationId: 'inv-r2',
+        author: '',
+        timestamp: T0 / 1e9 + 1.5,
+        content: { role: 'model', parts: [{ text: 'calling tool' }, { functionCall: { id: 'c-slow', name: 'slow_op', args: {} } }] },
+        actions: { stateDelta: { from_step: 1 } },
+      },
+      {
+        id: 'r1',
+        invocationId: 'inv-r2',
+        author: '',
+        timestamp: T0 / 1e9 + 5,
+        content: { role: 'user', parts: [{ functionResponse: { id: 'c-slow', name: 'slow_op', response: { done: true } } }] },
+      },
+    ];
+    const merged = sessionToAtif(events, spans, { app: 'bot', sessionId: 's-r2', invocationId: 'inv-r2' });
+    const agentSteps = (merged.steps as { source: string; extensions?: Record<string, Record<string, unknown>> }[]).filter((s) => s.source === 'agent');
+    expect(agentSteps).toHaveLength(2);
+    expect(agentSteps[0].extensions?.['com.google.adk']?.state_delta).toEqual({ from_step: 1 });
+    expect(agentSteps[1].extensions?.['com.google.adk']?.state_delta).toBeUndefined();
   });
 });

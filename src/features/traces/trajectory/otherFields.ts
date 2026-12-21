@@ -45,9 +45,9 @@ export function otherFields(raw: unknown, known: readonly string[]): [string, st
 
 /** What the step views draw (a 2.0 native step, then a 1.x step): everything else goes to Other fields. */
 export const STEP_KNOWN: readonly string[] = [
-  'step_id', 'source', 'agent_name', 'start_time', 'end_time', 'timestamp', 'model.name', 'model_name', 'message', 'reasoning_content',
+  'step_id', 'source', 'agent_name', 'start_time', 'end_time', 'timestamp', 'model.name', 'model_name', 'message', 'reasoning_content', 'error',
   'content[].type', 'content[].text', 'content[].reasoning.text',
-  'actions[].action_id', 'actions[].type', 'actions[].name', 'actions[].arguments', 'actions[].output[].type', 'actions[].output[].text', 'actions[].errored', 'actions[].start_time', 'actions[].end_time',
+  'actions[].action_id', 'actions[].type', 'actions[].name', 'actions[].arguments', 'actions[].output[].type', 'actions[].output[].text', 'actions[].errored', 'actions[].error', 'actions[].start_time', 'actions[].end_time', 'actions[].extensions.com.google.adk.duration_ms', 'actions[].extensions.com.google.adk.effects',
   'tool_calls[].tool_call_id', 'tool_calls[].function_name', 'tool_calls[].arguments', 'observation.results[].content', 'observation.results[].source_call_id',
   'metrics.input_tokens', 'metrics.output_tokens', 'metrics.cache_read_tokens', 'metrics.reasoning_tokens', 'metrics.cost_usd',
   'metrics.prompt_tokens', 'metrics.completion_tokens', 'metrics.cached_tokens', 'metrics.extra.reasoning_tokens',

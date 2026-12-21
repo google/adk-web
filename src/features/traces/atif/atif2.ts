@@ -115,7 +115,7 @@ const errorText = (v: unknown): string => {
   if (!isObj(v)) return '';
   const code = str(v.code);
   const message = str(v.message);
-  if (code && message) return `${code}: ${message}`;
+  if (code && message && code !== message) return `${code}: ${message}`;
   return message || code;
 };
 

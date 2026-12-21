@@ -56,10 +56,11 @@ export function finishOf(step: Pick<AtifStep, 'extra'>): string {
   return STOP_AS_FINISH[stop] ?? '';
 }
 
-/** The code at the head of `CODE: message` (an upper-case word), else none. */
+/** The code at the head of `CODE: message` (or a bare upper-case `CODE`), else none. */
 const codeOf = (text: string): { code: string; message: string } => {
-  const m = /^([A-Z0-9][A-Z0-9_.]{2,})\s*:\s*([\s\S]*)$/.exec(text.trim());
-  return m ? { code: m[1], message: m[2] || m[1] } : { code: '', message: text.trim() };
+  const trimmed = text.trim();
+  const m = /^([A-Z0-9][A-Z0-9_.]{2,})(?:\s*:\s*([\s\S]*))?$/.exec(trimmed);
+  return m ? { code: m[1], message: m[2] || m[1] } : { code: '', message: trimmed };
 };
 
 /** Prompt-cache invalidation reason recorded on a step (`extra.cache_break` or `extra.prefix_moved_by`), else null. */

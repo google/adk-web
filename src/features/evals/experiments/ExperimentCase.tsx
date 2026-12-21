@@ -109,22 +109,41 @@ const orderedTrials = (rows: TrialRow[]) =>
     (a, b) => Number(a.value === null) - Number(b.value === null) || (a.value ?? 0) - (b.value ?? 0) || a.trial.trial.localeCompare(b.trial.trial),
   );
 
-/** A trial's steps as an ATIF document, so the case page draws the same trace views as Operate → Traces. */
+/** Coerce tool call arguments to a plain object (RFC 0004 `Action.arguments`). */
+const objectArgs = (v: unknown): Record<string, unknown> =>
+  v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : v == null ? {} : { raw: v };
+
+/** A trial's steps as a native ATIF 2.0 trajectory, so the case page draws the same trace views as Operate → Traces. */
 function trialToAtif(exp: EvalRun, trial: TrialRecord): AtifRaw {
-  const start = Date.parse(trial.started_at);
+  const parsedStart = Date.parse(trial.started_at);
+  const start = Number.isFinite(parsedStart) ? parsedStart : Date.now();
+  const tid = trial.trajectory_id || trial.trial || 'trial';
   const steps = (trial.steps ?? []).map((s, i) => {
-    const calls = (s.tool_calls ?? []).map((t, k) => ({ tool_call_id: `call-${i + 1}-${k + 1}`, function_name: t.function_name, arguments: t.arguments }));
+    const actions = (s.tool_calls ?? []).map((t, k) => ({
+      action_id: `call-${i + 1}-${k + 1}`,
+      type: 'tool',
+      name: t.function_name || 'tool',
+      arguments: objectArgs(t.arguments),
+      ...(k === 0 && s.observation ? { output: [{ type: 'text', text: s.observation }] } : {}),
+    }));
+    const ts = new Date(start + i * 15_000).toISOString();
     return {
       step_id: i + 1,
       source: s.source,
-      message: s.message,
-      timestamp: new Date(start + i * 15_000).toISOString(),
-      ...(s.source === 'agent' ? { model_name: exp.candidate.model } : {}),
-      ...(calls.length ? { tool_calls: calls } : {}),
-      ...(s.observation && calls.length ? { observation: { results: [{ source_call_id: calls[0].tool_call_id, content: s.observation }] } } : {}),
+      start_time: ts,
+      content: s.message ? [{ type: 'text', text: s.message }] : [],
+      ...(s.source === 'agent' && exp.candidate.model ? { model: { name: exp.candidate.model } } : {}),
+      ...(actions.length ? { actions } : {}),
     };
   });
-  return { schema_version: 'ATIF-v1.8', session_id: trial.trajectory_id, agent: { name: exp.candidate.harness, version: '', model_name: exp.candidate.model }, steps };
+  return {
+    schema_version: 'ATIF-v2.0',
+    schema_kind: 'trajectory',
+    trajectory_id: tid,
+    session_id: tid,
+    agent: { name: exp.candidate.harness || 'agent', ...(exp.candidate.model ? { model: { name: exp.candidate.model } } : {}) },
+    steps,
+  };
 }
 
 const NOTE = 'body-small text-ui-on-surface-variant';

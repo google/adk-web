@@ -16,6 +16,7 @@ import React, { useMemo, useState } from 'react';
 import { AsyncSurface, type AsyncSource } from '../../../platform/asyncState/index.ts';
 import { TabToolbar, TAB_TOOLBAR_TEXT_CLASS, ToolbarAction } from '../../../ui/shared/canvas/TabToolbar.tsx';
 import type { AdkEvent } from '../../../platform/core/adkTypes.ts';
+import { spansToAtif } from '../../../platform/traces/spansToAtif.ts';
 import { spanKind } from '../../traces/thread.ts';
 import { CanvasEmpty, focusPlaygroundComposer } from './CanvasEmpty.tsx';
 import type { AtifModel } from '../../../platform/traces/atifModel.ts';
@@ -178,19 +179,36 @@ const AdkTraceTabBody: React.FC<Omit<TraceTabProps, 'trajectory'> & { trajectory
   );
 
   const exportAtifTrajectory = () => {
-    if (!run && !atif) return;
-    // The run's ATIF (what the view reads); the span list only when the session has no events for it.
-    const atifPayload =
-      atif && atif.steps.length
-        ? atif
+    const exportDoc = analyzed?.native?.document ?? atif;
+    if (!run && !exportDoc) return;
+    // The run's ATIF (single trajectory or bundle); fall back to converting the run's OTel spans to ATIF 2.0,
+    // and only export raw span diagnostics (without an invalid ATIF schema_version) when no LLM/tool steps exist.
+    const docTrajectories = exportDoc?.trajectories;
+    const hasAtifSteps =
+      !!exportDoc &&
+      ((Array.isArray(exportDoc.steps) && exportDoc.steps.length > 0) ||
+        (Array.isArray(docTrajectories) &&
+          docTrajectories.some(
+            (t) => t !== null && typeof t === 'object' && Array.isArray((t as { steps?: unknown }).steps) && (t as { steps: unknown[] }).steps.length > 0,
+          )));
+    const convertedSpans =
+      !hasAtifSteps && run
+        ? spansToAtif(
+            run.rows.map((r) => r.span),
+            { app, sessionId: sessionId || run.invocationId || 'session', invocationId: run.invocationId },
+          )
+        : null;
+    const atifPayload = hasAtifSteps
+      ? exportDoc
+      : convertedSpans && convertedSpans.steps.length > 0
+        ? convertedSpans
         : run
           ? {
-              schema_version: 'ATIF-v1.0',
               agent: app,
               session_id: sessionId,
               invocation_id: run.invocationId,
               total_duration_ms: run.totalMs,
-              steps: run.rows.map((r) => ({
+              spans: run.rows.map((r) => ({
                 span_id: r.span.span_id,
                 name: r.span.name,
                 kind: spanKind(r.span.name),

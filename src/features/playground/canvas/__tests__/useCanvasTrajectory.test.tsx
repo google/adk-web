@@ -476,4 +476,102 @@ describe('useCanvasTrajectory (#1235)', () => {
     await waitFor(() => expect(result.current.model).not.toBeNull());
     expect(getTrace).not.toHaveBeenCalled();
   });
+
+  it('handles an ATIF 2.0 TrajectoryBundle from hub env=local without crashing on missing top-level steps', async () => {
+    const getTrace = vi.fn(async () => ({
+      schema_version: 'ATIF-v2.0',
+      schema_kind: 'bundle',
+      session_id: 's-bundle',
+      trajectories: [
+        {
+          schema_version: 'ATIF-v2.0',
+          schema_kind: 'trajectory',
+          session_id: 's-bundle',
+          trajectory_id: 's-bundle',
+          agent: { name: 'support_router' },
+          steps: [
+            { step_id: 1, source: 'user', content: [{ type: 'text', text: 'Check policy' }], extensions: { 'com.google.adk': { invocation_id: 'inv-b1' } } },
+            {
+              step_id: 2,
+              source: 'agent',
+              content: [{ type: 'text', text: '' }],
+              actions: [{ action_id: 'a1', type: 'tool', name: 'policy_lookup', arguments: {}, output: [{ type: 'text', text: 'ok' }] }],
+              extensions: { 'com.google.adk': { invocation_id: 'inv-b1', span: { agent: 'support_router' } } },
+            },
+          ],
+        },
+        {
+          schema_version: 'ATIF-v2.0',
+          schema_kind: 'trajectory',
+          session_id: 's-bundle',
+          trajectory_id: 's-bundle-child',
+          parent_trajectory_id: 's-bundle',
+          parent_action_id: 'a1',
+          parent_reason: 'subagent',
+          agent: { name: 'policy_agent' },
+          steps: [{ step_id: 1, source: 'agent', content: [{ type: 'text', text: 'policy details' }] }],
+        },
+      ],
+    }));
+    testHubClient = createFakeHubClient({
+      getTrace: getTrace as never,
+      runtime: runtimeWith(async () => []),
+    });
+
+    const { result } = renderHook(
+      () =>
+        useCanvasTrajectory({
+          app: 'support_router',
+          sessionId: 's-bundle',
+          events: [],
+          invocationId: null,
+          local: true,
+        }),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.fromHubLocal).toBe(true));
+    expect(result.current.model?.bundle?.trajectories).toHaveLength(2);
+    // `raw` preserves the native ATIF 2.0 TrajectoryBundle (not the 1.8 internal projection) for Export ATIF.
+    expect(result.current.raw).toMatchObject({ schema_version: 'ATIF-v2.0', schema_kind: 'bundle' });
+    expect((result.current.raw as { trajectories?: unknown[] }).trajectories).toHaveLength(2);
+    expect(result.current.path?.steps.map((s) => s.nodeId)).toEqual([
+      agentNodeId('support_router'),
+      toolNodeId('support_router', 'policy_lookup'),
+    ]);
+  });
+
+  it('keeps model and raw aligned with deployed.atif when chat events yield an empty trajectory', () => {
+    const depDoc = {
+      schema_version: 'ATIF-v2.0',
+      schema_kind: 'trajectory',
+      session_id: 'dep-empty-chat',
+      trajectory_id: 'dep-empty-chat',
+      agent: { name: 'billing_assistant' },
+      steps: [
+        { step_id: 1, source: 'user', content: [{ type: 'text', text: 'hello' }], extensions: { 'com.google.adk': { invocation_id: 'inv-dep' } } },
+        { step_id: 2, source: 'agent', content: [{ type: 'text', text: 'hi' }], extensions: { 'com.google.adk': { invocation_id: 'inv-dep', span: { agent: 'billing_assistant' } } } },
+      ],
+    };
+    const analyzed = analyze(depDoc);
+    if (!analyzed.ok) throw new Error(analyzed.error);
+    const deployed: DeployedTrace = { status: 'ready', tree: null, atif: analyzed.model, source: 'bigquery', error: null };
+    // Partial-only event yields `chatRaw` with `steps: []` (so `chatModel === null`); `raw` must still fall back to `deployed.atif`.
+    const emptyEvents: AdkEvent[] = [{ id: 'p1', author: 'billing_assistant', invocationId: 'inv-other', partial: true, timestamp: 1, content: { role: 'model', parts: [{ text: 'partial' }] } }];
+    const { result } = renderHook(
+      () =>
+        useCanvasTrajectory({
+          app: 'billing_assistant',
+          sessionId: 'dep-empty-chat',
+          events: emptyEvents,
+          invocationId: 'inv-other',
+          local: false,
+          envId: 'dev',
+          deployed,
+        }),
+      { wrapper },
+    );
+    expect(result.current.model).toBe(analyzed.model);
+    expect(result.current.raw).toBe(depDoc);
+  });
 });

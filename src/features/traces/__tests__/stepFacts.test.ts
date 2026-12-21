@@ -20,6 +20,7 @@ import { analyze } from '../atif/analyze.ts';
 import type { AdkEvent, AdkSpan } from '../../../platform/core/adkTypes.ts';
 import { eventsToAtif } from '../../../platform/traces/coreSources.ts';
 import { sessionToAtif, spansToAtif } from '../../../platform/traces/spansToAtif.ts';
+import { trialBundleToAtif } from '../tracesWaterfallModel.ts';
 import { declarationOf, effectsOf, finishOf, generationConfig, markersOf, problemOf, reasoningTokens, stateChangesOf, transcriptOf } from '../trajectory/stepFacts.ts';
 import { richRun } from '../trajectory/__tests__/fixtures.ts';
 
@@ -50,6 +51,39 @@ describe('the events converter', () => {
     expect(finishOf(first)).toBe('MAX_TOKENS');
     expect(problemOf(first)).toEqual({ severity: 'warning', code: 'MAX_TOKENS', message: 'MAX_TOKENS' });
     expect(problemOf(second)).toEqual({ severity: 'error', code: 'SAFETY', message: 'blocked by policy' });
+    // Safety / recitation refusals without a separate errorCode/errorMessage still surface as error problems.
+    const refusalOnly = read(
+      eventsToAtif(
+        [
+          ev('u1', { author: 'user', content: { role: 'user', ...text('hi') } }),
+          ev('s1', { content: { role: 'model', ...text('') }, finishReason: 'SAFETY' }),
+          ev('s2', { content: { role: 'model', ...text('') }, finishReason: 'RECITATION' }),
+        ],
+        { app: 'bot', sessionId: 's' },
+      ),
+    );
+    expect(finishOf(refusalOnly.steps[1])).toBe('SAFETY');
+    expect(problemOf(refusalOnly.steps[1])).toEqual({ severity: 'error', code: 'SAFETY', message: 'SAFETY' });
+    expect(finishOf(refusalOnly.steps[2])).toBe('RECITATION');
+    expect(problemOf(refusalOnly.steps[2])).toEqual({ severity: 'error', code: 'RECITATION', message: 'RECITATION' });
+
+    // Code-only errors preserve `step.error.code` in ATIF 2.0 and round-trip through `problemOf`.
+    const codeOnlyDoc = eventsToAtif(
+      [
+        ev('u2', { author: 'user', content: { role: 'user', ...text('hi') } }),
+        ev('e1', { content: { role: 'model', ...text('') }, errorCode: 'RESOURCE_EXHAUSTED' }),
+      ],
+      { app: 'bot', sessionId: 's' },
+    );
+    expect((codeOnlyDoc.steps[1] as { error?: unknown }).error).toEqual({
+      code: 'RESOURCE_EXHAUSTED',
+      message: 'RESOURCE_EXHAUSTED',
+    });
+    expect(problemOf(read(codeOnlyDoc).steps[1])).toEqual({
+      severity: 'error',
+      code: 'RESOURCE_EXHAUSTED',
+      message: 'RESOURCE_EXHAUSTED',
+    });
   });
 
   it('carries state, transfer, escalation, a confirmation and a long-running call', () => {
@@ -74,6 +108,71 @@ describe('the events converter', () => {
     );
     const step = doc.steps.find((s) => s.calls.length)!;
     expect(effectsOf(doc, step, step.calls[0])).toEqual({ state: { saved: 1 }, transfer: 'other' });
+  });
+
+  it('preserves empty-text failure finish reasons, enforces R2 end_time, unique action_ids, object arguments, and non-empty ids', () => {
+    const raw = eventsToAtif(
+      [
+        ev('u', { author: 'user', timestamp: 1_760_000_000, content: { role: 'user', ...text('go') } }),
+        ev('c1', { timestamp: 1_760_000_001, content: { role: 'model', parts: [{ functionCall: { id: 'dup', name: '', args: 'not-obj' as unknown as Record<string, unknown> } }] } }),
+        ev('r1', { timestamp: 1_760_000_005, content: { role: 'user', parts: [{ functionResponse: { id: 'dup', name: 'tool', response: { step: 1 } } }] } }),
+        ev('c2', { timestamp: 1_760_000_006, content: { role: 'model', parts: [{ functionCall: { id: 'dup', name: 'lookup', args: { q: 2 } } }] } }),
+        ev('r2', { timestamp: 1_760_000_010, content: { role: 'user', parts: [{ functionResponse: { id: 'dup', name: 'lookup', response: { step: 2 } } }] } }),
+        ev('bad', { timestamp: 1_760_000_011, content: { role: 'model', parts: [] }, finishReason: 'MALFORMED_FUNCTION_CALL' }),
+      ],
+      { app: '', sessionId: '' },
+    );
+    expect(raw.session_id).toBe('session');
+    expect((raw.agent as { name: string }).name).toBe('agent');
+    const steps = raw.steps as {
+      start_time?: string;
+      end_time?: string;
+      actions?: { action_id: string; name: string; arguments: unknown; end_time?: string; output?: { text?: string }[] }[];
+    }[];
+    // Turn 1 action and turn 2 action get unique action_ids, plain-object arguments, and RFC 0004 R2 end_time.
+    expect(steps[1].actions?.[0]).toMatchObject({
+      action_id: 'dup',
+      name: 'tool',
+      arguments: { raw: 'not-obj' },
+      end_time: new Date(1_760_000_005 * 1000).toISOString(),
+    });
+    expect(steps[1].start_time).toBe(new Date(1_760_000_001 * 1000).toISOString());
+    expect(steps[1].end_time).toBe(new Date(1_760_000_005 * 1000).toISOString());
+    expect(steps[2].actions?.[0]).toMatchObject({
+      action_id: 'dup-2',
+      name: 'lookup',
+      arguments: { q: 2 },
+      end_time: new Date(1_760_000_010 * 1000).toISOString(),
+    });
+    expect(steps[2].actions?.[0].output?.[0]?.text).toBe('{"step":2}');
+    expect(steps[2].end_time).toBe(new Date(1_760_000_010 * 1000).toISOString());
+    // Empty-text MALFORMED_FUNCTION_CALL step is preserved and flagged by problemOf.
+    const parsed = read(raw);
+    expect(problemOf(parsed.steps[3])).toEqual({ severity: 'error', code: 'MALFORMED_FUNCTION_CALL', message: 'MALFORMED_FUNCTION_CALL' });
+
+    // trialBundleToAtif guards empty harness/trajectory_id and non-object tool arguments.
+    const trialDoc = trialBundleToAtif(
+      undefined,
+      {
+        trial: 't-fallback',
+        case: 'c1',
+        dataset: 'ds',
+        candidate: { fingerprint: 'fp', harness: '', model: '' },
+        rewards: null,
+        exception: null,
+        excluded: null,
+        started_at: '2026-11-12T10:00:00Z',
+        trajectory_id: '',
+        steps: [{ source: 'agent', message: '', tool_calls: [{ function_name: '', arguments: 'raw-arg' as unknown as Record<string, unknown> }] }],
+      },
+      null,
+    )!;
+    expect(trialDoc.session_id).toBe('t-fallback');
+    expect((trialDoc.agent as { name: string }).name).toBe('agent');
+    expect((trialDoc.steps[0] as { actions: { name: string; arguments: unknown }[] }).actions[0]).toMatchObject({
+      name: 'tool',
+      arguments: { raw: 'raw-arg' },
+    });
   });
 });
 
@@ -103,10 +202,29 @@ describe('the spans converter', () => {
     expect(declarationOf(model, step, 'nope')).toBeNull();
   });
 
-  it('carries a failed call as `error`', () => {
+  it('carries a failed call as `error` and preserves safety finish reasons without error_code', () => {
     const failing = [spans[0], span('llm2', 'call_llm', { 'gcp.vertex.agent.llm_response': JSON.stringify({ content: { parts: [] }, error_code: '429', error_message: 'Quota' }) }, 'agent', 2)];
     const m = read(spansToAtif(failing, { app: 'bot', sessionId: 's' }));
     expect(problemOf(m.steps.find((s) => s.source === 'agent')!)).toEqual({ severity: 'error', code: '429', message: 'Quota' });
+
+    const refused = [spans[0], span('llm3', 'call_llm', { 'gcp.vertex.agent.llm_response': JSON.stringify({ content: { parts: [] }, finish_reason: 'RECITATION' }) }, 'agent', 2)];
+    const mRefused = read(spansToAtif(refused, { app: 'bot', sessionId: 's' }));
+    const refusedStep = mRefused.steps.find((s) => s.source === 'agent')!;
+    expect(finishOf(refusedStep)).toBe('RECITATION');
+    expect(problemOf(refusedStep)).toEqual({ severity: 'error', code: 'RECITATION', message: 'RECITATION' });
+
+    // Code-only span error preserves `step.error.code`; mixed-case OTel `error.type` avoids duplicating `X: X`.
+    const codeOnlySpan = [spans[0], span('llm4', 'call_llm', { 'gcp.vertex.agent.llm_response': JSON.stringify({ content: { parts: [] }, error_code: '429' }) }, 'agent', 2)];
+    const codeOnlyAtif = spansToAtif(codeOnlySpan, { app: 'bot', sessionId: 's' });
+    const codeOnlyAgent = (codeOnlyAtif.steps as { source: string; error?: unknown }[]).find((s) => s.source === 'agent')!;
+    expect(codeOnlyAgent.error).toEqual({ code: '429', message: '429' });
+    expect(problemOf(read(codeOnlyAtif).steps.find((s) => s.source === 'agent')!)).toEqual({ severity: 'error', code: '429', message: '429' });
+
+    const otelTypeSpan = [spans[0], span('llm5', 'call_llm', { 'error.type': 'TimeoutError' }, 'agent', 2)];
+    const otelTypeAtif = spansToAtif(otelTypeSpan, { app: 'bot', sessionId: 's' });
+    const otelTypeAgent = (otelTypeAtif.steps as { source: string; error?: unknown }[]).find((s) => s.source === 'agent')!;
+    expect(otelTypeAgent.error).toEqual({ code: 'TimeoutError', message: 'TimeoutError' });
+    expect(problemOf(read(otelTypeAtif).steps.find((s) => s.source === 'agent')!)).toEqual({ severity: 'error', code: '', message: 'TimeoutError' });
   });
 
   it('adds what only the session events know to the span steps of a session', () => {

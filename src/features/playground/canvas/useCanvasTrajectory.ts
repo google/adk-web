@@ -34,7 +34,7 @@ import type { AdkEvent } from '../../../platform/core/adkTypes.ts';
 import { graphPathFromAtif, type GraphPath } from '../../inspector/graph/graphModel.ts';
 import type { GraphRunOption } from '../../inspector/graph/GraphTab.tsx';
 import { analyze } from '../../traces/atif/analyze.ts';
-import type { AtifModel, AtifRaw } from '../../../platform/traces/atifModel.ts';
+import type { AtifDocument, AtifModel } from '../../../platform/traces/atifModel.ts';
 import { eventsToAtif } from '../../../platform/traces/coreSources.ts';
 import { spansToAtif, runToAtif } from '../../../platform/traces/spansToAtif.ts';
 import { buildTraceRuns, eventText, resolveInvocationGroups, type InvocationGroups, type TraceRun } from '../../traces/thread.ts';
@@ -65,7 +65,7 @@ export interface CanvasTrajectory {
   /** Analyzed ATIF model for the active run (or full session for hub/deployed ATIF), shared by Graph and Trace. */
   model: AtifModel | null;
   /** Raw ATIF document behind `model` (used by Trace's Export ATIF action). */
-  raw: AtifRaw | null;
+  raw: AtifDocument | null;
   /** Runs available for the toolbar run picker across ATIF, live spans, or session events. */
   runs: readonly CanvasRunOption[];
   /** Index of the active run in `runs`, or -1 when there are no runs yet. */
@@ -308,10 +308,10 @@ const runsFromSpans = (
   });
 };
 
-const analyzeSafe = (raw: AtifRaw | null): AtifModel | null => {
-  if (!raw || raw.steps.length === 0) return null;
+const analyzeSafe = (raw: AtifDocument | null): AtifModel | null => {
+  if (!raw) return null;
   const res = analyze(raw);
-  return res.ok ? res.model : null;
+  return res.ok && res.model.steps.length > 0 ? res.model : null;
 };
 
 export function useCanvasTrajectory({
@@ -344,14 +344,14 @@ export function useCanvasTrajectory({
   });
 
   // 2. Durable local `env=local` ATIF from hub (`artifacts/agent_events/<session_id>.jsonl`).
-  const localHubQuery = useQuery<AtifRaw | null>({
+  const localHubQuery = useQuery<AtifDocument | null>({
     queryKey: repo
       ? ['adk', 'local-trace-atif', app, sessionId, turns, repo]
       : ['adk', 'local-trace-atif', app, sessionId, turns],
     queryFn: async ({ signal }) => {
       try {
         const doc = await hub.getTrace(agentId(app), sessionId!, { env: 'local', atif: '2' }, signal);
-        return doc as unknown as AtifRaw;
+        return doc as unknown as AtifDocument;
       } catch (err) {
         if (isMissingTraceError(err)) return null;
         throw err;
@@ -401,7 +401,10 @@ export function useCanvasTrajectory({
             : activeIndex >= 0 && activeIndex < telemetryRuns.length),
       );
       const model = activeInTelemetry ? deployed.atif : (chatModel ?? deployed.atif);
-      const raw = activeInTelemetry && deployed.atif ? deployed.atif.raw : (chatRaw ?? deployed.atif?.raw ?? null);
+      const raw =
+        activeInTelemetry && deployed.atif
+          ? (deployed.atif.native?.document ?? deployed.atif.raw)
+          : ((chatModel ? chatRaw : null) ?? deployed.atif?.native?.document ?? deployed.atif?.raw ?? null);
       const path = graphPathFromAtif(model, activeInvocationIds);
       return {
         model,
@@ -431,7 +434,7 @@ export function useCanvasTrajectory({
       const path = graphPathFromAtif(localHubModel, active?.invocationIds ?? activeInvocationId);
       return {
         model: localHubModel,
-        raw: localHubModel.raw,
+        raw: localHubModel.native?.document ?? localHubModel.raw,
         runs,
         activeIndex,
         activeInvocationId,
