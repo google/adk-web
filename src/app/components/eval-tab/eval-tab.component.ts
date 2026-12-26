@@ -31,7 +31,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {BehaviorSubject, of, forkJoin} from 'rxjs';
 import {catchError, finalize, first, switchMap} from 'rxjs/operators';
 
-import {DEFAULT_EVAL_METRICS, EvalCase, EvalMetric, EvaluationResult, EvalStatus, UserSimulatorConfig} from '../../core/models/Eval';
+import {DEFAULT_EVAL_METRICS, EvalCase, EvalMetric, EvaluationResult, EvalStatus, getAnswerVerdict, UserSimulatorConfig} from '../../core/models/Eval';
 import {Session} from '../../core/models/Session';
 import {FeatureFlagService} from '../../core/services/feature-flag.service';
 import {EVAL_SERVICE} from '../../core/services/interfaces/eval';
@@ -454,7 +454,8 @@ export class EvalTabComponent implements OnInit, OnChanges {
           currentInvocationIndex++;
         } else {
           const invocationResult = invocationResults[currentInvocationIndex];
-          let evalStatus = 1;
+          const evalStatus =
+              getAnswerVerdict(invocationResult?.evalMetricResults);
           let failedMetric = '';
           let score = 1;
           let threshold = 1;
@@ -462,7 +463,6 @@ export class EvalTabComponent implements OnInit, OnChanges {
           if (invocationResult && invocationResult.evalMetricResults) {
             for (const evalMetricResult of invocationResult.evalMetricResults) {
               if (evalMetricResult.evalStatus === EvalStatus.FAILED) {
-                evalStatus = EvalStatus.FAILED;
                 failedMetric = evalMetricResult.metricName;
                 score = evalMetricResult.score;
                 threshold = evalMetricResult.threshold;

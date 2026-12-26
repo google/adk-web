@@ -102,6 +102,18 @@ export enum EvalStatus {
   INFORMATIONAL = 4,
 }
 
+/**
+ * The verdict of one answer from its metric results, by the rule the backend
+ * applies to a whole case: any failed metric fails it, otherwise any passed
+ * metric passes it. When no metric reached a verdict, neither does the answer.
+ */
+export function getAnswerVerdict(evalMetricResults?: any[]): EvalStatus {
+  const statuses = (evalMetricResults ?? []).map((r) => r.evalStatus);
+  if (statuses.includes(EvalStatus.FAILED)) return EvalStatus.FAILED;
+  if (statuses.includes(EvalStatus.PASSED)) return EvalStatus.PASSED;
+  return EvalStatus.NOT_EVALUATED;
+}
+
 export declare interface EvaluationResult {
   setId: string;
   evalId: string;

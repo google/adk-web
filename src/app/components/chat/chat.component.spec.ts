@@ -1004,6 +1004,93 @@ describe('ChatComponent', () => {
 
         expect(component.uiEvents().map((e: any) => e.text)).toEqual(['q', 'a']);
       });
+
+      it('gives a live turn no verdict when its judge could not run', () => {
+        const session = liveResultSession();
+        const turns = session.evalCaseResult.evalMetricResultPerInvocation;
+        session.evalCaseResult.evalMetricResultPerInvocation = turns.map(
+            (turn: any) => ({
+              ...turn,
+              evalMetricResults: [{metricName: 'judge_v1', evalStatus: 3}],
+            }));
+        component['updateWithSelectedSession'](session as any);
+        fixture.detectChanges();
+
+        const events = component.uiEvents();
+        expect([1, 2, 4].map((i) => events[i].evalStatus)).toEqual([3, 3, 3]);
+      });
+    });
+
+    describe('verdict of each answer in an eval result', () => {
+      beforeEach(() => {
+        mockEventService.getTraceResponse.next([]);
+      });
+
+      // Opens a result with two answers and returns the bubbles of the bot.
+      // Each turn lists the statuses of its metrics, in order. EvalStatus:
+      // 1 PASSED, 2 FAILED, 3 NOT_EVALUATED, 4 INFORMATIONAL.
+      function openResult(turns: number[][], lastAnswerParts = [{text: 'a2'}]) {
+        const session = {
+          id: SESSION_1_ID,
+          state: {},
+          events: [
+            {id: 'u1', author: 'user', content: {parts: [{text: 'q1'}]}},
+            {id: 'b1', author: 'bot', content: {parts: [{text: 'a1'}]}},
+            {id: 'u2', author: 'user', content: {parts: [{text: 'q2'}]}},
+            {id: 'b2', author: 'bot', content: {parts: lastAnswerParts}},
+          ],
+          isEvalResult: true,
+        };
+        const evalCaseResult = {
+          evalMetricResultPerInvocation: turns.map((statuses) => ({
+            evalMetricResults: statuses.map((evalStatus, i) => ({
+              metricName: `metric_${i}`, evalStatus, score: 0.4, threshold: 0.7,
+            })),
+          })),
+        };
+        component['addEvalCaseResultToEvents'](session, evalCaseResult as any);
+        component['updateWithSelectedSession'](
+            {...session, evalCaseResult} as any);
+        fixture.detectChanges();
+        return component.uiEvents().filter((e) => e.role === 'bot');
+      }
+
+      function verdicts(turns: number[][]) {
+        return openResult(turns).map((e) => e.evalStatus);
+      }
+
+      it('is missing when the judge could not run', () => {
+        expect(verdicts([[3], [3]])).toEqual([3, 3]);
+      });
+
+      it('is missing when the run broke and nothing was scored', () => {
+        expect(verdicts([])).toEqual([3, 3]);
+      });
+
+      it('is missing when metrics only report a value', () => {
+        expect(verdicts([[4], [4, 4]])).toEqual([3, 3]);
+      });
+
+      it('is PASS when a metric passed and none failed', () => {
+        expect(verdicts([[1], [4, 1]])).toEqual([1, 1]);
+      });
+
+      it('is PASS when one metric passed and another was not evaluated', () => {
+        expect(verdicts([[1, 3], [3, 1]])).toEqual([1, 1]);
+      });
+
+      it('is FAIL, with the detail, as soon as one metric failed', () => {
+        const answers = openResult([[1], [1, 3, 2]]);
+        expect(answers.map((e) => e.evalStatus)).toEqual([1, 2]);
+        expect(answers[1]).toEqual(jasmine.objectContaining({
+          failedMetric: 'metric_2', evalScore: 0.4, evalThreshold: 0.7,
+        }));
+      });
+
+      it('keeps showing an empty answer that has no verdict', () => {
+        const answers = openResult([[3], [3]], []);
+        expect(component.shouldShowEvent(answers[1])).toBeTrue();
+      });
     });
 
   describe('UI and State', () => {
