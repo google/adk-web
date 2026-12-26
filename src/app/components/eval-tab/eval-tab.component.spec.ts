@@ -304,6 +304,75 @@ describe('EvalTabComponent', () => {
     expect(evalService.getMetricsInfo).toHaveBeenCalledWith('my-app');
   });
 
+  describe('verdict of each answer in a historical eval result', () => {
+    // Opens a result with two answers and returns the events of the bot. Each
+    // turn lists the statuses of its metrics, in order. EvalStatus: 1 PASSED,
+    // 2 FAILED, 3 NOT_EVALUATED, 4 INFORMATIONAL.
+    function openResult(turns: number[][]): any[] {
+      const sessionService =
+          TestBed.inject(SESSION_SERVICE) as jasmine.SpyObj<SessionService>;
+      sessionService.getSession.and.returnValue(of({
+        id: 'sess-1',
+        events: [
+          {author: 'user', content: {parts: [{text: 'q1'}]}},
+          {author: 'bot', content: {parts: [{text: 'a1'}]}},
+          {author: 'user', content: {parts: [{text: 'q2'}]}},
+          {author: 'bot', content: {parts: [{text: 'a2'}]}},
+        ],
+      } as any));
+
+      let emitted: any = null;
+      component.sessionSelected.subscribe((s: any) => {
+        emitted = s;
+      });
+      component.getHistorySession(
+          {
+            sessionId: 'sess-1',
+            evalId: 'eval-1',
+            evalMetricResultPerInvocation: turns.map((statuses) => ({
+              evalMetricResults: statuses.map((evalStatus, i) => ({
+                metricName: `metric_${i}`, evalStatus, score: 0.4,
+                threshold: 0.7,
+              })),
+            })),
+          } as any,
+          'ts-1', 'set-1');
+      return emitted.events.filter((e: any) => e.author === 'bot');
+    }
+
+    function verdicts(turns: number[][]) {
+      return openResult(turns).map((e) => e.evalStatus);
+    }
+
+    it('is missing when the judge could not run', () => {
+      expect(verdicts([[3], [3]])).toEqual([3, 3]);
+    });
+
+    it('is missing when the run broke and nothing was scored', () => {
+      expect(verdicts([])).toEqual([3, 3]);
+    });
+
+    it('is missing when metrics only report a value', () => {
+      expect(verdicts([[4], [4, 4]])).toEqual([3, 3]);
+    });
+
+    it('is PASS when a metric passed and none failed', () => {
+      expect(verdicts([[1], [4, 1]])).toEqual([1, 1]);
+    });
+
+    it('is PASS when one metric passed and another was not evaluated', () => {
+      expect(verdicts([[1, 3], [3, 1]])).toEqual([1, 1]);
+    });
+
+    it('is FAIL, with the detail, as soon as one metric failed', () => {
+      const answers = openResult([[1], [1, 3, 2]]);
+      expect(answers.map((e) => e.evalStatus)).toEqual([1, 2]);
+      expect(answers[1]).toEqual(jasmine.objectContaining({
+        failedMetric: 'metric_2', evalScore: 0.4, evalThreshold: 0.7,
+      }));
+    });
+  });
+
   describe('selectEvalSet', () => {
     it('does not fetch eval-set details when eval V2 is disabled', () => {
       const evalService =

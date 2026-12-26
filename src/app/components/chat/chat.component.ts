@@ -43,7 +43,7 @@ import { catchError, distinctUntilChanged, filter, first, map, shareReplay, star
 import { URLUtil } from '../../../utils/url-util';
 import { AgentRunRequest } from '../../core/models/AgentRunRequest';
 import { appendCodeExecutionSegments } from '../../core/models/CodeExecution';
-import { EvalCase, EvaluationResult, EvalStatus } from '../../core/models/Eval';
+import { EvalCase, EvaluationResult, EvalStatus, getAnswerVerdict } from '../../core/models/Eval';
 import { Session, SessionState } from '../../core/models/Session';
 import { Event as AdkEvent, Part } from '../../core/models/types';
 import { UiEvent } from '../../core/models/UiEvent';
@@ -3050,14 +3050,13 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   // score/threshold feeds the bubble's detail row.
   private computeInvocationVerdict(invocationResult: any):
     {evalStatus: number, failedMetric: string, score: number, threshold: number} {
-    let evalStatus = 1;
+    const evalStatus = getAnswerVerdict(invocationResult?.evalMetricResults);
     let failedMetric = '';
     let score = 1;
     let threshold = 1;
 
     for (const evalMetricResult of invocationResult?.evalMetricResults ?? []) {
-      if (evalMetricResult.evalStatus === 2) {
-        evalStatus = 2;
+      if (evalMetricResult.evalStatus === EvalStatus.FAILED) {
         failedMetric = evalMetricResult.metricName;
         score = evalMetricResult.score;
         threshold = evalMetricResult.threshold;
