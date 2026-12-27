@@ -1227,6 +1227,189 @@ describe('ChatComponent', () => {
     });
   });
 
+  describe('Agent runs across sessions', () => {
+    const stateDelta = {[STATE_KEY]: STATE_VALUE};
+
+    beforeEach(() => {
+      mockAgentService.listAppsResponse.next([TEST_APP_1_NAME]);
+      component.sessionId = SESSION_1_ID;
+      component.updatedSessionState.set(stateDelta);
+      component.submitAgentRunRequest({
+        appName: TEST_APP_1_NAME,
+        userId: USER_ID,
+        sessionId: SESSION_1_ID,
+        newMessage: {role: 'user', parts: [{text: TEST_MESSAGE}]},
+        stateDelta,
+      });
+    });
+
+    async function expectNextRun(
+        sessionId: string, expectedDelta: typeof stateDelta | null) {
+      // Do not replay the previous run's error on the next request.
+      mockAgentService.runSse.and.returnValue(NEVER);
+      await component.sendMessage({role: 'user', parts: [{text: TEST_MESSAGE}]});
+
+      expect(mockAgentService.runSse).toHaveBeenCalledTimes(2);
+      expect(mockAgentService.runSse.calls.mostRecent().args[0]).toEqual(
+          jasmine.objectContaining({sessionId, stateDelta: expectedDelta}));
+    }
+
+    it('should omit old edits when sending in a new session', async () => {
+      mockAgentService.runSseResponse.error(
+          new HttpErrorResponse({status: 404, statusText: 'Not Found'}));
+      expect(component.updatedSessionState()).toEqual(stateDelta);
+
+      component.onNewSessionClick();
+      mockSessionService.createSessionResponse.next({id: SESSION_2_ID, state: {}});
+
+      await expectNextRun(SESSION_2_ID, null);
+    });
+
+    it('should ignore a late error after selecting another session', async () => {
+      component.onSessionSelectedFromDrawer(SESSION_2_ID);
+      mockSessionService.getSessionResponse.next(
+          {id: SESSION_2_ID, state: {}, events: []});
+      expect(component.sessionId).toBe(SESSION_2_ID);
+
+      mockAgentService.runSseResponse.error(
+          new HttpErrorResponse({status: 404, statusText: 'Not Found'}));
+
+      expect(mockSnackBar.open).not.toHaveBeenCalled();
+      await expectNextRun(SESSION_2_ID, null);
+    });
+
+    it('should not carry unsent new-session edits into history', async () => {
+      component.onNewSessionClick();
+      component.updatedSessionState.set(stateDelta);
+
+      component.onSessionSelectedFromDrawer(SESSION_2_ID);
+      mockSessionService.getSessionResponse.next(
+          {id: SESSION_2_ID, state: {}, events: []});
+
+      expect(component.sessionId).toBe(SESSION_2_ID);
+      await expectNextRun(SESSION_2_ID, null);
+    });
+
+    it('should ignore a stale reload after selecting a different session', async () => {
+      const oldReload = new Subject<Session>();
+      const selection = new Subject<Session>();
+      mockSessionService.getSession.and.returnValues(oldReload, selection);
+
+      component.onSessionReloadedFromDrawer(SESSION_1_ID);
+      component.onSessionSelectedFromDrawer(SESSION_2_ID);
+      selection.next({id: SESSION_2_ID, state: {}, events: []});
+
+      const nextDelta = {[STATE_KEY]: 'new edits in session 2'};
+      component.updatedSessionState.set(nextDelta);
+      const secondRun = new Subject<never>();
+      mockAgentService.runSse.and.returnValue(secondRun);
+      await component.sendMessage({role: 'user', parts: [{text: TEST_MESSAGE}]});
+      expect(secondRun.observed).toBeTrue();
+
+      oldReload.next({id: SESSION_1_ID, state: {}, events: []});
+
+      expect(component.sessionId).toBe(SESSION_2_ID);
+      expect(component.updatedSessionState()).toEqual(nextDelta);
+      expect(secondRun.observed).toBeTrue();
+    });
+
+    it('should cancel all overlapping runs when leaving a session', async () => {
+      const secondRun = new Subject<never>();
+      mockAgentService.runSse.and.returnValue(secondRun);
+      await component.sendMessage({role: 'user', parts: [{text: TEST_MESSAGE}]});
+      expect(mockAgentService.runSseResponse.observed).toBeTrue();
+      expect(secondRun.observed).toBeTrue();
+
+      component.onSessionSelectedFromDrawer(SESSION_2_ID);
+      mockSessionService.getSessionResponse.next(
+          {id: SESSION_2_ID, state: {}, events: []});
+
+      expect(component.sessionId).toBe(SESSION_2_ID);
+      expect(mockAgentService.runSseResponse.observed).toBeFalse();
+      expect(secondRun.observed).toBeFalse();
+      mockAgentService.runSseResponse.error(
+          new HttpErrorResponse({status: 404, statusText: 'Not Found'}));
+      expect(mockSnackBar.open).not.toHaveBeenCalled();
+    });
+
+    it('should ignore a pending selection after starting a new session', () => {
+      component.onSessionSelectedFromDrawer(SESSION_2_ID);
+      expect(mockUiStateService.setIsSessionLoading)
+          .toHaveBeenCalledWith(true);
+      component.onNewSessionClick();
+      expect(mockUiStateService.setIsSessionLoading.calls.mostRecent().args)
+          .toEqual([false]);
+
+      mockSessionService.getSessionResponse.next(
+          {id: SESSION_2_ID, state: {}, events: []});
+
+      expect(component.sessionId).toBe('');
+    });
+
+    it('should not send a pending first message after switching chats', async () => {
+      component.onNewSessionClick();
+      const creation = new Subject<Session>();
+      mockSessionService.createSession.and.returnValue(creation);
+      const pending = component.sendMessage(
+          {role: 'user', parts: [{text: TEST_MESSAGE}]});
+      expect(creation.observed).toBeTrue();
+
+      component.onSessionSelectedFromDrawer(SESSION_2_ID);
+      mockSessionService.getSessionResponse.next(
+          {id: SESSION_2_ID, state: {}, events: []});
+      const nextDelta = {[STATE_KEY]: 'new edits in session 2'};
+      component.updatedSessionState.set(nextDelta);
+      creation.next({id: SESSION_1_ID, state: {}});
+      await pending;
+
+      expect(component.sessionId).toBe(SESSION_2_ID);
+      expect(component.updatedSessionState()).toEqual(nextDelta);
+      expect(mockAgentService.runSse).toHaveBeenCalledTimes(1);
+      expect(mockSnackBar.open).not.toHaveBeenCalled();
+    });
+
+    it('should ignore a late creation error after another reset', async () => {
+      component.onNewSessionClick();
+      const creation = new Subject<Session>();
+      mockSessionService.createSession.and.returnValue(creation);
+      const pending = component.sendMessage(
+          {role: 'user', parts: [{text: TEST_MESSAGE}]});
+      expect(creation.observed).toBeTrue();
+      component.onNewSessionClick();
+      creation.error(
+          new HttpErrorResponse({status: 500, statusText: 'Server Error'}));
+      await pending;
+
+      expect(component.sessionId).toBe('');
+      expect(mockSnackBar.open).not.toHaveBeenCalled();
+    });
+
+    it('should keep edits and the active run when a selection fails', () => {
+      component.onSessionSelectedFromDrawer(SESSION_2_ID);
+      mockSessionService.getSessionResponse.error(
+          new HttpErrorResponse({status: 404, statusText: 'Not Found'}));
+
+      expect(component.sessionId).toBe(SESSION_1_ID);
+      expect(component.updatedSessionState()).toEqual(stateDelta);
+      expect(mockAgentService.runSseResponse.observed).toBeTrue();
+    });
+
+    it('should keep the pending run and edits on same-session reload', async () => {
+      const refreshed = {[STATE_KEY]: 'saved'};
+      component.onSessionReloadedFromDrawer(SESSION_1_ID);
+      mockSessionService.getSessionResponse.next(
+          {id: SESSION_1_ID, state: refreshed, events: []});
+      expect(component.currentSessionState).toEqual(refreshed);
+
+      mockAgentService.runSseResponse.error(
+          new HttpErrorResponse({status: 404, statusText: 'Not Found'}));
+
+      expect(mockSnackBar.open).toHaveBeenCalledWith(
+          CHAT_MESSAGES.sessionNotFoundMessage, OK_BUTTON_TEXT);
+      await expectNextRun(SESSION_1_ID, stateDelta);
+    });
+  });
+
   describe('ChatPanel integration', () => {
     beforeEach(() => {
       mockAgentService.listAppsResponse.next(
