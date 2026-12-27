@@ -224,7 +224,9 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     optional: true,
   });
 
-  private activeSseSubscription?: Subscription;
+  private activeSseSubscriptions = new Subscription();
+  private pendingSessionLoad?: Subscription;
+  private sessionRevision = 0;
 
   chatPanel = viewChild(ChatPanelComponent);
   sideDrawer = viewChild.required<MatDrawer>('sideDrawer');
@@ -1126,11 +1128,12 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   protected loadSession(sessionId: string, isFromUrl: boolean = false) {
+    this.pendingSessionLoad?.unsubscribe();
     this.uiStateService.setIsSessionLoading(true);
     this.isViewOnlySession.set(false);
     this.isViewOnlyAppNameMismatch.set(false);
 
-    combineLatest([
+    this.pendingSessionLoad = combineLatest([
       this.sessionService.getSession(this.userId, this.appName, sessionId).pipe(
         catchError((error) => {
           console.error('Error loading session:', error);
@@ -1146,6 +1149,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       ),
       this.featureFlagService.isInfinityMessageScrollingEnabled()
     ]).pipe(first()).subscribe(([session, isInfinityScrollingEnabled]) => {
+      this.pendingSessionLoad = undefined;
       this.uiStateService.setIsSessionLoading(false);
       if (session) {
         if (isInfinityScrollingEnabled && session.id) {
@@ -1192,7 +1196,22 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     this.traceService.resetTraceService();
   }
 
+  private cancelSessionLoad() {
+    if (this.pendingSessionLoad && !this.pendingSessionLoad.closed) {
+      this.pendingSessionLoad.unsubscribe();
+      this.uiStateService.setIsSessionLoading(false);
+    }
+  }
+
+  private leaveSession() {
+    this.sessionRevision++;
+    this.handleStopMessage();
+    this.removeStateUpdate();
+  }
+
   private resetToNewSession() {
+    this.cancelSessionLoad();
+    this.leaveSession();
     this.sessionId = '';
     this.currentSessionState = {};
     this.sessionTab?.refreshSession();
@@ -1296,6 +1315,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       return true;
     }
 
+    // Two consecutive new chats can both have an empty session ID.
+    const revision = this.sessionRevision;
     try {
       let displayName = '';
       if (content?.parts && content.parts[0]?.text) {
@@ -1307,6 +1328,9 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       const initialState = displayName ? { __session_metadata__: { displayName: displayName } } : undefined;
       const res = await firstValueFrom(
         this.sessionService.createSession(this.userId, this.appName, initialState));
+      if (revision !== this.sessionRevision) {
+        return false;
+      }
       this.currentSessionState = res.state || initialState || {};
       this.sessionId = res.id ?? '';
       this.analyticsService.sendEvent('chat_session_create');
@@ -1321,7 +1345,9 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       });
       return true;
     } catch {
-      this.openSnackBar('Failed to create session', 'OK');
+      if (revision === this.sessionRevision) {
+        this.openSnackBar('Failed to create session', 'OK');
+      }
       return false;
     }
   }
@@ -1371,7 +1397,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   submitAgentRunRequest(req: AgentRunRequest) {
     this.autoSelectLatestEvent = true;
 
-    this.activeSseSubscription = this.agentService.runSse(req).subscribe({
+    const subscription = this.agentService.runSse(req).subscribe({
       next: async (chunkJson: any) => {
         if (chunkJson.error) {
           this.openSnackBar(chunkJson.error, 'OK');
@@ -1391,16 +1417,20 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         this.changeDetectorRef.detectChanges();
       },
       error: (err) => {
-        this.activeSseSubscription = undefined;
         console.error('Send message error:', err);
         const errString = String(err);
         if (errString.includes('aborted') || errString.includes('AbortError')) {
           return;
         }
-        this.openSnackBar(err, 'OK');
+        let errorMessage = errString;
+        if (err instanceof HttpErrorResponse) {
+          errorMessage = err.status === 404
+            ? this.i18n.sessionNotFoundMessage
+            : err.message;
+        }
+        this.openSnackBar(errorMessage, 'OK');
       },
       complete: () => {
-        this.activeSseSubscription = undefined;
         if (this.updatedSessionState()) {
           this.currentSessionState = this.updatedSessionState();
           this.updatedSessionState.set(null);
@@ -1415,13 +1445,13 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loadTraceData();
       },
     });
+    // First sends can overlap while a new chat is still being created.
+    this.activeSseSubscriptions.add(subscription);
   }
 
   handleStopMessage() {
-    if (this.activeSseSubscription) {
-      this.activeSseSubscription.unsubscribe();
-      this.activeSseSubscription = undefined;
-    }
+    this.activeSseSubscriptions.unsubscribe();
+    this.activeSseSubscriptions = new Subscription();
   }
 
   /**
@@ -2233,7 +2263,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.handleStopMessage();
+    this.cancelSessionLoad();
+    this.leaveSession();
     this.streamChatService.closeStream();
   }
 
@@ -2904,6 +2935,10 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   protected updateWithSelectedSession(session: Session) {
     if (!session || !session.id) {
       return;
+    }
+    this.cancelSessionLoad();
+    if (this.sessionId !== session.id) {
+      this.leaveSession();
     }
     this.traceService.resetTraceService();
     this.traceData = [];
