@@ -72,33 +72,40 @@ export class AgentService implements AgentServiceInterface {
           const decoder = new TextDecoder('utf-8');
           let lastData = '';
 
+          const emitLine = (line: string) => {
+            if (!line.startsWith('data:')) {
+              return;
+            }
+            let llmResponse: LlmResponse;
+            try {
+              llmResponse =
+                  JSON.parse(line.replace(/^data:\s*/, '')) as LlmResponse;
+            } catch (e) {
+              if (e instanceof SyntaxError) {
+                return;
+              }
+              throw e;
+            }
+            self.zone.run(() => observer.next(llmResponse));
+          };
+
           const read = () => {
             reader?.read()
               .then(({ done, value }) => {
+                if (signal.aborted) {
+                  return;
+                }
                 this.isLoading.next(true);
                 if (done) {
+                  emitLine(lastData);
                   this.isLoading.next(false);
                   return observer.complete();
                 }
-                const chunk = decoder.decode(value, { stream: true });
-                lastData += chunk;
-                try {
-                  const lines = lastData.split(/\r?\n/).filter(
-                    (line) => line.startsWith('data:'));
-                  lines.forEach((line) => {
-                    const data = line.replace(/^data:\s*/, '');
-                    const llmResponse = JSON.parse(data) as LlmResponse;
-                    self.zone.run(() => observer.next(llmResponse));
-                  });
-                  lastData = '';
-                } catch (e) {
-                  // the data is not a valid json, it could be an incomplete
-                  // chunk. we ignore it and wait for the next chunk.
-                  if (e instanceof SyntaxError) {
-                    read();
-                  }
-                }
-                read();  // Read the next chunk
+                const lines = (lastData + decoder.decode(value, { stream: true }))
+                  .split(/\r?\n/);
+                lastData = lines.pop() ?? '';
+                lines.forEach(emitLine);
+                read();
               })
               .catch((err) => {
                 if (signal.aborted) {
@@ -139,66 +146,6 @@ export class AgentService implements AgentServiceInterface {
       return this.http.get<any>(url);
     }
     return new Observable<any>();
-  }
-
-  agentBuild(appName: string, req: any): Observable<boolean> {
-    if (this.apiServerDomain != undefined) {
-      const url =
-        this.apiServerDomain + `/dev/apps/${appName}/builder/save`;
-      return this.http.post<any>(url, req);
-    }
-    return new Observable<false>();
-  }
-
-  agentBuildTmp(appName: string, req: any): Observable<boolean> {
-    if (this.apiServerDomain != undefined) {
-      const url =
-        this.apiServerDomain + `/dev/apps/${appName}/builder/save?tmp=true`;
-      return this.http.post<any>(url, req);
-    }
-    return new Observable<false>();
-  }
-
-  getAgentBuilder(agentName: string) {
-    if (this.apiServerDomain != undefined) {
-      const url =
-        this.apiServerDomain + `/dev/apps/${agentName}/builder?ts=${Date.now()}`
-      return this.http.get(url, {
-        responseType: 'text'
-      });
-    }
-    return new Observable<"">();
-  }
-
-  getAgentBuilderTmp(agentName: string) {
-    if (this.apiServerDomain != undefined) {
-      const url =
-        this.apiServerDomain + `/dev/apps/${agentName}/builder?ts=${Date.now()}&tmp=true`
-      return this.http.get(url, {
-        responseType: 'text'
-      });
-    }
-    return new Observable<"">();
-  }
-
-  getSubAgentBuilder(appName: string, relativePath: string) {
-    if (this.apiServerDomain != undefined) {
-      let url =
-        this.apiServerDomain + `/dev/apps/${appName}/builder?ts=${Date.now()}&file_path=${relativePath}&tmp=true`
-      return this.http.get(url, {
-        responseType: 'text'
-      });
-    }
-    return new Observable<"">();
-  }
-
-  agentChangeCancel(appName: string) {
-    if (this.apiServerDomain != undefined) {
-      let url =
-        this.apiServerDomain + `/dev/apps/${appName}/builder/cancel`
-      return this.http.post<any>(url, {});
-    }
-    return new Observable<false>();
   }
 
   getAppInfo(appName: string) {

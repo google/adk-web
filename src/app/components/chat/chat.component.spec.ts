@@ -29,10 +29,10 @@ import {ActivatedRoute, NavigationEnd, Router, UrlTree} from '@angular/router';
 import {BehaviorSubject, NEVER, of, ReplaySubject, Subject, throwError} from 'rxjs';
 
 import {EvalCase} from '../../core/models/Eval';
+import {OPERATION_GENERATE_CONTENT} from '../../core/models/Trace';
 import {Session} from '../../core/models/Session';
 import {UiEvent} from '../../core/models/UiEvent';
 import {AGENT_SERVICE, AgentService} from '../../core/services/interfaces/agent';
-import {AGENT_BUILDER_SERVICE} from '../../core/services/interfaces/agent-builder';
 import {ARTIFACT_SERVICE, ArtifactService,} from '../../core/services/interfaces/artifact';
 import {AUDIO_PLAYING_SERVICE} from '../../core/services/interfaces/audio-playing';
 import {AUDIO_RECORDING_SERVICE} from '../../core/services/interfaces/audio-recording';
@@ -187,7 +187,6 @@ describe('ChatComponent', () => {
   let graphService: MockGraphService;
   let mockUiStateService: MockUiStateService;
   let mockErrorHandler: jasmine.SpyObj<ErrorHandler>;
-  let mockAgentBuilderService: jasmine.SpyObj<any>;
 
   beforeEach(async () => {
     mockTelemetryService = new MockTelemetryService();
@@ -243,8 +242,6 @@ describe('ChatComponent', () => {
     );
     mockRouter.parseUrl.and.returnValue({queryParams: {}} as any);
     mockLocation = jasmine.createSpyObj('Location', ['replaceState', 'path']);
-    mockAgentBuilderService = jasmine.createSpyObj(
-        'AgentBuilderService', ['clear', 'setLoadedAgentData']);
 
     mockActivatedRoute = {
       snapshot: {
@@ -261,8 +258,6 @@ describe('ChatComponent', () => {
       return appName;
     });
     mockAgentService.getLoadingStateResponse.next(false);
-    mockAgentService.getAgentBuilderResponse.next('');
-    mockAgentService.getAgentBuilderTmpResponse.next('');
     mockRouter.createUrlTree.and.returnValue({
       toString: () => '/?session=session-id',
     } as any);
@@ -315,7 +310,6 @@ describe('ChatComponent', () => {
             {provide: MARKDOWN_COMPONENT, useValue: MockMarkdownComponent},
             {provide: UI_STATE_SERVICE, useValue: mockUiStateService},
             {provide: ErrorHandler, useValue: mockErrorHandler},
-            {provide: AGENT_BUILDER_SERVICE, useValue: mockAgentBuilderService},
             {provide: TelemetryService, useValue: mockTelemetryService},
             {provide: THEME_SERVICE, useClass: MockThemeService},
           ],
@@ -2362,6 +2356,101 @@ describe('ChatComponent', () => {
 
       expect(component.shouldShowEvent(empty)).toBeFalse();
       expect(component.shouldShowEvent(stateUpdate)).toBeTrue();
+    });
+  });
+
+  describe('updateSystemInstructionFlags', () => {
+    function llmSpan(
+      eventId: string, startTime: number, systemInstruction: string): any {
+      return {
+        attrEventId: eventId,
+        attrOperationName: OPERATION_GENERATE_CONTENT,
+        start_time: startTime,
+        io: {inputs: {system_instruction: systemInstruction}},
+      };
+    }
+
+    it('should not flag a system instruction change across an agent boundary',
+       () => {
+         component.eventData.set(
+             'event-root-1', {id: 'event-root-1', author: 'root_agent'});
+         component.eventData.set(
+             'event-sub-1', {id: 'event-sub-1', author: 'sub_agent'});
+         component.eventData.set(
+             'event-root-2', {id: 'event-root-2', author: 'root_agent'});
+         component.traceData = [
+           llmSpan('event-root-1', 1, 'root instruction'),
+           llmSpan('event-sub-1', 2, 'sub instruction'),
+           llmSpan('event-root-2', 3, 'root instruction'),
+         ];
+
+         component['updateSystemInstructionFlags']();
+
+         expect(component.eventData.get('event-sub-1').systemInstructionChanged)
+             .toBeFalsy();
+         expect(component.eventData.get('event-root-2').systemInstructionChanged)
+             .toBeFalsy();
+       });
+
+    it('should still flag a real system instruction change within the same agent',
+       () => {
+         component.eventData.set(
+             'event-root-1', {id: 'event-root-1', author: 'root_agent'});
+         component.eventData.set(
+             'event-root-2', {id: 'event-root-2', author: 'root_agent'});
+         component.traceData = [
+           llmSpan('event-root-1', 1, 'instruction v1'),
+           llmSpan('event-root-2', 2, 'instruction v2'),
+         ];
+
+         component['updateSystemInstructionFlags']();
+
+         const event = component.eventData.get('event-root-2');
+         expect(event.systemInstructionChanged).toBeTrue();
+         expect(event.precedingSystemInstruction).toBe('instruction v1');
+         expect(event.currentSystemInstruction).toBe('instruction v2');
+       });
+
+    it('should fall back to the span\'s own attrAgentName when the event has no author',
+       () => {
+         component.eventData.set('event-root-1', {id: 'event-root-1'});
+         component.eventData.set('event-sub-1', {id: 'event-sub-1'});
+         component.eventData.set('event-root-2', {id: 'event-root-2'});
+         component.traceData = [
+           {...llmSpan('event-root-1', 1, 'root instruction'), attrAgentName: 'root_agent'},
+           {...llmSpan('event-sub-1', 2, 'sub instruction'), attrAgentName: 'sub_agent'},
+           {...llmSpan('event-root-2', 3, 'root instruction'), attrAgentName: 'root_agent'},
+         ];
+
+         component['updateSystemInstructionFlags']();
+
+         expect(component.eventData.get('event-sub-1').systemInstructionChanged)
+             .toBeFalsy();
+         expect(component.eventData.get('event-root-2').systemInstructionChanged)
+             .toBeFalsy();
+       });
+  });
+
+  describe('centeredPopupFeatures', () => {
+    it('centers the popup over the current window', () => {
+      const expectedLeft = Math.round(
+          window.screenX + Math.max(0, (window.outerWidth - 600) / 2));
+      const expectedTop = Math.round(
+          window.screenY + Math.max(0, (window.outerHeight - 700) / 2));
+
+      expect(component['centeredPopupFeatures']())
+          .toBe(`width=600,height=700,left=${expectedLeft},top=${expectedTop}`);
+    });
+
+    it('opens the OAuth popup with a position', () => {
+      mockSafeValuesService.windowOpen.and.returnValue(null);
+
+      component['openOAuthPopup']('https://example.com/auth').catch(() => {});
+
+      expect(mockSafeValuesService.windowOpen)
+          .toHaveBeenCalledWith(
+              window, 'https://example.com/auth', 'oauthPopup',
+              jasmine.stringMatching(/^width=600,height=700,left=-?\d+,top=-?\d+$/));
     });
   });
 });
