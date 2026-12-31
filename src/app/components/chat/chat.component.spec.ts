@@ -1199,6 +1199,58 @@ describe('ChatComponent', () => {
             .toContain(TEST_MESSAGE);
       });
 
+      it('keeps existing and streamed state after renaming a session', async () => {
+        component.sessionId = SESSION_1_ID;
+        component.currentSessionState = {city: 'Paris'};
+        Object.assign(mockSessionService, {updateSession: () => of({})});
+        component.saveSessionName('Trip');
+
+        await component.sendMessage({role: 'user', parts: [{text: 'Weather?'}]});
+        mockAgentService.runSseResponse.next({
+          id: 'forecast',
+          author: 'agent',
+          content: {role: 'model', parts: []},
+          actions: {stateDelta: {weather: 'sunny'}},
+        });
+        mockAgentService.runSseResponse.complete();
+
+        expect(component.currentSessionState).toEqual({
+          city: 'Paris',
+          __session_metadata__: {displayName: 'Trip'},
+          weather: 'sunny',
+        });
+        expect(component.updatedSessionState()).toBeNull();
+      });
+
+      it('keeps agent changes to keys in the submitted state', async () => {
+        component.sessionId = SESSION_1_ID;
+        component.updatedSessionState.set({count: 1, city: 'Paris'});
+
+        await component.sendMessage({role: 'user', parts: [{text: 'Increment'}]});
+        mockAgentService.runSseResponse.next({
+          id: 'increment',
+          author: 'agent',
+          content: {role: 'model', parts: []},
+          actions: {stateDelta: {count: 2}},
+        });
+        mockAgentService.runSseResponse.complete();
+
+        expect(component.currentSessionState).toEqual({count: 2, city: 'Paris'});
+      });
+
+      it('leaves edits made during a run pending for the next request', async () => {
+        component.sessionId = SESSION_1_ID;
+        component.currentSessionState = {city: 'Paris'};
+        component.updatedSessionState.set({count: 1});
+
+        await component.sendMessage({role: 'user', parts: [{text: 'Hello'}]});
+        component.updatedSessionState.set({count: 2});
+        mockAgentService.runSseResponse.complete();
+
+        expect(component.currentSessionState).toEqual({city: 'Paris', count: 1});
+        expect(component.updatedSessionState()).toEqual({count: 2});
+      });
+
       describe('when getTrace fails in sendMessage', () => {
         beforeEach(async () => {
           mockEventService.getTraceResponse.error(new Error('trace error'));

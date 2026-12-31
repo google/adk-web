@@ -1371,6 +1371,16 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   submitAgentRunRequest(req: AgentRunRequest) {
     this.autoSelectLatestEvent = true;
 
+    // Request state precedes agent updates. Apply it once, even if the
+    // stream completes without returning any events.
+    let pendingDelta = req.stateDelta;
+    const applyRequestState = () => {
+      if (pendingDelta) {
+        this.currentSessionState = {...this.currentSessionState, ...pendingDelta};
+        pendingDelta = null;
+      }
+    };
+
     this.activeSseSubscription = this.agentService.runSse(req).subscribe({
       next: async (chunkJson: any) => {
         if (chunkJson.error) {
@@ -1378,6 +1388,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
           return;
         }
 
+        applyRequestState();
         this.appendEventRow(chunkJson);
 
         const isInfoTab = this.sidePanel().selectedIndex === 0;
@@ -1401,8 +1412,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       complete: () => {
         this.activeSseSubscription = undefined;
-        if (this.updatedSessionState()) {
-          this.currentSessionState = this.updatedSessionState();
+        applyRequestState();
+        if (req.stateDelta && this.updatedSessionState() === req.stateDelta) {
           this.updatedSessionState.set(null);
         }
         this.featureFlagService.isSessionReloadOnNewMessageEnabled()
