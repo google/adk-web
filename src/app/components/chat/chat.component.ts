@@ -1564,22 +1564,11 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (apiEvent.partial) {
       this.uiEvents.update((events) => {
-        if (events.length > 0) {
-          const lastIndex = events.length - 1;
-          const lastEvent = events[lastIndex];
-
-          const isLastTranscription = !!((lastEvent.event as any)?.inputTranscription || (lastEvent.event as any)?.outputTranscription);
-          const isCurrentTranscription = !!(apiEvent.inputTranscription || apiEvent.outputTranscription);
-
-          if ((lastEvent.event as any)?.partial &&
-            lastEvent.role === (apiEvent.author === 'user' ? 'user' : 'bot') &&
-            isLastTranscription === isCurrentTranscription) {
-            const updatedEvent = this.mergePartialEvent(lastEvent, apiEvent);
-
-            const newEvents = [...events];
-            newEvents[lastIndex] = updatedEvent;
-            return newEvents;
-          }
+        const index = this.findPartialEvent(events, apiEvent, reverseOrder);
+        if (index >= 0) {
+          const newEvents = [...events];
+          newEvents[index] = this.mergePartialEvent(events[index], apiEvent);
+          return newEvents;
         }
 
         const newUiEvent = this.buildUiEventFromEvent(apiEvent, reverseOrder);
@@ -1590,43 +1579,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.uiEvents.update(events => {
         let existingIndex = events.findIndex(m => m.event?.id === apiEvent.id && apiEvent.id);
-        if (existingIndex < 0 && events.length > 0) {
-          const isInputTranscription = apiEvent.inputTranscription !== undefined;
-          const isOutputTranscription = apiEvent.outputTranscription !== undefined;
-          const isThought = apiEvent.content?.parts?.some((p: any) => p.thought);
-
-          if (isInputTranscription || isOutputTranscription || isThought) {
-            if (reverseOrder) {
-              for (let i = 0; i < events.length; i++) {
-                const ev = events[i].event as any;
-                if (ev?.partial) {
-                  if (isInputTranscription && ev.inputTranscription !== undefined) { existingIndex = i; break; }
-                  if (isOutputTranscription && ev.outputTranscription !== undefined) { existingIndex = i; break; }
-                  if (isThought && (events[i].thought || ev.content?.parts?.some((p: any) => p.thought))) { existingIndex = i; break; }
-                }
-              }
-            } else {
-              for (let i = events.length - 1; i >= 0; i--) {
-                const ev = events[i].event as any;
-                if (ev?.partial) {
-                  if (isInputTranscription && ev.inputTranscription !== undefined) { existingIndex = i; break; }
-                  if (isOutputTranscription && ev.outputTranscription !== undefined) { existingIndex = i; break; }
-                  if (isThought && (events[i].thought || ev.content?.parts?.some((p: any) => p.thought))) { existingIndex = i; break; }
-                }
-              }
-            }
-          } else {
-            const checkIndex = reverseOrder ? 0 : events.length - 1;
-            const checkEvent = events[checkIndex];
-            if ((checkEvent.event as any)?.partial) {
-              const isLastTranscription = !!((checkEvent.event as any)?.inputTranscription || (checkEvent.event as any)?.outputTranscription);
-              const isCurrentTranscription = !!(apiEvent.inputTranscription || apiEvent.outputTranscription);
-
-              if (isLastTranscription === isCurrentTranscription) {
-                existingIndex = checkIndex;
-              }
-            }
-          }
+        if (existingIndex < 0) {
+          existingIndex = this.findPartialEvent(events, apiEvent, reverseOrder);
         }
 
         if (existingIndex >= 0) {
@@ -1659,6 +1613,41 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }
     }
+  }
+
+  private findPartialEvent(
+      events: UiEvent[], incoming: AdkEvent, reverseOrder: boolean): number {
+    const transcription = incoming.inputTranscription ? 'inputTranscription' :
+        incoming.outputTranscription ? 'outputTranscription' : undefined;
+    const finalThought = !incoming.partial &&
+        incoming.content?.parts?.some(part => part.thought);
+    const step = reverseOrder ? 1 : -1;
+    for (let i = reverseOrder ? 0 : events.length - 1;
+         i >= 0 && i < events.length; i += step) {
+      const prior = events[i].event;
+      // Final transcriptions can follow intervening audio or text events.
+      if (transcription) {
+        if (prior?.partial && prior[transcription]) return i;
+        if (incoming.partial) break;
+        continue;
+      }
+
+      // Parallel agents share an invocation and the bot role. Only skip
+      // over sibling streams within a known invocation.
+      if (!prior || prior.invocationId !== incoming.invocationId) break;
+      if (prior.author !== incoming.author || prior.branch !== incoming.branch) {
+        if (!incoming.invocationId) break;
+        continue;
+      }
+      if (finalThought) {
+        if (prior.partial && (events[i].thought ||
+            prior.content?.parts?.some(part => part.thought))) return i;
+        continue;
+      }
+      if (!prior.partial || prior.inputTranscription || prior.outputTranscription) break;
+      return i;
+    }
+    return -1;
   }
 
   private mergePartialEvent(lastEvent: UiEvent, apiEvent: any): UiEvent {
