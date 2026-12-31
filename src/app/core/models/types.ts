@@ -100,6 +100,7 @@ export declare interface GroundingMetadata {
 }
 
 export declare interface LlmResponse {
+  partial?: boolean;
   content: GenAiContent;
   error?: string;
   errorMessage?: string;

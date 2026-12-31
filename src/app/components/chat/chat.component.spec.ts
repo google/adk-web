@@ -1915,6 +1915,70 @@ describe('ChatComponent', () => {
     });
   });
 
+  describe('parallel agent streams', () => {
+    function emit(author: string, text: string, partial: boolean,
+                  branch = 'root.' + author, invocationId = 'run') {
+      component['appendEventRow']({
+        id: author + '-' + text,
+        author,
+        branch,
+        invocationId,
+        partial,
+        content: {role: 'model', parts: [{text}]},
+      });
+    }
+
+    function replies() {
+      return component.uiEvents().map(row => [row.event.author, row.text]);
+    }
+
+    it('assembles interleaved partials and replaces only the matching reply', () => {
+      emit('east', 'East', true);
+      emit('west', 'West', true);
+      emit('east', ' coast', true);
+      emit('west', ' side', true);
+      expect(replies()).toEqual([['east', 'East coast'], ['west', 'West side']]);
+
+      emit('east', 'East coast.', false);
+      expect(replies()).toEqual([['east', 'East coast.'], ['west', 'West side']]);
+
+      emit('west', 'West side.', false);
+      expect(replies()).toEqual([['east', 'East coast.'], ['west', 'West side.']]);
+    });
+
+    it('keeps a sibling reply separate when it arrives without partials', () => {
+      emit('east', 'East', true, 'root');
+      emit('west', 'West', false, 'root');
+      expect(replies()).toEqual([['east', 'East'], ['west', 'West']]);
+    });
+
+    it('replaces a final thought only in its own stream', () => {
+      function thought(author: string, text: string, partial: boolean) {
+        component['appendEventRow']({
+          id: text,
+          invocationId: 'run',
+          author,
+          partial,
+          content: {role: 'model', parts: [{text, thought: true}]},
+        });
+      }
+
+      thought('east', 'First', true);
+      thought('west', 'Second', true);
+      thought('east', 'First complete', false);
+      expect(replies()).toEqual([['east', 'First complete'], ['west', 'Second']]);
+    });
+
+    it('separates the same author across branches and invocations', () => {
+      emit('writer', 'One', true, 'left');
+      emit('writer', 'Two', true, 'right');
+      emit('writer', 'Three', true, 'right', 'next');
+      expect(replies()).toEqual([
+        ['writer', 'One'], ['writer', 'Two'], ['writer', 'Three'],
+      ]);
+    });
+  });
+
   describe('thought and text parts processing', () => {
     it('should build UiEvent with textParts separating thoughts and final response text', () => {
       const event = {
